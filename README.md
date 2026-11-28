@@ -1,117 +1,128 @@
-# 🏔️ Incatour - Sistema de Gestión Turística
+# IncaTour
 
-Plataforma integral para la gestión de reservas, paquetes comerciales y logística del **Camino del Inca**. 
+Sistema de gestión de una agencia de trekking del Camino del Inca: arma la oferta de paquetes, crea y vende las salidas, las prepara (hotel, transporte, personal, equipo y permisos del parque) y las acompaña en la montaña hasta que terminan.
 
-Proyecto diseñado para desarrollo colaborativo en equipo (**5 integrantes**), ejecutándose al 100% en entorno **LOCAL** (Localhost + Docker).
-
----
-
-## 🛠️ Tecnologías del Proyecto
-
-| Capa | Tecnologías | Puerto Local |
-| :--- | :--- | :--- |
-| **Frontend** | React 19, TypeScript, Vite, TailwindCSS v4, React Router | `http://localhost:5173` |
-| **Backend** | Node.js, Express 5, TypeScript, tsx, Prisma (PostgreSQL) | `http://localhost:3000` |
-| **Base de Datos** | PostgreSQL 16 (vía Docker Compose) | `localhost:5432` |
+Proyecto académico de un equipo de 5 integrantes, con una agencia ficticia y pensado como si fuera a producción. Todo corre en local.
 
 ---
 
-## 📂 Estructura del Proyecto
+## Qué hace
 
-```text
-incatour/
-├── docker-compose.yml   # Contenedor de la base de datos PostgreSQL
-├── package.json         # Scripts raíz para arrancar todo el proyecto junto
-├── README.md            # Documentación principal del equipo
-├── backend/             # API REST (Express + TypeScript) -> Ver backend/README.md
-│   └── .env.example     # Plantilla de configuración: copiarla a .env (no se sube al repo)
-└── frontend/            # Cliente Web (React + Vite) -> Ver frontend/README.md
-```
+**Administrador**
+- Circuitos con sus etapas y paquetes con servicios, noches, tarifas por temporada y política de cancelación.
+- Alta de salidas en un asistente:
+  - reserva hotel, transporte, guías y porteadores libres en esas fechas;
+  - pide el cupo a la autoridad del parque (simulada).
+- Venta abierta hasta un corte por fecha. Cada compra descuenta el equipo según la regla del paquete, y si algo falta aparece una alerta.
+- Confirmar la salida después del corte: libera lo que sobra y emite los permisos de pasajeros y personal.
+- Solicitudes a hoteles "a solicitud", proveedores, personal y cuentas de guía.
+- Reportes de ventas, ocupación, cancelaciones, solicitudes y calidad, con descarga en PDF.
+
+**Cliente**
+- Catálogo con fechas, precio y hasta cuándo está abierta la venta.
+- Compra para varios pasajeros, con comprobante en PDF y mail de confirmación.
+- Mis reservas, cancelación con reintegro según la política del paquete, y reseñas.
+
+**Guía**
+- Portal para iniciar la salida, informar avances por etapa e incidentes.
+- Funciona sin señal: lo que se carga se guarda y se envía al volver, sin duplicarse.
 
 ---
 
-## 📋 Requisitos Previos (Cada Integrante)
+## Tecnologías
 
-Cada uno de los 5 miembros debe tener instalado en su máquina local:
-* [Node.js](https://nodejs.org/) (v18 o superior)
-* [Docker Desktop](https://www.docker.com/) o Docker Engine + Docker Compose
-* [Git](https://git-scm.com/)
+| Capa | Tecnologías |
+| :--- | :--- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, React Hook Form + Zod, MSW (mocks) |
+| Backend | Node.js, Express 5, TypeScript, Prisma 5, JWT, bcrypt, Nodemailer, Swagger |
+| Base de datos | PostgreSQL 16 (Docker Compose) |
+| Pruebas | Vitest (unitarias), pruebas integrales y de humo contra la API real, Playwright (caja negra) |
+
+El front habla con el back por REST/JSON: Vite redirige `/api` a `localhost:3000` y las rutas protegidas usan un token JWT. El back accede a PostgreSQL con Prisma.
 
 ---
 
-## 🚀 Puesta en Marcha Rápida (Entorno Local)
+## Puesta en marcha
 
-### 1. Clonar el repositorio, crear el `.env` e instalar dependencias
+Requisitos: [Node.js](https://nodejs.org/) 20.19 o superior, [Docker Desktop](https://www.docker.com/) y Git.
+
+### 1. Clonar e instalar
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd Incatour
+git clone https://github.com/MartinRodriguez1209/IncaTour.git
+cd IncaTour
 
-# El .env no está en el repo: se crea desde la plantilla y se cambia JWT_SEED por una clave propia
-cp backend/.env.example backend/.env
-
-# Instalar dependencias del root, backend y frontend
 npm install
 cd backend && npm install && cd ..
 cd frontend && npm install && cd ..
 ```
 
-### 2. Levantar la Base de Datos con Docker
+### 2. Configurar el entorno
+Los `.env` no están en el repo: se crean desde las plantillas.
 ```bash
-docker compose up -d
-```
-*(Nota en Linux: si requiere permisos de superusuario, usa `sudo docker compose up -d`).*
-
-### 3. Arrancar el Proyecto (Backend + Frontend en paralelo)
-Desde la carpeta raíz del proyecto (`incatour/`), ejecuta:
-```bash
-npm run dev
+cp backend/.env.example backend/.env           # cambiar JWT_SEED por una clave propia
+cp frontend/.env.example frontend/.env.local   # VITE_USE_MOCKS=false para usar el back real
 ```
 
-¡Listo! El comando iniciará automáticamente ambos servidores:
-* 🌐 **Frontend:** `http://localhost:5173`
-* ⚙️ **Backend API:** `http://localhost:3000`
+### 3. Levantar la base y cargar datos
+```bash
+docker compose up -d          # PostgreSQL en :5432 y Mailpit en :8025
+
+cd backend
+npx prisma migrate dev        # crea las tablas
+npm run db:seed               # datos mínimos
+# o, en vez del seed: npm run demo  -> base de demo completa en incatour_demo
+cd ..
+```
+
+### 4. Arrancar
+```bash
+npm run dev    # back y front juntos
+```
+
+| Servicio | URL |
+| :--- | :--- |
+| Aplicación | http://localhost:5173 |
+| API | http://localhost:3000/api |
+| Documentación de la API (Swagger) | http://localhost:3000/api-docs |
+| Mails enviados (Mailpit) | http://localhost:8025 |
+
+**Usuarios de prueba** (solo para el entorno local):
+- **Administrador:** `admin@incatour.com` / `AdminIncaTour123`
+- **Cliente:** `juan@test.com` / `cliente123`
+- **Guía:** `carlos.guia@incatour.com` / `guia12345`
 
 ---
 
-## 🛑 Comandos Frecuentes de Desarrollo Local
+## Comandos útiles
 
 | Acción | Comando |
 | :--- | :--- |
-| **Levantar todo (Backend + Frontend)** | `npm run dev` (en la raíz) |
-| **Levantar solo Backend** | `npm run dev:backend` (en la raíz) |
-| **Levantar solo Frontend** | `npm run dev:frontend` (en la raíz) |
-| **Apagar la base de datos (Docker)** | `docker compose down` |
-| **Reiniciar la DB borrando datos** | `docker compose down -v && docker compose up -d` |
+| Solo backend / solo frontend | `npm run dev:backend` / `npm run dev:frontend` |
+| Tests unitarios del back | `cd backend && npm test` |
+| Pruebas integrales (base propia) | `cd backend && npm run test:integral` |
+| Prueba de humo (base propia) | `cd backend && npm run test:humo` |
+| Pruebas de caja negra (Playwright) | `cd frontend && npm run test:caja-negra` |
+| Regenerar la base de demo | `cd backend && npm run demo` |
+| Apagar la base | `docker compose down` |
+| Reiniciar la base borrando datos | `docker compose down -v && docker compose up -d` |
+
+Las pruebas integrales y la de humo crean su propia base, así que no tocan los datos de desarrollo.
 
 ---
 
-## 👥 Flujo de Trabajo para el Equipo (5 Integrantes)
+## Estructura
 
-Para mantener la organización y evitar conflictos en el código entre los 5 miembros del equipo:
+```text
+IncaTour/
+├── backend/        # API REST: módulos por dominio, Prisma, scripts de demo y pruebas
+├── frontend/       # Aplicación web: gestión, catálogo del cliente y portal del guía
+├── docs/           # Diseño (tareas y flujos, identidad, wireframes) y planes de cambios
+├── presentacion/   # Guía y scripts para preparar la demo en otra PC
+└── docker-compose.yml
+```
 
-### 1. Manejo de Ramas en Git
-* **`main`**: Rama principal estable. Solo contiene código probado en local.
-* **Ramas de funcionalidad**: Cada integrante creará una rama según la tarea:
-  - `feat/nombre-tarea` (ej: `feat/login-cliente`, `feat/tabla-reservas`)
-  - `fix/nombre-bug` (ej: `fix/conexion-db`)
-  - `docs/nombre-doc` (ej: `docs/actualizar-readme`)
-
-### 2. Pasos Diarios Recomendados
-1. Antes de empezar a trabajar, actualiza tu rama `main` local:
-   ```bash
-   git checkout main
-   git pull origin main
-   ```
-2. Crea tu rama de trabajo:
-   ```bash
-   git checkout -b feat/mi-nueva-funcionalidad
-   ```
-3. Realiza tus cambios y prueba que todo funcione en `http://localhost:5173`.
-4. Sube tu rama a Git y abre un **Pull Request (PR)** para que al menos un compañero revise el código antes de fusionarlo a `main`.
-
----
-
-## 📚 Documentación Interna
-* ⚙️ **[Guía del Backend (`backend/README.md`)](./backend/README.md)**
-* 🤖 **[Trabajar el back con IA y corregir errores (`backend/docs/TRABAJO_CON_IA.md`)](./backend/docs/TRABAJO_CON_IA.md)**
-* 🎨 **[Guía del Frontend (`frontend/README.md`)](./frontend/README.md)**
+## Documentación
+- [Guía del backend](./backend/README.md)
+- [Contrato de la API](./backend/docs/CONTRATO_API.md)
+- [Guía del frontend](./frontend/README.md)
+- [Datos de la demo](./presentacion/datos-demo.md)
