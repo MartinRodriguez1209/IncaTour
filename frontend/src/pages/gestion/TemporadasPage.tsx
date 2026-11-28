@@ -160,7 +160,7 @@ function TemporadasPage() {
                     to="/gestion/circuitos"
                     className="rounded-control px-3.5 py-1.5 text-sm font-semibold text-texto-suave hover:bg-white hover:text-texto"
                 >
-                    Circuitos y etapas
+                    Circuitos
                 </Link>
                 <Link
                     to="/gestion/temporadas"
@@ -172,15 +172,9 @@ function TemporadasPage() {
 
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Catálogo turístico
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">
                         Temporadas
                     </h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Administrá las temporadas comerciales utilizadas en los cuadros tarifarios de los paquetes.
-                    </p>
                 </div>
 
                 <Boton onClick={() => abrirFormulario()}>

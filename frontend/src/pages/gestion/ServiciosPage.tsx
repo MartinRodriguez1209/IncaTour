@@ -247,9 +247,6 @@ function ServiciosPage() {
                     >
                         ← Volver a proveedores
                     </Link>
-                    <p className="mb-1 mt-3 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Gestión de servicios
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">
                         {proveedor?.razonSocial ?? "Servicios"}
                     </h1>

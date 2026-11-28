@@ -9,7 +9,6 @@ export type DefinicionPaso = {
 
 type AsistentePasosProps = {
     titulo: string;
-    subtitulo?: string;
     pasos: DefinicionPaso[];
     pasoActual: number; // 0-indexed
     alCambiarPaso: (nuevoPaso: number) => void;
@@ -31,7 +30,6 @@ type AsistentePasosProps = {
  */
 function AsistentePasos({
     titulo,
-    subtitulo,
     pasos,
     pasoActual,
     alCambiarPaso,
@@ -48,20 +46,13 @@ function AsistentePasos({
 }: AsistentePasosProps) {
     const esPrimero = pasoActual === 0;
     const esUltimo = pasoActual === pasos.length - 1;
-    const paso = pasos[pasoActual];
 
     return (
         <div className="space-y-5">
             <header className="space-y-3 border-b border-borde pb-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-marca">
-                            Paso {pasoActual + 1} de {pasos.length}
-                        </p>
-                        <h2 className="mt-0.5 text-xl font-bold text-navegacion">{titulo}</h2>
-                        {subtitulo ? (
-                            <p className="mt-1 text-sm text-texto-suave">{subtitulo}</p>
-                        ) : null}
+                        <h2 className="text-xl font-bold text-navegacion">{titulo}</h2>
                     </div>
                 </div>
 
@@ -104,10 +95,6 @@ function AsistentePasos({
                     </ol>
                 </nav>
             </header>
-
-            {paso?.descripcion ? (
-                <p className="text-xs text-texto-suave">{paso.descripcion}</p>
-            ) : null}
 
             {errorPaso ? (
                 <Alerta tipo="error" titulo="Revisá este paso antes de continuar">

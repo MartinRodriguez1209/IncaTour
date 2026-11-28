@@ -128,7 +128,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
           <div>
             <div className="flex items-center gap-2">
               <h2 id="titulo-modal-solicitud" className="text-lg font-semibold text-texto">
-                Resolver solicitud {solicitud.nroSolicitud}
+                Resolver solicitud
               </h2>
               {esReintento && (
                 <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
@@ -452,11 +452,7 @@ export function SolicitudesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-texto">Solicitudes de Alojamiento</h1>
-          <p className="text-sm text-texto-suave">
-            Consultá las solicitudes pendientes generadas por reservas a solicitud y confirmá o
-            reintentá su asignación hotelera.
-          </p>
+          <h1 className="text-3xl font-bold text-navegacion">Solicitudes de alojamiento</h1>
         </div>
       </div>
 
@@ -465,23 +461,14 @@ export function SolicitudesPage() {
         <div className="rounded-xl border border-borde bg-white p-4">
           <div className="text-xs font-medium text-texto-suave">Solicitudes pendientes</div>
           <div className="mt-1 text-2xl font-bold text-texto">{solicitudes.length}</div>
-          <div className="mt-0.5 text-xs text-texto-suave">
-            Requieren confirmación con el proveedor hotelero
-          </div>
         </div>
         <div className="rounded-xl border border-borde bg-white p-4">
-          <div className="text-xs font-medium text-texto-suave">En reintento automático (-R)</div>
+          <div className="text-xs font-medium text-texto-suave">En reintento</div>
           <div className="mt-1 text-2xl font-bold text-amber-700">{cantidadReintentos}</div>
-          <div className="mt-0.5 text-xs text-texto-suave">
-            Rechazadas previamente por al menos un hotel
-          </div>
         </div>
         <div className="rounded-xl border border-borde bg-white p-4">
           <div className="text-xs font-medium text-texto-suave">Plazas totales a confirmar</div>
           <div className="mt-1 text-2xl font-bold text-primario">{totalPlazasPendientes}</div>
-          <div className="mt-0.5 text-xs text-texto-suave">
-            Suma de plazas de todas las solicitudes activas
-          </div>
         </div>
       </div>
 
@@ -495,7 +482,7 @@ export function SolicitudesPage() {
         <input
           type="search"
           aria-label="Buscar solicitudes"
-          placeholder="Buscar por nro. de solicitud, reserva, cliente, salida o paquete..."
+          placeholder="Buscar por reserva, cliente, salida o paquete..."
           value={busqueda}
           onChange={(e) => {
             setBusqueda(e.target.value);
@@ -524,23 +511,20 @@ export function SolicitudesPage() {
             columnas={[
               {
                 clave: "nroSolicitud",
-                titulo: "Solicitud",
+                titulo: "Plazas",
                 renderizar: (s) => {
                   const esReintento = s.nroSolicitud.endsWith("-R");
                   return (
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-xs font-semibold text-primario">
-                          {s.nroSolicitud}
+                        <span className="text-sm font-semibold text-texto">
+                          {s.cantidadPlazas} {s.cantidadPlazas === 1 ? "plaza" : "plazas"}
                         </span>
                         {esReintento && (
                           <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
                             Reintento
                           </span>
                         )}
-                      </div>
-                      <div className="text-xs text-texto-suave">
-                        {s.cantidadPlazas} {s.cantidadPlazas === 1 ? "plaza" : "plazas"}
                       </div>
                     </div>
                   );

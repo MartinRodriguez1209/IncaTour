@@ -1,4 +1,3 @@
-import { Eye } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -94,40 +93,23 @@ function InicioGestionPage() {
     );
 
     const metricas = [
-        { etiqueta: "Salidas programadas", valor: futuras.length, detalle: "Publicadas o cerradas, con fecha futura", cargando: salidasQ.isPending },
-        { etiqueta: "Salidas en curso", valor: enCurso, detalle: "En operación hoy", cargando: salidasQ.isPending },
-        { etiqueta: "Solicitudes de alojamiento pendientes", valor: solicitudesQ.data?.length, detalle: "Esperan resolución", cargando: solicitudesQ.isPending },
-        { etiqueta: "Salidas con alertas", valor: conAlertas, detalle: "Por salir con solicitudes o permisos pendientes", cargando: salidasQ.isPending },
-        { etiqueta: "Vendido en salidas activas", valor: `USD ${Math.round(vendidoActivas).toLocaleString("es-AR")}`, detalle: "Cobrado en las programadas y en curso", cargando: salidasQ.isPending },
+        { etiqueta: "Salidas programadas", valor: futuras.length, cargando: salidasQ.isPending },
+        { etiqueta: "Salidas en curso", valor: enCurso, cargando: salidasQ.isPending },
+        { etiqueta: "Solicitudes de alojamiento pendientes", valor: solicitudesQ.data?.length, cargando: solicitudesQ.isPending },
+        { etiqueta: "Salidas con alertas", valor: conAlertas, cargando: salidasQ.isPending },
+        { etiqueta: "Vendido en salidas activas", valor: `USD ${Math.round(vendidoActivas).toLocaleString("es-AR")}`, cargando: salidasQ.isPending },
     ];
 
     return (
         <section className="mx-auto max-w-7xl space-y-8">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Resumen general
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">
                         {saludo()}
                         {nombre ? `, ${nombre}` : ""}
                     </h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Este es el estado de la operación de IncaTour.
-                    </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                    <Boton
-                        variante="secundario"
-                        onClick={() => navigate("/catalogo?vista=admin")}
-                    >
-                        <Eye className="h-4 w-4 shrink-0" aria-hidden /> Ver tienda como cliente
-                    </Boton>
-                    <Boton onClick={() => navigate("/gestion/paquetes")}>
-                        Gestionar paquetes turísticos
-                    </Boton>
-                </div>
             </header>
 
             {(salidasQ.isError || solicitudesQ.isError) && (
@@ -144,7 +126,6 @@ function InicioGestionPage() {
                         <p className="mt-3 whitespace-nowrap text-3xl font-bold text-navegacion">
                             {metrica.cargando ? "…" : (metrica.valor ?? "—")}
                         </p>
-                        <p className="mt-2 text-xs font-semibold text-texto-suave">{metrica.detalle}</p>
                     </article>
                 ))}
             </div>
@@ -154,9 +135,6 @@ function InicioGestionPage() {
                     <div className="flex items-center justify-between border-b border-borde px-6 py-5">
                         <div>
                             <h2 className="font-bold text-navegacion">Próximas salidas</h2>
-                            <p className="mt-1 text-sm text-texto-suave">
-                                Las cinco salidas más cercanas
-                            </p>
                         </div>
                         <Boton
                             className="px-3 py-1.5 text-xs"
@@ -185,7 +163,7 @@ function InicioGestionPage() {
                                             {salida.paquete.circuito.nombreCircuito}
                                         </p>
                                         <p className="mt-1 text-xs text-texto-suave">
-                                            {salida.paquete.nombrePaquete} · {salida.nroSalida} ·{" "}
+                                            {salida.paquete.nombrePaquete} ·{" "}
                                             {formatearFechaUtcCorta(salida.fechaInicio)}
                                         </p>
                                     </div>
@@ -219,7 +197,7 @@ function InicioGestionPage() {
                             <p className="mt-1 text-sm text-texto-suave">
                                 {incidentes.length > INCIDENTES_EN_RESUMEN
                                     ? `Los últimos ${INCIDENTES_EN_RESUMEN} de ${incidentes.length}`
-                                    : "Reportados por los guías"}
+                                    : null}
                             </p>
                         </div>
                         {incidentes.length > INCIDENTES_EN_RESUMEN ? (
@@ -268,52 +246,6 @@ function InicioGestionPage() {
                 </Modal>
             ) : null}
 
-            <article className="rounded-tarjeta border border-borde bg-white p-6 shadow-tarjeta">
-                <div className="mb-4">
-                    <h2 className="font-bold text-navegacion">Acciones rápidas</h2>
-                    <p className="mt-1 text-sm text-texto-suave">
-                        Accedé directamente a las tareas más frecuentes.
-                    </p>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                    <Boton
-                        variante="secundario"
-                        onClick={() => navigate("/gestion/circuitos")}
-                    >
-                        Administrar circuitos
-                    </Boton>
-                    <Boton
-                        variante="secundario"
-                        onClick={() => navigate("/gestion/temporadas")}
-                    >
-                        Gestionar temporadas
-                    </Boton>
-                    <Boton
-                        variante="secundario"
-                        onClick={() => navigate("/gestion/paquetes")}
-                    >
-                        Paquetes turísticos
-                    </Boton>
-                    <Boton
-                        variante="secundario"
-                        onClick={() => navigate("/gestion/proveedores")}
-                    >
-                        Administrar proveedores
-                    </Boton>
-                    <Boton
-                        variante="secundario"
-                        onClick={() => navigate("/gestion/solicitudes")}
-                    >
-                        Revisar solicitudes de alojamiento
-                    </Boton>
-                    <Boton
-                        variante="secundario"
-                        onClick={() => navigate("/gestion/evaluaciones")}
-                    >
-                        Reseñas y evaluaciones
-                    </Boton>
-                </div>
-            </article>
         </section>
     );
 }

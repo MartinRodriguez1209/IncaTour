@@ -205,7 +205,6 @@ function FormularioCircuito({
                         ? "Editar circuito turístico"
                         : "Registrar circuito turístico"
                 }
-                subtitulo="Definí los datos del recorrido y, si querés, cargá las etapas de ruta en el segundo paso."
                 pasos={PASOS_CIRCUITO}
                 pasoActual={pasoActual}
                 alCambiarPaso={(destino) => {

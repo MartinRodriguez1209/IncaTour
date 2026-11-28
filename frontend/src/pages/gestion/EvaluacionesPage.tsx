@@ -309,11 +309,7 @@ export function EvaluacionesPage() {
       {/* Selector superior entre CU-43 y CU-42 */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-borde pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-texto">Reseñas y Evaluaciones</h1>
-          <p className="text-sm text-texto-suave">
-            Consultá las reseñas de clientes y evaluaciones históricas o calificá al
-            personal y proveedores de salidas finalizadas.
-          </p>
+          <h1 className="text-3xl font-bold text-navegacion">Reseñas y evaluaciones</h1>
         </div>
         <div className="flex items-center gap-2 rounded-xl border border-borde bg-white p-1">
           <button
@@ -363,19 +359,16 @@ export function EvaluacionesPage() {
                     : "Sin reseñas"}
                 </span>
                 <span className="text-xs text-texto-suave">
-                  ({consulta?.resumen.cantidad ?? 0} reseña(s))
+                  {consulta?.resumen.cantidad ?? 0} {consulta?.resumen.cantidad === 1 ? "reseña" : "reseñas"}
                 </span>
               </div>
             </div>
             <div className="rounded-xl border border-borde bg-white p-4">
               <div className="text-xs font-medium text-texto-suave">
-                Evaluaciones a personal operativo
+                Evaluaciones al personal
               </div>
               <div className="mt-1 text-2xl font-bold text-primario">
                 {consulta?.evaluaciones.personal.length ?? 0}
-              </div>
-              <div className="mt-0.5 text-xs text-texto-suave">
-                Guías y porteadores calificados por administración
               </div>
             </div>
             <div className="rounded-xl border border-borde bg-white p-4">
@@ -385,9 +378,6 @@ export function EvaluacionesPage() {
               <div className="mt-1 text-2xl font-bold text-primario">
                 {consulta?.evaluaciones.proveedores.length ?? 0}
               </div>
-              <div className="mt-0.5 text-xs text-texto-suave">
-                Operadores de alojamiento, transporte, tren y equipos
-              </div>
             </div>
           </div>
 
@@ -395,7 +385,7 @@ export function EvaluacionesPage() {
           <div className="rounded-xl border border-borde bg-white p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-texto-suave">
-                Filtros combinados (aplican a reseñas y evaluaciones)
+                Filtros
               </span>
               {(idPaqueteFiltro || textoSalida || puntaje.min || puntaje.max || fechaDesde || fechaHasta) && (
                 <button
@@ -424,7 +414,7 @@ export function EvaluacionesPage() {
                   <option value="">Todos los paquetes</option>
                   {paquetes.map((p) => (
                     <option key={p.idpaquete} value={p.idpaquete}>
-                      {p.nroPaquete} · {p.nombrePaquete}
+                      {p.nombrePaquete}
                     </option>
                   ))}
                 </select>

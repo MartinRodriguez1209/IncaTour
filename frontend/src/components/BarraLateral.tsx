@@ -447,7 +447,7 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
             <div className="mt-2.5 shrink-0 border-t border-white/30 pt-2.5 text-xs max-md:border-none max-md:pt-0">
                 {!colapsada ? (
                     <div className="max-md:hidden">
-                        <p className="text-cyan-100 text-xs">Usuario de gestión</p>
+                        
                         <p className="font-bold text-white truncate">
                             {usuario
                                 ? `${usuario.nombre} ${usuario.apellido}`

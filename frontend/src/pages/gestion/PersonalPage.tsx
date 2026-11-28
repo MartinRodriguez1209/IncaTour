@@ -213,13 +213,7 @@ function PersonalPage() {
         <section className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Gestión de personal
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">Personal operativo</h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Administrá los legajos de guías y porteadores de IncaTour.
-                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -389,7 +383,7 @@ function PersonalPage() {
                 </label>
 
                 <label className="grid gap-1 text-xs font-semibold text-texto-suave">
-                    Habilitación (solo guías)
+                    Habilitación
                     <select
                         value={filtroHabilitacion}
                         onChange={(evento) => {
@@ -463,7 +457,7 @@ function PersonalPage() {
                                 renderizar: (persona) => {
                                     if (!persona.guia) {
                                         return (
-                                            <span className="text-xs text-texto-suave">No aplica</span>
+                                            <span className="text-xs text-texto-suave">—</span>
                                         );
                                     }
                                     const vigente = esFechaFuturaOVigente(

@@ -160,15 +160,9 @@ function ProveedoresPage() {
         <section className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Gestión de proveedores
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">
                         Proveedores
                     </h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Administrá los prestadores que forman parte de IncaTour.
-                    </p>
                 </div>
 
                 <Boton onClick={() => abrirFormulario()}>

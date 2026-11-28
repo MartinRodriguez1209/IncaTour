@@ -707,6 +707,7 @@ function SalidasPage() {
     }, [idPanelAbierto, tipoPanelAbierto]);
 
     const [filtroCircuito, setFiltroCircuito] = useState<number | "">("");
+    const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
     const [filtroPaquete, setFiltroPaquete] = useState<number | "">("");
     const [filtroEstado, setFiltroEstado] = useState<string>("");
     const [filtroDesde, setFiltroDesde] = useState<string>("");
@@ -804,6 +805,7 @@ function SalidasPage() {
         };
     }, [todasLasSalidas, salidas, esListaParaConfirmar]);
 
+    const filtrosEnPanel = [filtroCircuito !== "", filtroPaquete !== "", Boolean(filtroEstado), Boolean(filtroDesde), Boolean(filtroHasta), filtroGuia !== ""].filter(Boolean).length;
     const hayFiltrosActivos =
         filtroCircuito !== "" ||
         filtroPaquete !== "" ||
@@ -858,27 +860,16 @@ function SalidasPage() {
     const columnas = [
         {
             clave: "nroSalida" as const,
-            titulo: "Salida y Paquete",
+            titulo: "Salida",
             renderizar: (fila: Salida) => (
                 <div className="space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="inline-flex items-center rounded bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-800">
                             {fila.nroSalida}
                         </span>
-                        {fila.idbloqueo && (
-                            <span
-                                className="inline-flex items-center whitespace-nowrap text-xs font-medium text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200 max-md:hidden"
-                                title={`Bloqueo ante la autoridad: ${fila.idbloqueo}`}
-                            >
-                                Bloqueo {fila.idbloqueo}
-                            </span>
-                        )}
                     </div>
                     <p className="font-semibold text-sm text-texto leading-snug">
                         {fila.paquete?.nombrePaquete ?? "—"}
-                    </p>
-                    <p className="text-xs text-texto-suave max-md:hidden">
-                        {fila.paquete?.nroPaquete ?? `Paquete #${fila.idpaquete}`}
                     </p>
                 </div>
             ),
@@ -984,9 +975,6 @@ function SalidasPage() {
                                     / {fila.tamanoMaximo} pax
                                 </span>
                             </span>
-                            <span className="font-semibold text-xs text-texto-suave">
-                                {porcentaje}%
-                            </span>
                         </div>
                         <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                             <div
@@ -999,7 +987,7 @@ function SalidasPage() {
                                 <span className="font-semibold text-texto">
                                     {formatearMonto(fila.precioPorPasajero.monto, fila.precioPorPasajero.moneda)}
                                 </span>{" "}
-                                / pax ({fila.precioPorPasajero.temporada})
+                                / pax
                                 {fila.totalVendido ? (
                                     <span className="block">
                                         {formatearMonto(fila.totalVendido, fila.precioPorPasajero.moneda)} vendidos
@@ -1067,7 +1055,6 @@ function SalidasPage() {
                                             className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900"
                                             title="Discrepancia entre la etapa informada por el guía y la etapa esperada según itinerario"
                                         >
-                                            <span aria-hidden="true">⏱️</span>
                                             <span>
                                                 {informada !== null ? `Etapa ${informada}` : "Sin informe"}
                                             </span>
@@ -1135,9 +1122,6 @@ function SalidasPage() {
 
                 return (
                     <div className="space-y-1 text-xs">
-                        <div className="font-semibold text-texto">
-                            {totalPersonal} {totalPersonal === 1 ? "asignado" : "asignados"}
-                        </div>
                         {dotacion.total > 0 && (
                             <p className="text-xs text-texto-suave max-md:hidden">
                                 {dotacion.guias} {dotacion.guias === 1 ? "guía" : "guías"} ·{" "}
@@ -1151,7 +1135,6 @@ function SalidasPage() {
                                     className="text-xs font-medium text-texto truncate max-w-[170px]"
                                     title={guias.join(", ")}
                                 >
-                                    <span className="text-texto-suave">Guías: </span>
                                     {guias.join(", ")}
                                 </p>
                             </div>
@@ -1162,7 +1145,7 @@ function SalidasPage() {
         },
         {
             clave: "permisosFaltantes" as const,
-            titulo: "Permisos y Alertas",
+            titulo: "Alertas",
             renderizar: (fila: Salida) => {
                 const faltantes = fila.permisosFaltantes ?? 0;
                 const alertaPermisos = fila.alertas?.includes("PERMISOS_SIN_CONFIRMAR");
@@ -1182,9 +1165,7 @@ function SalidasPage() {
 
                 if (sinNovedades) {
                     return (
-                        <span className="inline-flex items-center gap-1 rounded bg-slate-50 border border-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600 whitespace-nowrap">
-                            <span className="text-emerald-600">✓</span> Al día
-                        </span>
+                        <span className="text-xs text-texto-suave">Al día</span>
                     );
                 }
 
@@ -1214,7 +1195,6 @@ function SalidasPage() {
                                 key={a}
                                 className="inline-flex items-center gap-1 rounded bg-rose-100 border border-rose-300 px-2 py-0.5 text-xs font-bold text-rose-900"
                             >
-                                <span aria-hidden="true">⚠️</span>
                                 <span>{ALERTAS_RECORRIDO[a]}</span>
                             </span>
                         ))}
@@ -1224,7 +1204,6 @@ function SalidasPage() {
                                     className="inline-flex items-center gap-1 rounded bg-rose-100 border border-rose-300 px-2 py-0.5 text-xs font-bold text-rose-900"
                                     title="Alerta operativa: permisos sin emitir dentro de los 7 días previos al inicio"
                                 >
-                                    <span aria-hidden="true">⚠️</span>
                                     <span>
                                         {faltantes}{" "}
                                         {faltantes === 1
@@ -1244,7 +1223,6 @@ function SalidasPage() {
                                 title={`Hay ${fila.lugaresPorLiberar} lugares sobrantes del bloqueo pendientes de liberación`}
                                 className="inline-flex items-center gap-1 rounded bg-amber-100 border border-amber-300 px-2 py-0.5 text-xs font-semibold text-amber-900"
                             >
-                                <span aria-hidden="true">⚠️</span>
                                 <span>
                                     {fila.lugaresPorLiberar}{" "}
                                     {fila.lugaresPorLiberar === 1 ? "sobrante" : "sobrantes"}
@@ -1258,7 +1236,6 @@ function SalidasPage() {
                                 title="Solicitudes de alojamiento pendientes en salida próxima (< 7 días)"
                                 className="inline-flex items-center gap-1 rounded bg-sky-100 border border-sky-300 px-2 py-0.5 text-xs font-semibold text-sky-900 hover:bg-sky-200 transition-colors"
                             >
-                                <span aria-hidden="true">🏨</span>
                                 <span>
                                     {cantSolicitudes !== undefined && cantSolicitudes > 0
                                         ? `${cantSolicitudes} sol. hotel`
@@ -1533,27 +1510,10 @@ function SalidasPage() {
         <section className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Operaciones
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">Salidas</h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Seguí las salidas programadas, su personal asignado y el avance del recorrido.
-                    </p>
                 </div>
                 {esAdmin ? (
                     <div className="flex flex-wrap items-center gap-2.5">
-                        {solicitudesPendientes.length > 0 ? (
-                            <Link
-                                to="/gestion/solicitudes"
-                                className="inline-flex items-center gap-1.5 rounded-full border border-borde bg-white px-3.5 py-2 text-xs font-semibold text-navegacion transition hover:border-marca/45 hover:bg-marca-suave/50"
-                            >
-                                <span>Solicitudes de hotel</span>
-                                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
-                                    {solicitudesPendientes.length}
-                                </span>
-                            </Link>
-                        ) : null}
                         <Boton
                             onClick={abrirFormulario}
                             disabled={
@@ -1584,7 +1544,7 @@ function SalidasPage() {
                                         </span>
                                     </>
                                 ) : null}
-                                . Ya se encuentra disponible en el listado a continuación.
+                                .
                             </p>
                             <Boton
                                 variante="secundario"
@@ -2292,16 +2252,9 @@ function SalidasPage() {
                                     {metricas.desfasadas}{" "}
                                     {metricas.desfasadas === 1 ? "desfasada" : "desfasadas"}
                                 </span>
-                            ) : metricas.enCurso > 0 ? (
-                                <span className="font-medium text-emerald-700">Todas al día</span>
-                            ) : (
-                                "Sin salidas en ruta"
-                            )}
+                            ) : null}
                         </p>
                     </div>
-                    <span className="grid size-8 place-items-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
-                        <span className="size-2 rounded-full bg-emerald-500" />
-                    </span>
                 </button>
 
                 <button
@@ -2329,22 +2282,9 @@ function SalidasPage() {
                                 <span className="font-semibold text-rose-700">
                                     Alertas, permisos o devoluciones
                                 </span>
-                            ) : (
-                                <span className="font-medium text-emerald-700">
-                                    Todo al día
-                                </span>
-                            )}
+                            ) : null}
                         </p>
                     </div>
-                    <span
-                        className={`grid size-8 place-items-center rounded-xl text-xs font-bold ring-1 ring-inset ${
-                            metricas.conAlertas > 0
-                                ? "bg-rose-50 text-rose-700 ring-rose-500/20"
-                                : "bg-fondo text-texto-suave ring-borde"
-                        }`}
-                    >
-                        !
-                    </span>
                 </button>
 
                 <button
@@ -2372,14 +2312,9 @@ function SalidasPage() {
                                 <span className="font-semibold text-marca-oscura">
                                     Venta cerrada · emitir permisos
                                 </span>
-                            ) : (
-                                "Sin cierres pendientes"
-                            )}
+                            ) : null}
                         </p>
                     </div>
-                    <span className="grid size-8 place-items-center rounded-xl bg-marca-suave text-xs font-bold text-marca-oscura ring-1 ring-inset ring-marca/20">
-                        ✓
-                    </span>
                 </button>
 
                 <button
@@ -2402,13 +2337,7 @@ function SalidasPage() {
                         <p className="mt-1.5 text-2xl font-bold tracking-tight text-navegacion">
                             {metricas.publicadasAbiertas}
                         </p>
-                        <p className="mt-1 text-xs text-texto-suave">
-                            Disponibles en catálogo público
-                        </p>
                     </div>
-                    <span className="grid size-8 place-items-center rounded-xl bg-sky-50 text-xs font-bold text-sky-700 ring-1 ring-inset ring-sky-500/20">
-                        ●
-                    </span>
                 </button>
             </div>
 
@@ -2466,7 +2395,16 @@ function SalidasPage() {
                     })}
                 </div>
 
-                <div className="w-full max-w-sm">
+                <div className="flex w-full max-w-md items-center gap-2">
+                    <Boton
+                        variante="secundario"
+                        className="shrink-0 px-3 py-2 text-sm"
+                        aria-expanded={filtrosAbiertos || filtrosEnPanel > 0}
+                        aria-controls="panel-filtros-salidas"
+                        onClick={() => setFiltrosAbiertos((v) => !v)}
+                    >
+                        Filtros{filtrosEnPanel > 0 ? ` (${filtrosEnPanel})` : ""}
+                    </Boton>
                     <label htmlFor="buscar-salida" className="sr-only">
                         Buscar por número de salida
                     </label>
@@ -2484,8 +2422,9 @@ function SalidasPage() {
                 </div>
             </div>
 
-            {/* Panel de Filtros */}
-            <div className="grid gap-3 rounded-tarjeta border border-borde bg-white p-4 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6">
+            {/* Panel de filtros: cerrado salvo que se abra o tenga alguno aplicado */}
+            {filtrosAbiertos || filtrosEnPanel > 0 ? (
+            <div id="panel-filtros-salidas" className="grid gap-3 rounded-tarjeta border border-borde bg-white p-4 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6">
                 <label
                     htmlFor="filtro-circuito"
                     className="grid min-w-0 gap-1 text-xs font-semibold text-texto-suave"
@@ -2532,7 +2471,7 @@ function SalidasPage() {
                         <option value="">Todos los paquetes</option>
                         {paquetesFiltro.map((p) => (
                             <option key={p.idpaquete} value={p.idpaquete}>
-                                {p.nroPaquete} · {p.nombrePaquete}
+                                {p.nombrePaquete}
                             </option>
                         ))}
                     </select>
@@ -2633,6 +2572,7 @@ function SalidasPage() {
                     </div>
                 ) : null}
             </div>
+            ) : null}
 
             {/* Listado y Estados */}
             {estadoListado !== "exito" ? (

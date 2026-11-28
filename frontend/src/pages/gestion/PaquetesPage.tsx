@@ -363,24 +363,12 @@ function PaquetesPage() {
         <section className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Catálogo comercial
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">
                         Paquetes turísticos
                     </h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Administrá los paquetes comerciales, sus garantías de alojamiento y tarifas por temporada.
-                    </p>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    <Boton
-                        variante="secundario"
-                        onClick={() => navegar("/catalogo?vista=admin")}
-                    >
-                        👁 Ver tienda como cliente
-                    </Boton>
                     <Boton onClick={() => abrirFormulario()}>
                         Nuevo paquete turístico
                     </Boton>
@@ -592,9 +580,6 @@ function PaquetesPage() {
 
                                             <div className="min-w-0">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="rounded bg-marca-activa px-2 py-0.5 text-xs font-bold text-marca-oscura">
-                                                        {paquete.nroPaquete}
-                                                    </span>
                                                     <button
                                                         type="button"
                                                         onClick={() =>
@@ -794,7 +779,7 @@ function PaquetesPage() {
                                             idPaqueteParaImagen ===
                                                 paquete.idpaquete
                                                 ? "Subiendo..."
-                                                : "Subir imágenes (1-5)"}
+                                                : "Imágenes"}
                                         </Boton>
                                         <Boton
                                             variante="peligro"
@@ -1275,7 +1260,7 @@ function PaquetesPage() {
                                                 );
                                             }}
                                         >
-                                            👁 Ver como cliente en la tienda ↗
+                                            Ver como cliente en la tienda
                                         </Boton>
 
                                         <div className="flex flex-wrap items-center gap-3">
@@ -1323,7 +1308,7 @@ function PaquetesPage() {
                 titulo="Confirmar baja de paquete turístico"
                 descripcion={
                     paqueteSeleccionado
-                        ? `¿Estás seguro de que querés dar de baja el paquete "${paqueteSeleccionado.nombrePaquete}" (${paqueteSeleccionado.nroPaquete})?`
+                        ? `¿Estás seguro de que querés dar de baja el paquete "${paqueteSeleccionado.nombrePaquete}"?`
                         : ""
                 }
                 textoConfirmar={

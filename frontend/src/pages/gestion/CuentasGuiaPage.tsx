@@ -131,13 +131,7 @@ function CuentasGuiaPage() {
                     >
                         ← Volver a personal operativo
                     </Link>
-                    <p className="mb-1 mt-3 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Gestión de cuentas
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">Cuentas de guía</h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Consultá el estado de acceso, vigencia de habilitación y salidas pendientes de cada guía.
-                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
