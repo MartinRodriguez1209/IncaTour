@@ -121,6 +121,27 @@ IncaTour/
 └── docker-compose.yml
 ```
 
+## Mi participación
+
+Fue un trabajo en equipo de 5 personas. Yo escribí cerca de dos tercios de los commits (sep–nov 2026), repartidos entre back, front, pruebas y documentación:
+
+- **Backend.** La lógica de las salidas, que es la parte central del sistema:
+  - alta con asignación de hotel, transporte y personal libres por fecha;
+  - stock de equipo por día y cupo de la autoridad del parque;
+  - venta abierta hasta un corte, y confirmación con emisión de permisos.
+  
+  También trabajé en reservas, el portal del guía, catálogo, cuentas, proveedores y reportes, y en las migraciones de Prisma.
+- **Frontend.** Buena parte de las pantallas de gestión: asistente de salidas, salidas, ocupación de servicios e inicio. También partes del catálogo y de Mis reservas del cliente, y del portal del guía.
+- **Pruebas.** Tests unitarios del back, la suite integral y la prueba de humo contra la API real, una prueba de concurrencia y la de caja negra con Playwright.
+- **Diseño y documentación.**
+  - wireframes, identidad visual y sistema de diseño;
+  - contrato de la API y planes de cambios;
+  - la base de demo y la preparación de la presentación.
+
+El resto del equipo armó otras pantallas del front, partes del back y la documentación de la cátedra, y revisamos los cambios entre todos con pull requests. Durante el desarrollo usé IA (Claude Code) como asistente para implementar, probar y revisar.
+
+---
+
 ## Documentación
 - [Guía del backend](./backend/README.md)
 - [Contrato de la API](./backend/docs/CONTRATO_API.md)
