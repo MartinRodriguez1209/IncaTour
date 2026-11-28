@@ -35,7 +35,7 @@ backend/
 │   ├── middlewares/      # Middlewares (autenticación, CORS, validaciones)
 │   ├── routes/           # Definición de rutas (/api/...)
 │   └── services/         # Servicios de lógica de negocio
-├── .env                  # Variables locales compartidas (incluido en Git)
+├── .env.example          # Plantilla de variables: copiarla a .env (el .env no se sube a Git)
 ├── docker-compose.yml    # Configuración del contenedor de PostgreSQL
 ├── tsconfig.json         # Configuración de TypeScript
 └── package.json          # Dependencias y scripts
@@ -45,7 +45,7 @@ backend/
 
 ## ⚙️ Configuración de Entorno (`.env`)
 
-El archivo `.env` ya viene incluido en el repositorio con las credenciales locales por defecto. Asegúrate de contar con la variable `DATABASE_URL` requerida por Prisma:
+El `.env` no está en el repositorio. Creálo copiando `.env.example` (`cp .env.example .env`) y cambiá `JWT_SEED` por una clave propia. Asegúrate de contar con la variable `DATABASE_URL` requerida por Prisma:
 
 ```env
 PORT=3000
@@ -54,7 +54,7 @@ DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=postgrespassword
 DB_NAME=incatour_db
-JWT_SEED=incatour_secreto_desarrollo_local_123
+JWT_SEED=cambiar_por_una_clave_larga_y_aleatoria
 
 # Autoridad simulada: true simula que la autoridad no responde (FA2 de los CU-36 y CU-37)
 AUTORIDAD_CAIDA=false

@@ -1,9 +1,9 @@
 # Dependencias
 node_modules/
 
-# Archivos de entorno (descomentar si se manejan credenciales sensibles o producción)
-# .env
-# .env.local
+# Archivos de entorno: cada uno arma el suyo copiando .env.example
+.env
+.env.local
 
 # Compilación / Builds
 dist/

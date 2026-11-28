@@ -24,7 +24,7 @@ incatour/
 ├── package.json         # Scripts raíz para arrancar todo el proyecto junto
 ├── README.md            # Documentación principal del equipo
 ├── backend/             # API REST (Express + TypeScript) -> Ver backend/README.md
-│   └── .env             # Configuración local compartida lista para usar
+│   └── .env.example     # Plantilla de configuración: copiarla a .env (no se sube al repo)
 └── frontend/            # Cliente Web (React + Vite) -> Ver frontend/README.md
 ```
 
@@ -41,12 +41,13 @@ Cada uno de los 5 miembros debe tener instalado en su máquina local:
 
 ## 🚀 Puesta en Marcha Rápida (Entorno Local)
 
-Al estar el archivo `.env` precargado para el entorno local, la puesta en marcha toma solo 3 pasos:
-
-### 1. Clonar el repositorio e instalar dependencias
+### 1. Clonar el repositorio, crear el `.env` e instalar dependencias
 ```bash
 git clone <URL_DEL_REPOSITORIO>
 cd Incatour
+
+# El .env no está en el repo: se crea desde la plantilla y se cambia JWT_SEED por una clave propia
+cp backend/.env.example backend/.env
 
 # Instalar dependencias del root, backend y frontend
 npm install
