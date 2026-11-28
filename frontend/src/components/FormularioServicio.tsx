@@ -503,7 +503,7 @@ function FormularioServicio({
             </div>
 
             {errorServidor ? (
-                <Alerta tipo="error" titulo="Error al guardar el servicio">
+                <Alerta tipo="error" titulo="No se pudo guardar el servicio">
                     {errorServidor}
                 </Alerta>
             ) : null}

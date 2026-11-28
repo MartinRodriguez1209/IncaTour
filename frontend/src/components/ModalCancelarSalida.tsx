@@ -111,7 +111,7 @@ export function ModalCancelarSalida({
                         // FE-44: sin respuesta HTTP (sin señal, servidor caído) no se muestra "Failed to fetch"
                         setErrorLocal("No se pudo conectar con el servidor. Revisá la conexión y reintentá.");
                     } else {
-                        setErrorLocal("Ocurrió un error inesperado al procesar la cancelación.");
+                        setErrorLocal("No se pudo procesar la cancelación.");
                     }
                 },
             },
@@ -144,7 +144,7 @@ export function ModalCancelarSalida({
                     } else if (error instanceof ErrorApi) {
                         setErrorLocal(error.message);
                     } else {
-                        setErrorLocal("Error al reintentar la liberación ante la autoridad.");
+                        setErrorLocal("No se pudo reintentar la liberación ante la autoridad.");
                     }
                 },
             },
@@ -211,7 +211,7 @@ export function ModalCancelarSalida({
                         <Alerta tipo="error" titulo="No se pudo consultar el impacto de la cancelación">
                             {errorImpacto instanceof ErrorApi
                                 ? errorImpacto.message
-                                : "Ocurrió un error al cargar la información de la salida."}
+                                : "No se pudo cargar la información de la salida."}
                         </Alerta>
                         <div className="flex justify-end gap-2">
                             <Boton variante="secundario" onClick={() => recargarImpacto()}>
@@ -262,7 +262,7 @@ export function ModalCancelarSalida({
 
                         {/* Error 400 u otro error funcional */}
                         {errorLocal && !error503Autoridad ? (
-                            <Alerta tipo="error" titulo="Error al procesar la cancelación">
+                            <Alerta tipo="error" titulo="No se pudo procesar la cancelación">
                                 {errorLocal}
                             </Alerta>
                         ) : null}

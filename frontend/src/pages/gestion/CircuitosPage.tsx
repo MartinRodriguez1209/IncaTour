@@ -511,11 +511,11 @@ function CircuitosPage() {
                 titulo="Confirmar baja de circuito"
                 descripcion={
                     circuitoSeleccionado
-                        ? `¿Estás seguro de que querés dar de baja el circuito "${circuitoSeleccionado.nombreCircuito}"?`
+                        ? `¿Dar de baja el circuito "${circuitoSeleccionado.nombreCircuito}"?`
                         : ""
                 }
                 textoConfirmar={
-                    darDeBaja.isPending ? "Procesando..." : "Dar de baja"
+                    darDeBaja.isPending ? "Dando de baja…" : "Dar de baja"
                 }
                 cargando={darDeBaja.isPending}
                 onConfirmar={confirmarBaja}

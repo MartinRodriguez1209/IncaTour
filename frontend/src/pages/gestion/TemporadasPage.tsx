@@ -365,11 +365,11 @@ function TemporadasPage() {
                 titulo="Confirmar baja de temporada"
                 descripcion={
                     temporadaSeleccionada
-                        ? `¿Estás seguro de que querés dar de baja la temporada "${temporadaSeleccionada.nombre}"?`
+                        ? `¿Dar de baja la temporada "${temporadaSeleccionada.nombre}"?`
                         : ""
                 }
                 textoConfirmar={
-                    darDeBaja.isPending ? "Procesando..." : "Dar de baja"
+                    darDeBaja.isPending ? "Dando de baja…" : "Dar de baja"
                 }
                 cargando={darDeBaja.isPending}
                 onConfirmar={confirmarBaja}

@@ -91,7 +91,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
         const extra =
           restantes === 0
             ? " ¡No quedan solicitudes pendientes en esta salida (lista para consolidar)!"
-            : ` Quedan ${restantes} solicitud(es) pendiente(s) en la salida.`;
+            : ` Quedan ${restantes} ${restantes === 1 ? "solicitud pendiente" : "solicitudes pendientes"} en la salida.`;
         onResuelta(`${respuesta.mensaje}${extra}`);
       } else {
         onResuelta(
@@ -309,7 +309,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
                     <Check className="h-4 w-4 text-exito shrink-0" aria-hidden /> El hotel aceptó
                   </div>
                   <p className="mt-1 text-xs text-texto-suave">
-                    El hotel confirma las {solicitud.cantidadPlazas} plaza(s). La solicitud pasa a
+                    El hotel confirma {solicitud.cantidadPlazas === 1 ? "la plaza" : `las ${solicitud.cantidadPlazas} plazas`}. La solicitud pasa a
                     confirmada y se notifica al titular de la reserva.
                   </p>
                 </button>
@@ -532,20 +532,20 @@ export function SolicitudesPage() {
               },
               {
                 clave: "reserva",
-                titulo: "Reserva y Cliente",
+                titulo: "Reserva y cliente",
                 renderizar: (s) => (
                   <div>
                     <div className="font-medium text-texto">{s.reserva.nroReserva}</div>
                     <div className="text-xs text-texto-suave">
                       {nombreCliente(s)} · {s.reserva.cantidadPasajeros}{" "}
-                      pasajero(s)
+                      {s.reserva.cantidadPasajeros === 1 ? "pasajero" : "pasajeros"}
                     </div>
                   </div>
                 ),
               },
               {
                 clave: "idreserva",
-                titulo: "Salida y Paquete",
+                titulo: "Salida y paquete",
                 renderizar: (s) => (
                   <div>
                     <div className="font-medium text-texto">
@@ -600,13 +600,13 @@ export function SolicitudesPage() {
                   <Boton
                     variante="principal"
                     className="px-3 py-1.5 text-xs"
-                    aria-label={`Gestionar resolución de la solicitud ${s.nroSolicitud}`}
+                    aria-label={`Resolver la solicitud de la reserva ${s.reserva.nroReserva}`}
                     onClick={() => {
                       setMensajeExito(null);
                       setSolicitudEnGestion(s);
                     }}
                   >
-                    Gestionar resolución
+                    Resolver
                   </Boton>
                 ),
               },

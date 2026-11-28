@@ -487,7 +487,7 @@ function ServiciosPage() {
                         ? `¿Querés dar de baja a ${seleccionado.nombreServicio}?`
                         : ""
                 }
-                textoConfirmar={darDeBaja.isPending ? "Procesando..." : "Dar de baja"}
+                textoConfirmar={darDeBaja.isPending ? "Dando de baja…" : "Dar de baja"}
                 cargando={darDeBaja.isPending}
                 onCancelar={() => setSeleccionado(null)}
                 onConfirmar={confirmarBaja}

@@ -122,7 +122,7 @@ export function FormularioReemplazarPersonal({
                             Reemplazar personal de la salida
                         </h2>
                     </header>
-                    <Alerta tipo="error" titulo="Error al consultar datos de la salida">
+                    <Alerta tipo="error" titulo="No se pudieron cargar los datos de la salida">
                         <p>{errorPersonal}</p>
                     </Alerta>
                     <div className="flex items-center gap-2 pt-2">
@@ -168,7 +168,7 @@ export function FormularioReemplazarPersonal({
 
             {/* Error al confirmar reemplazo */}
             {errorReemplazo ? (
-                <Alerta tipo="error" titulo="Error al realizar el reemplazo">
+                <Alerta tipo="error" titulo="No se pudo reemplazar al personal">
                     <p>{errorReemplazo}</p>
                 </Alerta>
             ) : null}
@@ -305,7 +305,7 @@ export function FormularioReemplazarPersonal({
                             <span>Buscando personal activo disponible del mismo rol y con habilitación vigente...</span>
                         </div>
                     ) : errorReemplazantes ? (
-                        <Alerta tipo="error" titulo="Error al consultar reemplazantes">
+                        <Alerta tipo="error" titulo="No se pudieron cargar los reemplazantes">
                             <p>{errorReemplazantes.message}</p>
                         </Alerta>
                     ) : !reemplazantes || reemplazantes.length === 0 ? (

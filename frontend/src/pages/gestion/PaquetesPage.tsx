@@ -165,7 +165,7 @@ function PaquetesPage() {
             setErrorFormulario(
                 e instanceof Error
                     ? e.message
-                    : "Ocurrió un error al registrar el paquete.",
+                    : "No se pudo registrar el paquete.",
             );
             return;
         }
@@ -187,7 +187,7 @@ function PaquetesPage() {
                     `El paquete "${creado.nombrePaquete}" (${creado.nroPaquete}) ya fue creado, pero falló la subida de imágenes: ${
                         e instanceof Error
                             ? e.message
-                            : "Error al subir el carrusel."
+                            : "No se pudo subir el carrusel."
                     } Podés corregir las imágenes y guardar los cambios sin duplicar el paquete.`,
                 );
                 return;
@@ -221,7 +221,7 @@ function PaquetesPage() {
             setErrorFormulario(
                 e instanceof Error
                     ? e.message
-                    : "Ocurrió un error al modificar el paquete.",
+                    : "No se pudo modificar el paquete.",
             );
         }
     }
@@ -394,7 +394,7 @@ function PaquetesPage() {
                         errorCargaServicios={
                             errorServiciosCatalogo
                                 ? (detalleErrorServiciosCatalogo?.message ??
-                                  "Error al consultar proveedores y servicios.")
+                                  "No se pudieron cargar los proveedores y servicios.")
                                 : undefined
                         }
                         alGuardarNuevo={guardarNuevoPaquete}
@@ -1308,11 +1308,11 @@ function PaquetesPage() {
                 titulo="Confirmar baja de paquete turístico"
                 descripcion={
                     paqueteSeleccionado
-                        ? `¿Estás seguro de que querés dar de baja el paquete "${paqueteSeleccionado.nombrePaquete}"?`
+                        ? `¿Dar de baja el paquete "${paqueteSeleccionado.nombrePaquete}"?`
                         : ""
                 }
                 textoConfirmar={
-                    darDeBaja.isPending ? "Procesando..." : "Dar de baja"
+                    darDeBaja.isPending ? "Dando de baja…" : "Dar de baja"
                 }
                 cargando={darDeBaja.isPending}
                 onConfirmar={confirmarBaja}

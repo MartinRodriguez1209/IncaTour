@@ -501,7 +501,7 @@ function SalidasPage() {
                 },
                 onError: (error) => {
                     const mensaje =
-                        error?.message || "Ocurrió un error al modificar la logística de la salida.";
+                        error?.message || "No se pudo modificar la logística de la salida.";
                     setErrorModificarLogistica(mensaje);
                 },
             },
@@ -530,7 +530,7 @@ function SalidasPage() {
                 },
                 onError: (error) => {
                     const mensaje =
-                        error?.message || "Ocurrió un error al realizar el reemplazo de personal.";
+                        error?.message || "No se pudo reemplazar al personal.";
                     setErrorReemplazo(mensaje);
                 },
             },
@@ -600,7 +600,7 @@ function SalidasPage() {
 
                     if (esErrorRed) {
                         setErrorConfirmacion(
-                            "Ocurrió un error de conexión al comunicarse con el servidor. Es posible que la solicitud se haya procesado. Por favor, actualizá los datos o verificá el listado antes de volver a confirmar.",
+                            "Ocurrió un error de conexión al comunicarse con el servidor. Es posible que la solicitud se haya procesado. Actualizá el listado antes de volver a confirmar.",
                         );
                         queryClient.invalidateQueries({ queryKey: clavesSalidas.todas });
                         queryClient.invalidateQueries({
@@ -611,7 +611,7 @@ function SalidasPage() {
 
                     setErrorConfirmacion(
                         mensaje ||
-                            "Ocurrió un error al confirmar la asignación de recursos.",
+                            "No se pudo confirmar la asignación de recursos.",
                     );
                     setDetalleErrorConfirmacion(extraerDetalleConfirmacion(err));
                     queryClient.invalidateQueries({
@@ -681,7 +681,7 @@ function SalidasPage() {
             onSuccess: (resultado) => {
                 const numero = resultado.numeroSalida ?? resultado.salida?.nroSalida;
                 setMensajeExito({
-                    titulo: resultado.mensaje || "Salida creada exitosamente",
+                    titulo: resultado.mensaje || "Salida creada",
                     numeroSalida: numero,
                     fechaInicio: resultado.salida?.fechaInicio,
                     advertencias: resultado.advertencias,
@@ -689,7 +689,7 @@ function SalidasPage() {
                 cerrarFormulario();
             },
             onError: (err: Error) => {
-                setErrorCreacion(err.message || "Ocurrió un error al crear la salida.");
+                setErrorCreacion(err.message || "No se pudo crear la salida.");
                 setErrorDetalleEquipo(extraerDetalleEquipo(err));
             },
         });
@@ -1019,7 +1019,7 @@ function SalidasPage() {
         },
         {
             clave: "estado" as const,
-            titulo: "Estado y Avance",
+            titulo: "Estado y avance",
             renderizar: (fila: Salida) => {
                 const informada = fila.etapaInformada ?? fila.ultimaEtapaAlcanzada;
                 const esperada = fila.etapaEsperada;
@@ -1101,7 +1101,7 @@ function SalidasPage() {
         },
         {
             clave: "personalAsignado" as const,
-            titulo: "Dotación y Personal",
+            titulo: "Personal",
             renderizar: (fila: Salida) => {
                 const dotacion = dotacionDeSalida(fila);
                 const totalPersonal = fila.cantidadPersonal ?? dotacion.total;
@@ -1239,7 +1239,7 @@ function SalidasPage() {
                                 <span>
                                     {cantSolicitudes !== undefined && cantSolicitudes > 0
                                         ? `${cantSolicitudes} sol. hotel`
-                                        : "Sol. hotel pend."}
+                                        : "Hotel pendiente"}
                                 </span>
                             </Link>
                         )}
@@ -1566,7 +1566,7 @@ function SalidasPage() {
             ) : null}
 
             {mensajeExitoLiberacion ? (
-                <Alerta tipo="exito" titulo="Lugares sobrantes liberados exitosamente">
+                <Alerta tipo="exito" titulo="Lugares sobrantes liberados">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <p>
                             Se liberaron ante la autoridad{" "}
@@ -1594,7 +1594,7 @@ function SalidasPage() {
             ) : null}
 
             {errorLiberacionSobrantes && !resultadoAsignacion?.advertencia ? (
-                <Alerta tipo="error" titulo="Error al liberar lugares sobrantes">
+                <Alerta tipo="error" titulo="No se pudieron liberar los lugares sobrantes">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <p>{errorLiberacionSobrantes}</p>
                         <Boton
@@ -1649,7 +1649,7 @@ function SalidasPage() {
             {resultadoAsignacion && !resultadoAsignacion.advertencia ? (
                 <Alerta
                     tipo="exito"
-                    titulo="Asignación confirmada y nómina emitida exitosamente"
+                    titulo="Salida confirmada y permisos emitidos"
                 >
                     <div className="space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1780,7 +1780,7 @@ function SalidasPage() {
 
                         {errorLiberacionSobrantes ? (
                             <div className="rounded-control border border-rose-300 bg-rose-50 p-2.5 text-xs text-rose-900">
-                                <p className="font-bold">Error al reintentar la liberación:</p>
+                                <p className="font-bold">No se pudo reintentar la liberación:</p>
                                 <p>{errorLiberacionSobrantes}</p>
                             </div>
                         ) : null}
@@ -1826,7 +1826,7 @@ function SalidasPage() {
             {resultadoReemplazo ? (
                 <Alerta
                     tipo="exito"
-                    titulo="Reemplazo de personal realizado exitosamente"
+                    titulo="Personal reemplazado"
                 >
                     <div className="space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1913,7 +1913,7 @@ function SalidasPage() {
                     titulo={
                         resultadoModificarLogistica.advertencias.length > 0
                             ? "Logística modificada con observaciones"
-                            : "Logística modificada exitosamente"
+                            : "Logística modificada"
                     }
                 >
                     <div className="space-y-3">
@@ -2055,7 +2055,7 @@ function SalidasPage() {
             {resultadoDevolucion ? (
                 <Alerta
                     tipo="exito"
-                    titulo="Devolución de equipamiento registrada exitosamente"
+                    titulo="Devolución de equipo registrada"
                 >
                     <div className="space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2123,7 +2123,7 @@ function SalidasPage() {
 
             {/* Aviso de cancelación exitosa (CU-37) */}
             {resultadoCancelacion ? (
-                <Alerta tipo="exito" titulo="Salida cancelada exitosamente">
+                <Alerta tipo="exito" titulo="Salida cancelada">
                     <div className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="text-sm">

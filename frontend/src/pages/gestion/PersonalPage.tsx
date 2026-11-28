@@ -561,14 +561,14 @@ function PersonalPage() {
                 titulo="Confirmar baja de personal"
                 descripcion={
                     personalSeleccionado
-                        ? `¿Estás seguro de que querés dar de baja a ${personalSeleccionado.nombreCompleto}?${
+                        ? `¿Dar de baja a ${personalSeleccionado.nombreCompleto}?${
                               personalSeleccionado.rol === "Guía"
                                   ? " También se desactivará su cuenta de acceso."
                                   : ""
                           }`
                         : ""
                 }
-                textoConfirmar={darDeBaja.isPending ? "Procesando..." : "Dar de baja"}
+                textoConfirmar={darDeBaja.isPending ? "Dando de baja…" : "Dar de baja"}
                 cargando={darDeBaja.isPending}
                 onConfirmar={confirmarBaja}
                 onCancelar={() => setPersonalSeleccionado(null)}

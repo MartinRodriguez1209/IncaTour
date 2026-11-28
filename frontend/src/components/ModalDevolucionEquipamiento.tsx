@@ -181,7 +181,7 @@ function FormularioDevolucionContenido({
                     if (error instanceof ErrorApi) {
                         setErrorEnvio(error.message);
                     } else {
-                        setErrorEnvio("Ocurrió un error inesperado al registrar la devolución.");
+                        setErrorEnvio("No se pudo registrar la devolución.");
                     }
                 },
             },
@@ -201,7 +201,7 @@ function FormularioDevolucionContenido({
             >
                 {/* Error de envío del backend */}
                 {errorEnvio && (
-                    <Alerta tipo="error" titulo="Error al registrar la devolución">
+                    <Alerta tipo="error" titulo="No se pudo registrar la devolución">
                         {errorEnvio}
                     </Alerta>
                 )}
@@ -445,7 +445,7 @@ function FormularioDevolucionContenido({
             {/* Diálogo de Confirmación antes del POST */}
             <DialogoConfirmacion
                 abierto={confirmacionAbierta}
-                titulo="Confirmar Devolución de Equipamiento"
+                titulo="Confirmar devolución de equipo"
                 descripcion={`¿Confirmás el registro de la devolución para la salida ${salida.nroSalida}? Se reintegrarán ${totalBuenEstado} unidades al stock del proveedor y ${totalDaniadas} unidades quedarán registradas como dañadas o extraviadas. Esta acción impactará el inventario y quedará registrada en auditoría.`}
                 textoConfirmar="Confirmar devolución"
                 textoCancelar="Revisar cantidades"
@@ -555,7 +555,7 @@ export function ModalDevolucionEquipamiento({
                         <Alerta tipo="error" titulo="No se pudo consultar el equipamiento">
                             {errorConsulta instanceof ErrorApi
                                 ? errorConsulta.message
-                                : "Ocurrió un error al cargar la información del equipamiento."}
+                                : "No se pudo cargar la información del equipamiento."}
                         </Alerta>
                         <div className="flex justify-end gap-2">
                             <Boton variante="secundario" onClick={() => recargarEquipamiento()}>

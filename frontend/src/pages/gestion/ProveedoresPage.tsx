@@ -394,10 +394,10 @@ function ProveedoresPage() {
                 titulo="Confirmar baja de proveedor"
                 descripcion={
                     proveedorSeleccionado
-                        ? `¿Estás seguro de que querés dar de baja a ${proveedorSeleccionado.razonSocial}?`
+                        ? `¿Dar de baja a ${proveedorSeleccionado.razonSocial}?`
                         : ""
                 }
-                textoConfirmar={darDeBaja.isPending ? "Procesando..." : "Dar de baja"}
+                textoConfirmar={darDeBaja.isPending ? "Dando de baja…" : "Dar de baja"}
                 cargando={darDeBaja.isPending}
                 onConfirmar={confirmarBaja}
                 onCancelar={cancelarBaja}
