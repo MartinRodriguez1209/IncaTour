@@ -2233,17 +2233,17 @@ function SalidasPage() {
                         setVista("vigentes");
                         setPaginaActual(1);
                     }}
-                    className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-4 text-left transition ${
+                    className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         filtroEstado === "EN_CURSO"
                             ? "border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
                     <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-texto-suave">
+                        <p className="text-sm font-semibold text-texto-suave">
                             En curso ahora
                         </p>
-                        <p className="mt-1.5 text-2xl font-bold tracking-tight text-navegacion">
+                        <p className="mt-2 text-3xl font-bold text-navegacion">
                             {metricas.enCurso}
                         </p>
                         <p className="mt-1 text-xs text-texto-suave">
@@ -2264,17 +2264,17 @@ function SalidasPage() {
                         setVista((prev) => (prev === "alertas" ? "vigentes" : "alertas"));
                         setPaginaActual(1);
                     }}
-                    className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-4 text-left transition ${
+                    className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         !buscaEnTodas && vista === "alertas"
                             ? "border-rose-400 bg-rose-50/40 ring-2 ring-rose-400/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
                     <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-texto-suave">
+                        <p className="text-sm font-semibold text-texto-suave">
                             Requieren atención
                         </p>
-                        <p className="mt-1.5 text-2xl font-bold tracking-tight text-navegacion">
+                        <p className="mt-2 text-3xl font-bold text-navegacion">
                             {metricas.conAlertas}
                         </p>
                         <p className="mt-1 text-xs text-texto-suave">
@@ -2294,17 +2294,17 @@ function SalidasPage() {
                         setVista((prev) => (prev === "confirmar" ? "vigentes" : "confirmar"));
                         setPaginaActual(1);
                     }}
-                    className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-4 text-left transition ${
+                    className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         !buscaEnTodas && vista === "confirmar"
                             ? "border-marca bg-marca-suave/50 ring-2 ring-marca/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
                     <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-texto-suave">
+                        <p className="text-sm font-semibold text-texto-suave">
                             Listas para confirmar
                         </p>
-                        <p className="mt-1.5 text-2xl font-bold tracking-tight text-navegacion">
+                        <p className="mt-2 text-3xl font-bold text-navegacion">
                             {metricas.paraConfirmar}
                         </p>
                         <p className="mt-1 text-xs text-texto-suave">
@@ -2324,17 +2324,17 @@ function SalidasPage() {
                         setVista("vigentes");
                         setPaginaActual(1);
                     }}
-                    className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-4 text-left transition ${
+                    className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         filtroEstado === "PUBLICADA"
                             ? "border-sky-500 bg-sky-50/40 ring-2 ring-sky-500/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
                     <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-texto-suave">
+                        <p className="text-sm font-semibold text-texto-suave">
                             Publicadas abiertas
                         </p>
-                        <p className="mt-1.5 text-2xl font-bold tracking-tight text-navegacion">
+                        <p className="mt-2 text-3xl font-bold text-navegacion">
                             {metricas.publicadasAbiertas}
                         </p>
                     </div>

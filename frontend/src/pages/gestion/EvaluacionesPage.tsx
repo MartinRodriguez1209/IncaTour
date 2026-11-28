@@ -305,9 +305,9 @@ export function EvaluacionesPage() {
     (consulta?.evaluaciones.proveedores.length ?? 0);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* Selector superior entre CU-43 y CU-42 */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-borde pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-navegacion">Reseñas y evaluaciones</h1>
         </div>
@@ -321,7 +321,7 @@ export function EvaluacionesPage() {
                 : "text-texto-suave hover:bg-slate-100 hover:text-texto"
             }`}
           >
-            <span className="inline-flex items-center gap-1.5"><ChartColumn className="h-3.5 w-3.5 shrink-0" aria-hidden /> Consultar reseñas y evaluaciones</span>
+            <span className="inline-flex items-center gap-1.5"><ChartColumn className="h-3.5 w-3.5 shrink-0" aria-hidden /> Consultar</span>
           </button>
           <button
             type="button"
@@ -332,7 +332,7 @@ export function EvaluacionesPage() {
                 : "text-texto-suave hover:bg-slate-100 hover:text-texto"
             }`}
           >
-            <span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5 shrink-0" aria-hidden /> Evaluar salida finalizada</span>
+            <span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5 shrink-0" aria-hidden /> Evaluar salidas</span>
           </button>
         </div>
       </div>
@@ -348,12 +348,12 @@ export function EvaluacionesPage() {
         <div className="space-y-6">
           {/* KPIs */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-borde bg-white p-4">
-              <div className="text-xs font-medium text-texto-suave">
-                Promedio de reseñas de clientes
+            <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+              <div className="text-sm font-semibold text-texto-suave">
+                Promedio de reseñas
               </div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-texto">
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-3xl font-bold text-navegacion">
                   {consulta?.resumen.promedio !== null && consulta?.resumen.promedio !== undefined
                     ? `${consulta.resumen.promedio} ★`
                     : "Sin reseñas"}
@@ -363,19 +363,19 @@ export function EvaluacionesPage() {
                 </span>
               </div>
             </div>
-            <div className="rounded-xl border border-borde bg-white p-4">
-              <div className="text-xs font-medium text-texto-suave">
+            <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+              <div className="text-sm font-semibold text-texto-suave">
                 Evaluaciones al personal
               </div>
-              <div className="mt-1 text-2xl font-bold text-primario">
+              <div className="mt-2 text-3xl font-bold text-navegacion">
                 {consulta?.evaluaciones.personal.length ?? 0}
               </div>
             </div>
-            <div className="rounded-xl border border-borde bg-white p-4">
-              <div className="text-xs font-medium text-texto-suave">
+            <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+              <div className="text-sm font-semibold text-texto-suave">
                 Evaluaciones a proveedores
               </div>
-              <div className="mt-1 text-2xl font-bold text-primario">
+              <div className="mt-2 text-3xl font-bold text-navegacion">
                 {consulta?.evaluaciones.proveedores.length ?? 0}
               </div>
             </div>

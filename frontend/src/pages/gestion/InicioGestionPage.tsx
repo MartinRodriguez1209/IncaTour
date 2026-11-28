@@ -123,7 +123,7 @@ function InicioGestionPage() {
                         key={metrica.etiqueta}
                     >
                         <p className="text-sm font-semibold text-texto-suave">{metrica.etiqueta}</p>
-                        <p className="mt-3 whitespace-nowrap text-3xl font-bold text-navegacion">
+                        <p className="mt-2 whitespace-nowrap text-3xl font-bold text-navegacion">
                             {metrica.cargando ? "…" : (metrica.valor ?? "—")}
                         </p>
                     </article>

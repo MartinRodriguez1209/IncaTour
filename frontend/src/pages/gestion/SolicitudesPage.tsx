@@ -449,7 +449,7 @@ export function SolicitudesPage() {
   const totalPlazasPendientes = solicitudes.reduce((acc, s) => acc + s.cantidadPlazas, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-navegacion">Solicitudes de alojamiento</h1>
@@ -458,17 +458,17 @@ export function SolicitudesPage() {
 
       {/* Tarjetas de resumen rápido */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-borde bg-white p-4">
-          <div className="text-xs font-medium text-texto-suave">Solicitudes pendientes</div>
-          <div className="mt-1 text-2xl font-bold text-texto">{solicitudes.length}</div>
+        <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+          <div className="text-sm font-semibold text-texto-suave">Solicitudes pendientes</div>
+          <div className="mt-2 text-3xl font-bold text-navegacion">{solicitudes.length}</div>
         </div>
-        <div className="rounded-xl border border-borde bg-white p-4">
-          <div className="text-xs font-medium text-texto-suave">En reintento</div>
-          <div className="mt-1 text-2xl font-bold text-amber-700">{cantidadReintentos}</div>
+        <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+          <div className="text-sm font-semibold text-texto-suave">En reintento</div>
+          <div className={`mt-2 text-3xl font-bold ${cantidadReintentos > 0 ? "text-amber-700" : "text-navegacion"}`}>{cantidadReintentos}</div>
         </div>
-        <div className="rounded-xl border border-borde bg-white p-4">
-          <div className="text-xs font-medium text-texto-suave">Plazas totales a confirmar</div>
-          <div className="mt-1 text-2xl font-bold text-primario">{totalPlazasPendientes}</div>
+        <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+          <div className="text-sm font-semibold text-texto-suave">Plazas a confirmar</div>
+          <div className="mt-2 text-3xl font-bold text-navegacion">{totalPlazasPendientes}</div>
         </div>
       </div>
 
