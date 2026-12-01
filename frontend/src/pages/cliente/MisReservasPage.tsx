@@ -14,7 +14,6 @@ import {
     esquemaCancelarReserva,
     estilosEstadoReserva,
     etiquetaEstadoReserva,
-    etiquetaEstadoSalidaCliente,
     formatearFechaLocalCorta,
     formatearMontoUsd,
     formatearRangoFechasUtc,
@@ -146,20 +145,6 @@ function MisReservasPage() {
             }));
     }, [reservasFiltradas, paginaSegura]);
 
-    const resumenCantidades = useMemo(() => {
-        const confirmadas = reservas.filter(
-            (r) => r.estado === "CONFIRMADA",
-        ).length;
-        const canceladas = reservas.filter(
-            (r) => r.estado === "CANCELADA",
-        ).length;
-        return {
-            total: reservas.length,
-            confirmadas,
-            canceladas,
-        };
-    }, [reservas]);
-
     async function manejarDescargarComprobante(reserva: ReservaClienteResumen) {
         try {
             setErrorAccion(null);
@@ -228,28 +213,20 @@ function MisReservasPage() {
 
     return (
         <section aria-labelledby="bookings-title" className="space-y-6">
-            {/* ENCABEZADO CONSISTENTE CON PORTAL DEL GUÍA / GESTIÓN */}
             <header className="flex flex-wrap items-start justify-between gap-4 border-b border-borde/60 pb-4">
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-marca">
-                        Portal del cliente
-                    </p>
                     <h1
                         id="bookings-title"
-                        className="mt-1 text-2xl font-bold text-navegacion md:text-3xl"
+                        className="text-2xl font-bold text-navegacion md:text-3xl"
                     >
                         Mis reservas
                     </h1>
-                    <p className="text-sm text-texto-suave">
-                        Consultá tus itinerarios, nómina de pasajeros, pagos,
-                        comprobantes y gestioná cancelaciones
-                    </p>
                 </div>
             </header>
 
             {/* ALERTAS DE ÉXITO O ERROR */}
             {avisoExito ? (
-                <Alerta tipo="exito" titulo="Operación exitosa">
+                <Alerta tipo="exito" titulo="Listo">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <span>{avisoExito}</span>
                         <button
@@ -311,47 +288,9 @@ function MisReservasPage() {
                 </Alerta>
             ) : null}
 
-            {/* TARJETAS DE RESUMEN */}
-            <div className="grid gap-4 sm:grid-cols-3">
-                <article className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
-                    <p className="text-xs font-bold uppercase tracking-wide text-texto-suave">
-                        Total
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-navegacion">
-                        {resumenCantidades.total}
-                    </p>
-                </article>
-                <article className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
-                    <p className="text-xs font-bold uppercase tracking-wide text-exito">
-                        Confirmadas
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-exito">
-                        {resumenCantidades.confirmadas}
-                    </p>
-                </article>
-                <article className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
-                    <p className="text-xs font-bold uppercase tracking-wide text-peligro">
-                        Canceladas
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-peligro">
-                        {resumenCantidades.canceladas}
-                    </p>
-                </article>
-            </div>
-
             {/* PANEL DE FILTROS Y LISTADO DE RESERVAS */}
             <article className="rounded-tarjeta border border-borde bg-white p-6 shadow-tarjeta">
-                <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-borde/70 pb-4">
-                    <div>
-                        <h2 className="text-base font-bold text-navegacion">
-                            Reservas del cliente
-                        </h2>
-                        <p className="text-xs text-texto-suave">
-                            Filtrá por estado o buscá por código de reserva o
-                            paquete.
-                        </p>
-                    </div>
-
+                <div className="mb-5 flex flex-wrap items-end justify-end gap-4 border-b border-borde/70 pb-4">
                     <div className="flex flex-wrap items-end gap-3">
                         <div>
                             <label
@@ -368,7 +307,7 @@ function MisReservasPage() {
                                     setBusqueda(e.target.value);
                                     setPaginaActual(1);
                                 }}
-                                placeholder="Ej.: RES-0001 o Inca Clásico"
+                                placeholder="Número de reserva o paquete"
                                 className="w-60 rounded-control border border-borde bg-white px-3 py-2 text-xs text-texto outline-none focus:border-marca"
                             />
                         </div>
@@ -447,14 +386,14 @@ function MisReservasPage() {
                                 columnas={[
                                     {
                                         clave: "nroReserva",
-                                        titulo: "ID / Reserva",
+                                        titulo: "Reserva",
                                         renderizar: (fila) => (
                                             <div>
                                                 <p className="font-mono text-xs font-bold text-navegacion">
                                                     {fila.nroReserva}
                                                 </p>
                                                 <p className="text-xs text-texto-suave">
-                                                    Emitida:{" "}
+                                                    Comprada el{" "}
                                                     {formatearFechaLocalCorta(
                                                         fila.fechaRealizacion,
                                                     )}
@@ -486,17 +425,11 @@ function MisReservasPage() {
                                     },
                                     {
                                         clave: "itinerarioTexto",
-                                        titulo: "Itinerario / Salida",
+                                        titulo: "Paquete",
                                         renderizar: (fila) => (
                                             <div>
                                                 <p className="text-sm font-bold text-navegacion">
                                                     {fila.paquete.nombrePaquete}
-                                                </p>
-                                                <p className="text-xs text-texto-suave">
-                                                    Salida:{" "}
-                                                    {etiquetaEstadoSalidaCliente(
-                                                        fila.salida.estado,
-                                                    )}
                                                 </p>
                                             </div>
                                         ),
@@ -530,24 +463,17 @@ function MisReservasPage() {
                                     },
                                     {
                                         clave: "pagosTexto",
-                                        titulo: "Pagos",
+                                        titulo: "Reintegro",
                                         ocultarEnCelular: true,
                                         renderizar: (fila) => (
                                             <div className="text-xs">
-                                                <p className="font-semibold text-texto">
-                                                    Abonado:{" "}
-                                                    {formatearMontoUsd(
-                                                        fila.pagado,
-                                                    )}
-                                                </p>
-                                                {fila.reintegro !== null ? (
+                                                {fila.reintegro ? (
                                                     <p className="text-xs font-semibold text-peligro">
-                                                        Reintegro:{" "}
-                                                        {formatearMontoUsd(
-                                                            fila.reintegro,
-                                                        )}
+                                                        {formatearMontoUsd(fila.reintegro)}
                                                     </p>
-                                                ) : null}
+                                                ) : (
+                                                    <span className="text-texto-suave">—</span>
+                                                )}
                                             </div>
                                         ),
                                     },
@@ -623,7 +549,7 @@ function MisReservasPage() {
                                                             }
                                                             className="rounded-control border border-marca/40 bg-marca-suave px-2.5 py-1.5 text-xs font-bold text-marca-oscura transition hover:bg-marca hover:text-white"
                                                         >
-                                                            ★ Reseñar
+                                                            Reseñar
                                                         </button>
                                                     ) : null}
                                                 </div>
