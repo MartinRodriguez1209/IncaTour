@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import EstadoListado from "../../components/EstadoListado";
 import ModalDetalleReserva from "../../components/ModalDetalleReserva";
 import Paginacion from "../../components/Paginacion";
@@ -206,22 +207,17 @@ function ReservasGestionPage() {
                                 titulo: "Acciones",
                                 sinTituloEnCelular: true,
                                 renderizar: (r) => (
-                                    <div className="flex flex-wrap gap-2">
-                                        <Boton
-                                            className="px-3 py-1.5 text-xs"
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        <BotonFila
                                             aria-label={`Ver detalle de la reserva ${r.nroReserva}`}
                                             onClick={() => setIdDetalle(r.idreserva)}
                                         >
                                             Ver detalle
-                                        </Boton>
-                                        <Boton
-                                            variante="secundario"
-                                            className="px-3 py-1.5 text-xs"
-                                            aria-label={`Descargar comprobante de la reserva ${r.nroReserva}`}
-                                            onClick={() => descargarComprobante(r.idreserva)}
-                                        >
-                                            Comprobante
-                                        </Boton>
+                                        </BotonFila>
+                                        <MenuAcciones
+                                            titulo={r.nroReserva}
+                                            acciones={[{ tipo: "boton", id: "comprobante", etiqueta: "Descargar comprobante", onClick: () => descargarComprobante(r.idreserva) }]}
+                                        />
                                     </div>
                                 ),
                             },

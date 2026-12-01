@@ -4,7 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import ModalDetalleReserva from "../../components/ModalDetalleReserva";
 import EstadoListado from "../../components/EstadoListado";
@@ -490,68 +491,40 @@ function MisReservasPage() {
                                                     "FINALIZADA";
 
                                             return (
-                                                <div className="flex flex-wrap items-center gap-1.5">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setIdReservaDetalle(
-                                                                fila.idreserva,
-                                                            )
-                                                        }
-                                                        aria-label={`Ver detalles de ${fila.nroReserva}`}
-                                                        className="rounded-control border border-borde bg-white px-2.5 py-1.5 text-xs font-semibold text-texto transition hover:bg-fondo"
-                                                    >
-                                                        Ver detalle
-                                                    </button>
-
-                                                    <button
-                                                        type="button"
-                                                        disabled={
-                                                            idDescargandoComprobante ===
-                                                            fila.idreserva
-                                                        }
-                                                        onClick={() =>
-                                                            manejarDescargarComprobante(
-                                                                fila,
-                                                            )
-                                                        }
-                                                        aria-label={`Descargar comprobante de reserva ${fila.nroReserva}`}
-                                                        className="rounded-control border border-borde bg-white px-2.5 py-1.5 text-xs font-semibold text-texto transition hover:bg-fondo disabled:opacity-50"
-                                                    >
-                                                        {idDescargandoComprobante ===
-                                                        fila.idreserva
-                                                            ? "Descargando..."
-                                                            : "Comprobante"}
-                                                    </button>
-
-                                                    {puedeCancelar ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                abrirModalCancelacion(
-                                                                    fila.idreserva,
-                                                                )
-                                                            }
-                                                            aria-label={`Cancelar reserva ${fila.nroReserva}`}
-                                                            className="rounded-control border border-peligro/40 bg-peligro/10 px-2.5 py-1.5 text-xs font-bold text-peligro transition hover:bg-peligro hover:text-white"
-                                                        >
-                                                            Cancelar
-                                                        </button>
-                                                    ) : null}
-
+                                                <div className="flex items-center justify-end gap-1.5">
                                                     {puedeIrAResenar ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                navegar(
-                                                                    `/mis-resenias?idsalida=${fila.salida.idsalida}`,
-                                                                )
-                                                            }
-                                                            className="rounded-control border border-marca/40 bg-marca-suave px-2.5 py-1.5 text-xs font-bold text-marca-oscura transition hover:bg-marca hover:text-white"
+                                                        <BotonFila
+                                                            destacado
+                                                            onClick={() => navegar(`/mis-resenias?idsalida=${fila.salida.idsalida}`)}
                                                         >
                                                             Reseñar
-                                                        </button>
-                                                    ) : null}
+                                                        </BotonFila>
+                                                    ) : (
+                                                        <BotonFila
+                                                            aria-label={`Ver detalles de ${fila.nroReserva}`}
+                                                            onClick={() => setIdReservaDetalle(fila.idreserva)}
+                                                        >
+                                                            Ver detalle
+                                                        </BotonFila>
+                                                    )}
+                                                    <MenuAcciones
+                                                        titulo={fila.nroReserva}
+                                                        acciones={[
+                                                            ...(puedeIrAResenar
+                                                                ? [{ tipo: "boton" as const, id: "detalle", etiqueta: "Ver detalle", onClick: () => setIdReservaDetalle(fila.idreserva) }]
+                                                                : []),
+                                                            {
+                                                                tipo: "boton",
+                                                                id: "comprobante",
+                                                                etiqueta: idDescargandoComprobante === fila.idreserva ? "Descargando…" : "Descargar comprobante",
+                                                                deshabilitado: idDescargandoComprobante === fila.idreserva,
+                                                                onClick: () => manejarDescargarComprobante(fila),
+                                                            },
+                                                            ...(puedeCancelar
+                                                                ? [{ tipo: "boton" as const, id: "cancelar", etiqueta: "Cancelar reserva", tono: "peligro" as const, onClick: () => abrirModalCancelacion(fila.idreserva) }]
+                                                                : []),
+                                                        ]}
+                                                    />
                                                 </div>
                                             );
                                         },

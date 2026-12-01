@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioProveedor from "../../components/FormularioProveedor";
@@ -333,46 +333,22 @@ function ProveedoresPage() {
                                 clave: "idproveedor",
                                 titulo: "Acciones",
                                 renderizar: (proveedor) => (
-                                    <div className="flex flex-wrap gap-2">
-                                        <Link
-                                            to={`/gestion/proveedores/${proveedor.idproveedor}/servicios`}
-                                            aria-label={`Ver servicios de ${proveedor.razonSocial}`}
-                                            className="inline-flex items-center justify-center rounded-control bg-transparent px-3 py-1.5 text-xs font-semibold text-texto hover:bg-fondo focus-visible:outline-2 focus-visible:outline-marca"
-                                        >
-                                            Servicios
-                                        </Link>
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-3 py-1.5 text-xs"
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        <BotonFila
                                             aria-label={`Editar proveedor ${proveedor.razonSocial}`}
-                                            onClick={() =>
-                                                abrirFormulario(proveedor)
-                                            }
+                                            onClick={() => abrirFormulario(proveedor)}
                                         >
                                             Editar
-                                        </Boton>
-                                        {proveedor.estado === "INACTIVO" ? (
-                                            <Boton
-                                                variante="secundario"
-                                                className="px-3 py-1.5 text-xs"
-                                                aria-label={`Reactivar proveedor ${proveedor.razonSocial}`}
-                                                onClick={() => reactivarProveedor(proveedor)}
-                                                disabled={modificar.isPending}
-                                            >
-                                                Reactivar
-                                            </Boton>
-                                        ) : (
-                                            <Boton
-                                                variante="peligro"
-                                                className="px-3 py-1.5 text-xs"
-                                                aria-label={`Dar de baja proveedor ${proveedor.razonSocial}`}
-                                                onClick={() =>
-                                                    abrirDialogoBaja(proveedor)
-                                                }
-                                            >
-                                                Dar de baja
-                                            </Boton>
-                                        )}
+                                        </BotonFila>
+                                        <MenuAcciones
+                                            titulo={proveedor.razonSocial}
+                                            acciones={[
+                                                { tipo: "enlace", id: "servicios", etiqueta: "Servicios", to: `/gestion/proveedores/${proveedor.idproveedor}/servicios` },
+                                                proveedor.estado === "INACTIVO"
+                                                    ? { tipo: "boton", id: "reactivar", etiqueta: "Reactivar", deshabilitado: modificar.isPending, onClick: () => reactivarProveedor(proveedor) }
+                                                    : { tipo: "boton", id: "baja", etiqueta: "Dar de baja", tono: "peligro", onClick: () => abrirDialogoBaja(proveedor) },
+                                            ]}
+                                        />
                                     </div>
                                 ),
                             },

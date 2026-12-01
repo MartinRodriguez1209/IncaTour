@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioServicio from "../../components/FormularioServicio";
@@ -424,38 +425,21 @@ function ServiciosPage() {
                                 clave: "id",
                                 titulo: "Acciones",
                                 renderizar: (servicio) => (
-                                    <div className="flex flex-wrap gap-2">
-                                        {servicio.tipo !== "TREN" ? (
-                                            <Boton
-                                                variante="fantasma"
-                                                className="px-3 py-1.5 text-xs"
-                                                aria-label={`Ver ocupación de ${servicio.nombreServicio}`}
-                                                onClick={() => setServicioOcupacion(servicio)}
-                                            >
-                                                Ocupación
-                                            </Boton>
-                                        ) : null}
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-3 py-1.5 text-xs"
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        <BotonFila
                                             aria-label={`Editar servicio ${servicio.nombreServicio}`}
                                             onClick={() => abrirEdicion(servicio)}
                                             disabled={servicio.estado === "INACTIVO"}
                                         >
                                             Editar
-                                        </Boton>
-                                        <Boton
-                                            variante="peligro"
-                                            className="px-3 py-1.5 text-xs"
-                                            aria-label={`Dar de baja servicio ${servicio.nombreServicio}`}
-                                            onClick={() => {
-                                                darDeBaja.reset();
-                                                setSeleccionado(servicio);
-                                            }}
-                                            disabled={servicio.estado === "INACTIVO"}
-                                        >
-                                            Dar de baja
-                                        </Boton>
+                                        </BotonFila>
+                                        <MenuAcciones
+                                            titulo={servicio.nombreServicio}
+                                            acciones={[
+                                                ...(servicio.tipo !== "TREN" ? [{ tipo: "boton" as const, id: "ocupacion", etiqueta: "Ocupación", onClick: () => setServicioOcupacion(servicio) }] : []),
+                                                ...(servicio.estado === "INACTIVO" ? [] : [{ tipo: "boton" as const, id: "baja", etiqueta: "Dar de baja", tono: "peligro" as const, onClick: () => { darDeBaja.reset(); setSeleccionado(servicio); } }]),
+                                            ]}
+                                        />
                                     </div>
                                 ),
                             },

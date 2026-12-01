@@ -2,15 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import Modal from "../../components/Modal";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
-import MenuAccionesSalida, {
-    type AccionMenuSalida,
-} from "../../components/MenuAccionesSalida";
+import MenuAcciones, {
+    type AccionMenu,
+} from "../../components/MenuAcciones";
 import FormularioCrearSalida from "../../components/FormularioCrearSalida";
 import FormularioAsignarRecursos from "../../components/FormularioAsignarRecursos";
 import FormularioReemplazarPersonal from "../../components/FormularioReemplazarPersonal";
@@ -1367,7 +1367,7 @@ function SalidasPage() {
                     cancelarSalidaMutation.isPending;
 
                 // Menú desplegable "Editar": agrupa logística, personal, solicitudes y cancelación
-                const accionesEditar: AccionMenuSalida[] = [];
+                const accionesEditar: AccionMenu[] = [];
 
                 if (puedeModificarLogistica) {
                     accionesEditar.push({
@@ -1414,89 +1414,64 @@ function SalidasPage() {
                     });
                 }
 
+                // Una acción visible (la pendiente, destacada) y el resto en el menú
                 return (
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex items-center justify-end gap-1.5">
                         {listaParaEmitirPermisos ? (
-                            <button
-                                type="button"
+                            <BotonFila
+                                destacado
                                 aria-label={`Confirmar salida ${fila.nroSalida}`}
                                 disabled={algunaMutacionPendiente}
                                 onClick={() => abrirAsignacion(fila)}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-marca px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white shadow-2xs transition hover:bg-marca-oscura disabled:cursor-not-allowed disabled:opacity-40"
                             >
-                                <span>Confirmar salida</span>
-                            </button>
+                                Confirmar salida
+                            </BotonFila>
                         ) : faltaResolverParaConfirmar ? (
-                            <button
-                                type="button"
+                            <BotonFila
+                                destacado={ventaCerradaConPasajeros}
                                 aria-label={`Ver qué falta confirmar en la salida ${fila.nroSalida}`}
                                 disabled={algunaMutacionPendiente}
                                 onClick={() => abrirAsignacion(fila)}
-                                className={`inline-flex cursor-pointer items-center gap-1 rounded-control border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                                    ventaCerradaConPasajeros
-                                        ? "border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-100"
-                                        : "border-borde bg-slate-50 text-navegacion hover:border-navegacion/30 hover:bg-slate-100"
-                                }`}
                             >
-                                {/* Venta terminada y bloqueada: es la misma acción que Confirmar, en rojo porque no se puede todavía */}
-                                <span>{ventaCerradaConPasajeros ? "Confirmar salida" : "Qué falta confirmar"}</span>
-                            </button>
+                                Qué falta confirmar
+                            </BotonFila>
                         ) : puedeLiberarSobrantes ? (
-                            <button
-                                type="button"
+                            <BotonFila
+                                destacado
                                 aria-label={`Liberar lugares sobrantes de la salida ${fila.nroSalida}`}
                                 disabled={algunaMutacionPendiente}
-                                onClick={() =>
-                                    manejarReintentarLiberacion(fila.idsalida, fila.nroSalida)
-                                }
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-control border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
+                                onClick={() => manejarReintentarLiberacion(fila.idsalida, fila.nroSalida)}
                             >
-                                <span>
-                                    {estaLiberandoEstaSalida ? "Liberando..." : "Liberar sobrantes"}
-                                </span>
-                            </button>
+                                {estaLiberandoEstaSalida ? "Liberando…" : "Liberar sobrantes"}
+                            </BotonFila>
                         ) : tieneBloqueoCanceladaPendiente ? (
-                            <button
-                                type="button"
+                            <BotonFila
+                                destacado
                                 aria-label={`Reintentar liberar cupos de la salida ${fila.nroSalida}`}
                                 disabled={algunaMutacionPendiente}
-                                onClick={() =>
-                                    manejarReintentarLiberacionCupos(fila.idsalida, fila.nroSalida)
-                                }
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-control border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
+                                onClick={() => manejarReintentarLiberacionCupos(fila.idsalida, fila.nroSalida)}
                             >
-                                <span>
-                                    {cancelarSalidaMutation.isPending &&
-                                    idSalidaReintentandoCupos === fila.idsalida
-                                        ? "Liberando..."
-                                        : "Liberar cupos"}
-                                </span>
-                            </button>
+                                {cancelarSalidaMutation.isPending && idSalidaReintentandoCupos === fila.idsalida
+                                    ? "Liberando…"
+                                    : "Liberar cupos"}
+                            </BotonFila>
                         ) : puedeDevolverEquipamiento ? (
-                            <button
-                                type="button"
+                            <BotonFila
+                                destacado
                                 aria-label={`Devolver equipamiento de la salida ${fila.nroSalida}`}
                                 disabled={algunaMutacionPendiente}
                                 onClick={() => abrirDevolucionEquipamiento(fila)}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-control border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"
                             >
-                                <span>Devolver equipo</span>
-                            </button>
+                                Devolver equipo
+                            </BotonFila>
                         ) : mostrarEquipoDevuelto ? (
-                            <span
-                                title="La devolución e inspección del equipamiento ya fue registrada"
-                                className="inline-flex items-center gap-1 rounded-control border border-emerald-200 bg-emerald-50/70 px-2 py-1 text-xs font-medium whitespace-nowrap text-emerald-700"
-                            >
-                                <span aria-hidden="true">✓</span>
-                                <span>Equipo devuelto</span>
-                            </span>
+                            <span className="text-xs text-texto-suave whitespace-nowrap">Equipo devuelto</span>
                         ) : null}
 
                         {accionesEditar.length > 0 ? (
-                            <MenuAccionesSalida
-                                nroSalida={fila.nroSalida}
+                            <MenuAcciones
+                                titulo={fila.nroSalida}
                                 acciones={accionesEditar}
-                                etiqueta="Editar"
                                 deshabilitado={algunaMutacionPendiente}
                             />
                         ) : null}
@@ -2602,15 +2577,6 @@ function SalidasPage() {
                             <Tabla
                                 filas={salidasPaginadas}
                                 columnas={columnas}
-                                claseFila={(fila) => {
-                                    const tieneAlertas =
-                                        Array.isArray(fila.alertas) && fila.alertas.length > 0;
-                                    const tieneDesfase = fila.etapaDesfasada === true;
-                                    if (tieneAlertas || tieneDesfase) {
-                                        return "bg-amber-50/75 hover:bg-amber-100/60 transition-colors";
-                                    }
-                                    return undefined;
-                                }}
                             />
                         </div>
                     </div>

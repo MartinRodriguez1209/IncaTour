@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "react-router-dom";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
 import EstadoListado from "../../components/EstadoListado";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
@@ -294,15 +294,15 @@ function MisReseniasPage() {
                                         renderizar: (fila) => {
                                             if (fila.resenia) {
                                                 return (
-                                                    <span className="inline-flex items-center rounded-full bg-[#e0f4e8] px-2.5 py-1 text-xs font-bold text-[#216442]">
+                                                    <span className="text-xs text-texto-suave">
                                                         Enviada
                                                     </span>
                                                 );
                                             }
                                             if (fila.puedeResenar) {
                                                 return (
-                                                    <Boton
-                                                        className="px-3 py-1.5 text-xs"
+                                                    <BotonFila
+                                                        destacado
                                                         onClick={() =>
                                                             abrirFormularioResenia(
                                                                 fila,
@@ -310,7 +310,7 @@ function MisReseniasPage() {
                                                         }
                                                     >
                                                         Publicar reseña
-                                                    </Boton>
+                                                    </BotonFila>
                                                 );
                                             }
                                             return (

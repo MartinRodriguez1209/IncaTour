@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioPersonal from "../../components/FormularioPersonal";
@@ -508,38 +509,22 @@ function PersonalPage() {
                                 clave: "idpersonal",
                                 titulo: "Acciones",
                                 renderizar: (persona) => (
-                                    <div className="flex flex-wrap gap-2">
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-3 py-1.5 text-xs"
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        <BotonFila
                                             aria-label={`Editar a ${persona.nombreCompleto}`}
                                             onClick={() => abrirFormulario(persona)}
                                             disabled={persona.estado === "INACTIVO"}
-                                            title={
-                                                persona.estado === "INACTIVO"
-                                                    ? "No se puede modificar personal dado de baja"
-                                                    : undefined
-                                            }
+                                            title={persona.estado === "INACTIVO" ? "No se puede modificar personal dado de baja" : undefined}
                                         >
                                             Editar
-                                        </Boton>
-                                        <Boton
-                                            variante="peligro"
-                                            className="px-3 py-1.5 text-xs"
-                                            aria-label={`Dar de baja a ${persona.nombreCompleto}`}
-                                            onClick={() => {
-                                                darDeBaja.reset();
-                                                setPersonalSeleccionado(persona);
-                                            }}
-                                            disabled={persona.estado === "INACTIVO"}
-                                            title={
-                                                persona.estado === "INACTIVO"
-                                                    ? "El personal ya está dado de baja"
-                                                    : undefined
-                                            }
-                                        >
-                                            Dar de baja
-                                        </Boton>
+                                        </BotonFila>
+                                        <MenuAcciones
+                                            titulo={persona.nombreCompleto}
+                                            acciones={persona.estado === "INACTIVO" ? [] : [{
+                                                tipo: "boton", id: "baja", etiqueta: "Dar de baja", tono: "peligro",
+                                                onClick: () => { darDeBaja.reset(); setPersonalSeleccionado(persona); },
+                                            }]}
+                                        />
                                     </div>
                                 ),
                             },

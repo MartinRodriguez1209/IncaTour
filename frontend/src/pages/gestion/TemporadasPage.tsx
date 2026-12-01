@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioTemporada from "../../components/FormularioTemporada";
@@ -316,33 +317,18 @@ function TemporadasPage() {
                                 clave: "id",
                                 titulo: "Acciones",
                                 renderizar: (temporada) => (
-                                    <div className="flex flex-wrap gap-2">
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-3 py-1.5 text-xs"
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        <BotonFila
                                             aria-label={`Editar temporada ${temporada.nombre}`}
-                                            disabled={
-                                                temporada.estado === "INACTIVO"
-                                            }
-                                            onClick={() =>
-                                                abrirFormulario(temporada)
-                                            }
+                                            disabled={temporada.estado === "INACTIVO"}
+                                            onClick={() => abrirFormulario(temporada)}
                                         >
                                             Editar
-                                        </Boton>
-                                        <Boton
-                                            variante="peligro"
-                                            className="px-3 py-1.5 text-xs"
-                                            aria-label={`Dar de baja temporada ${temporada.nombre}`}
-                                            disabled={
-                                                temporada.estado === "INACTIVO"
-                                            }
-                                            onClick={() =>
-                                                abrirDialogoBaja(temporada)
-                                            }
-                                        >
-                                            Dar de baja
-                                        </Boton>
+                                        </BotonFila>
+                                        <MenuAcciones
+                                            titulo={temporada.nombre}
+                                            acciones={temporada.estado === "INACTIVO" ? [] : [{ tipo: "boton", id: "baja", etiqueta: "Dar de baja", tono: "peligro", onClick: () => abrirDialogoBaja(temporada) }]}
+                                        />
                                     </div>
                                 ),
                             },

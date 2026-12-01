@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Alerta from "../../components/Alerta";
 import Boton from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioCuentaGuia from "../../components/FormularioCuentaGuia";
@@ -363,25 +364,15 @@ function CuentasGuiaPage() {
                                 clave: "idusuario",
                                 titulo: "Acciones",
                                 renderizar: (cuenta) => (
-                                    <Boton
-                                        variante="peligro"
-                                        className="px-3 py-1.5 text-xs"
-                                        aria-label={`Dar de baja la cuenta de ${cuenta.guia.nombreCompleto}`}
-                                        onClick={() => {
-                                            darDeBaja.reset();
-                                            setCuentaSeleccionada(cuenta);
-                                        }}
-                                        disabled={!cuenta.puedeDarseDeBaja}
-                                        title={
-                                            cuenta.estado === "INACTIVO"
-                                                ? "La cuenta ya está dada de baja"
-                                                : cuenta.salidasPendientes > 0
-                                                  ? "Tiene salidas pendientes sin finalizar"
-                                                  : undefined
-                                        }
-                                    >
-                                        Dar de baja
-                                    </Boton>
+                                    <div className="flex items-center justify-end">
+                                        <MenuAcciones
+                                            titulo={cuenta.guia.nombreCompleto}
+                                            acciones={cuenta.puedeDarseDeBaja ? [{
+                                                tipo: "boton", id: "baja", etiqueta: "Dar de baja", tono: "peligro",
+                                                onClick: () => { darDeBaja.reset(); setCuentaSeleccionada(cuenta); },
+                                            }] : []}
+                                        />
+                                    </div>
                                 ),
                             },
                         ]}

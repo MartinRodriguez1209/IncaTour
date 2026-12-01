@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioCircuito from "../../components/FormularioCircuito";
@@ -456,40 +457,21 @@ function CircuitosPage() {
                                 clave: "id",
                                 titulo: "Acciones",
                                 renderizar: (circuito) => (
-                                    <div className="flex flex-wrap gap-2">
-                                        <Link
-                                            to={`/gestion/circuitos/${circuito.idcircuito}/etapas`}
-                                            aria-label={`Ver etapas del circuito ${circuito.nombreCircuito}`}
-                                            className="inline-flex items-center justify-center rounded-control border border-borde bg-white px-3 py-1.5 text-xs font-semibold text-texto shadow-sm transition-colors hover:bg-fondo"
-                                        >
-                                            Etapas
-                                        </Link>
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-3 py-1.5 text-xs"
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        <BotonFila
                                             aria-label={`Editar circuito ${circuito.nombreCircuito}`}
-                                            disabled={
-                                                circuito.estado === "INACTIVO"
-                                            }
-                                            onClick={() =>
-                                                abrirFormulario(circuito)
-                                            }
+                                            disabled={circuito.estado === "INACTIVO"}
+                                            onClick={() => abrirFormulario(circuito)}
                                         >
                                             Editar
-                                        </Boton>
-                                        <Boton
-                                            variante="peligro"
-                                            className="px-3 py-1.5 text-xs"
-                                            aria-label={`Dar de baja circuito ${circuito.nombreCircuito}`}
-                                            disabled={
-                                                circuito.estado === "INACTIVO"
-                                            }
-                                            onClick={() =>
-                                                abrirDialogoBaja(circuito)
-                                            }
-                                        >
-                                            Dar de baja
-                                        </Boton>
+                                        </BotonFila>
+                                        <MenuAcciones
+                                            titulo={circuito.nombreCircuito}
+                                            acciones={[
+                                                { tipo: "enlace", id: "etapas", etiqueta: "Etapas", to: `/gestion/circuitos/${circuito.idcircuito}/etapas` },
+                                                ...(circuito.estado === "INACTIVO" ? [] : [{ tipo: "boton" as const, id: "baja", etiqueta: "Dar de baja", tono: "peligro" as const, onClick: () => abrirDialogoBaja(circuito) }]),
+                                            ]}
+                                        />
                                     </div>
                                 ),
                             },
