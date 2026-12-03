@@ -24,15 +24,9 @@ export function VistaRecorridos({ detalleSalida, avancesPendientes }: VistaRecor
     return (
         <section aria-label="Recorridos y orientación en terreno" className="space-y-6">
             <header className="border-b border-borde/60 pb-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-marca">
-                    Orientación en terreno
-                </p>
-                <h1 className="mt-1 text-2xl font-bold text-navegacion md:text-3xl">
+                <h1 className="text-2xl font-bold text-navegacion md:text-3xl">
                     Recorrido de la salida
                 </h1>
-                <p className="text-sm text-texto-suave">
-                    Tramos, campamentos previstos y estado de cada etapa.
-                </p>
             </header>
 
             {/* Banner visual con gradiente andino */}

@@ -61,15 +61,9 @@ export function VistaSalidas({
         <section aria-label="Información de la salida asignada" className="space-y-6">
             <header className="flex flex-wrap items-center justify-between gap-4 border-b border-borde/60 pb-4">
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-marca">
-                        Portal del guía
-                    </p>
-                    <h1 className="mt-1 text-2xl font-bold text-navegacion md:text-3xl">
+                    <h1 className="text-2xl font-bold text-navegacion md:text-3xl">
                         Mis salidas asignadas
                     </h1>
-                    <p className="text-sm text-texto-suave">
-                        Consulta y gestiona las salidas en las que estás designado como guía
-                    </p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -82,7 +76,7 @@ export function VistaSalidas({
                                 : "border border-borde bg-white text-texto hover:bg-slate-50"
                         }`}
                     >
-                        Listado de salidas ({salidas.length})
+                        Todas ({salidas.length})
                     </button>
                     {salidaActual ? (
                         <button
@@ -94,7 +88,7 @@ export function VistaSalidas({
                                     : "border border-borde bg-white text-texto hover:bg-slate-50"
                             }`}
                         >
-                            Detalle ({salidaActual.nroSalida})
+                            Detalle
                         </button>
                     ) : null}
                 </div>
@@ -102,22 +96,17 @@ export function VistaSalidas({
 
             {cargando ? (
                 <div className="rounded-tarjeta border border-borde bg-white p-6 text-center text-sm text-texto-suave shadow-tarjeta">
-                    Cargando información de las salidas asignadas...
+                    Cargando salidas…
                 </div>
             ) : salidas.length === 0 ? (
                 <div className="rounded-tarjeta border border-borde bg-white p-8 text-center shadow-tarjeta">
-                    <p className="text-base font-bold text-navegacion">No tienes salidas asignadas</p>
+                    <p className="text-base font-bold text-navegacion">No tenés salidas asignadas</p>
                     <p className="mt-1 text-xs text-texto-suave">
                         Cuando el administrador te asigne a un grupo o salida programada, aparecerá listada en esta sección.
                     </p>
                 </div>
             ) : vistaModo === "lista" ? (
                 <div className="space-y-4">
-                    <div className="flex items-center justify-between text-xs text-texto-suave">
-                        <span>Tienes <b>{salidas.length}</b> salida(s) asignada(s) en tu perfil:</span>
-                        <span>Selecciona una para consultar su detalle u operar</span>
-                    </div>
-
                     <div role="tablist" aria-label="Salidas" className="flex gap-2">
                         {(["pendientes", "historial"] as const).map((opcion) => (
                             <button
@@ -199,7 +188,7 @@ export function VistaSalidas({
                                             <div className="flex items-center gap-2 text-texto-suave">
                                                 <IconoMontana tamano={15} />
                                                 <span>
-                                                    Pasajeros confirmados: <b>{s.pasajeros}</b>
+                                                    Pasajeros: <b>{s.pasajeros}</b>
                                                 </span>
                                             </div>
                                         </div>
@@ -214,7 +203,7 @@ export function VistaSalidas({
                                                 setVistaModo("detalle");
                                             }}
                                         >
-                                            Consultar detalle
+                                            Ver detalle
                                         </Boton>
                                         <Boton
                                             variante="secundario"

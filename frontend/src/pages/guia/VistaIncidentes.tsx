@@ -10,11 +10,9 @@ import { ErrorApi } from "../../services/clienteApi";
 import {
     agregarHistorialLocalIncidente,
     esquemaIncidente,
-    estilosEstadoSalida,
     etiquetasNivelGravedad,
     etiquetasTipoIncidente,
     fechaLocalHoy,
-    formatearEstadoSalidaGuia,
     formatearFechaHora,
     guardarIncidenteOffline,
     nivelesGravedad,
@@ -32,8 +30,6 @@ import {
 } from "../../services/guiaService";
 import {
     IconoCerrar,
-    IconoInfo,
-    IconoMontana,
 } from "./IconosGuia";
 import type { SincronizacionIncidentes } from "./useSincronizacionIncidentes";
 import { siguienteOrdenAviso } from "./useSincronizacionAvances";
@@ -127,14 +123,11 @@ export function VistaIncidentes({
                     <h1 className="text-2xl font-bold text-navegacion md:text-3xl">
                         Notificar incidente
                     </h1>
-                    <p className="text-sm text-texto-suave">
-                        Reporta cualquier incidente ocurrido durante la salida
-                    </p>
                 </header>
                 <div className="rounded-tarjeta border border-borde bg-white p-8 text-center text-sm text-texto-suave shadow-tarjeta">
                     {cargando
                         ? "Cargando información de la salida..."
-                        : "No tienes una salida asignada seleccionada para notificar incidentes."}
+                        : "No tenés una salida asignada seleccionada para notificar incidentes."}
                 </div>
             </section>
         );
@@ -254,48 +247,13 @@ export function VistaIncidentes({
         <section aria-label="Notificar incidente operativo" className="space-y-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between border-b border-borde/60 pb-4">
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-marca">
-                        Atención operativa
-                    </p>
-                    <h1 className="mt-1 text-2xl font-bold text-navegacion md:text-3xl">
+                    <h1 className="text-2xl font-bold text-navegacion md:text-3xl">
                         Notificar incidente
                     </h1>
-                    <p className="text-sm text-texto-suave">
-                        Reporta cualquier incidente ocurrido durante la salida
-                    </p>
                 </div>
 
-                <div className="flex max-w-sm items-start gap-3 rounded-xl border border-cyan-200 bg-cyan-50/80 p-3.5 text-xs text-cyan-900 shadow-xs">
-                    <IconoInfo tamano={20} className="shrink-0 text-marca" />
-                    <p className="leading-relaxed">
-                        La notificación será enviada inmediatamente al equipo de administración. Puedes seleccionar opcionalmente qué pasajeros resultaron afectados.
-                    </p>
-                </div>
+                <p className="text-sm text-texto-suave">Le llega al administrador apenas lo enviás.</p>
             </div>
-
-            {/* Banner de Salida Actual */}
-            <article className="grid grid-cols-1 items-center gap-4 rounded-tarjeta border-l-4 border-l-[#16d6dc] border-y border-r border-borde bg-white p-5 shadow-tarjeta md:grid-cols-[auto_1fr_auto]">
-                <div className="grid size-12 place-items-center rounded-xl bg-[#1b9fc7] text-white">
-                    <IconoMontana tamano={24} />
-                </div>
-                <div>
-                    <h2 className="text-base font-bold text-navegacion">
-                        Salida actual: {salidaActual.nroSalida}
-                    </h2>
-                    <p className="text-xs text-texto-suave">
-                        {salidaActual.circuito} {salidaActual.paquete ? `· ${salidaActual.paquete}` : ""}
-                    </p>
-                </div>
-                <div>
-                    <span
-                        className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${estilosEstadoSalida(
-                            salidaActual.estado,
-                        )}`}
-                    >
-                        {formatearEstadoSalidaGuia(salidaActual.estado)}
-                    </span>
-                </div>
-            </article>
 
             {/* Grilla principal: Formulario a la izquierda, Pasajeros e Historial a la derecha */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]">
@@ -453,7 +411,7 @@ export function VistaIncidentes({
                             Pasajeros afectados (opcional)
                         </h2>
                         <p className="mt-1 text-xs text-texto-suave">
-                            Selecciona a quienes se hayan visto afectados
+                            Marcá a los afectados
                         </p>
 
                         <div className="mt-3 overflow-x-auto">
