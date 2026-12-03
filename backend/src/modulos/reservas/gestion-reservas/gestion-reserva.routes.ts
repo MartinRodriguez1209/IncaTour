@@ -54,7 +54,7 @@ export class GestionReservaRoutes {
      *     summary: Listar y filtrar reservas (CU-31, administrador)
      *     description: >
      *       **RESTRINGIDO A ADMINISTRADOR.** Filtra por titular (nombre, apellido o email), pasajero
-     *       (nombre o pasaporte), paquete, rango de fecha de inicio de la salida y estado.
+     *       (nombre o pasaporte), número de reserva o de salida, paquete, rango de fecha de inicio de la salida y estado.
      *       Las más recientes primero.
      *     tags: [Reservas]
      *     security:
@@ -65,6 +65,10 @@ export class GestionReservaRoutes {
      *         schema: { type: string }
      *       - in: query
      *         name: pasajero
+     *         schema: { type: string }
+     *       - in: query
+     *         name: numero
+     *         description: Parte del número de reserva o de salida
      *         schema: { type: string }
      *       - in: query
      *         name: idpaquete

@@ -40,6 +40,13 @@ export class GestionReservaRepository {
   async findConFiltros(f: FiltrosReservaDto) {
     const where = {
         ...(f.estado && { estado: f.estado }),
+        // Número de reserva o de salida: lo que el admin tiene a mano cuando le consultan
+        ...(f.numero && {
+          OR: [
+            { nroReserva: { contains: f.numero, mode: "insensitive" } },
+            { salida: { nroSalida: { contains: f.numero, mode: "insensitive" } } },
+          ],
+        }),
         ...(f.titular && {
           cliente: {
             usuario: {
