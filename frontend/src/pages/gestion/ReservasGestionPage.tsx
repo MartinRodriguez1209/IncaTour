@@ -79,9 +79,6 @@ function ReservasGestionPage() {
         <section className="mx-auto max-w-7xl space-y-6">
             <header>
                 <h1 className="text-3xl font-bold text-navegacion">Reservas y pagos</h1>
-                <p className="mt-2 text-sm text-texto-suave">
-                    Consultá todas las reservas, lo que se abonó y lo que se reintegró.
-                </p>
             </header>
 
             <form onSubmit={buscar} className="flex flex-wrap items-end gap-3 rounded-tarjeta border border-borde bg-white p-4">
@@ -187,7 +184,7 @@ function ReservasGestionPage() {
                                 renderizar: (r) => (
                                     <div className="text-xs">
                                         <p className="font-semibold text-texto">Abonado: {formatearMontoUsd(r.pagado)}</p>
-                                        {r.reintegro !== null ? (
+                                        {r.reintegro ? (
                                             <p className="font-semibold text-peligro">
                                                 Reintegro: {formatearMontoUsd(r.reintegro)}
                                             </p>

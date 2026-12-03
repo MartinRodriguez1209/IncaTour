@@ -435,7 +435,7 @@ export function FormularioModificarLogistica({
             {errorModificacion && (
                 <Alerta
                     tipo="error"
-                    titulo="Error al guardar las modificaciones de logística"
+                    titulo="No se pudieron guardar los cambios de logística"
                 >
                     <p>{errorModificacion}</p>
                 </Alerta>

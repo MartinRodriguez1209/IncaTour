@@ -232,15 +232,9 @@ function EtapasPage() {
         <section className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Gestión de circuitos
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">
                         Etapas del circuito
                     </h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Definí la secuencia correlativa de tramos y campamentos. Al confirmar, se reemplaza la secuencia completa del circuito.
-                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">

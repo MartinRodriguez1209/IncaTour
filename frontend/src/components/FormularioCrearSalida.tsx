@@ -564,7 +564,6 @@ function FormularioCrearSalida({
         >
             <AsistentePasos
                 titulo="Nueva salida planificada"
-                subtitulo="Elegí el paquete y la fecha, reservá hotel y transporte, asigná el equipo de guías y porteadores y revisá el stock proyectado."
                 pasos={PASOS_CREAR_SALIDA}
                 pasoActual={pasoActual}
                 alCambiarPaso={(destino) => {
@@ -675,11 +674,7 @@ function FormularioCrearSalida({
                                     <span className="text-xs font-normal text-peligro" role="alert">
                                         {errors.tamanoMaximo.message}
                                     </span>
-                                ) : (
-                                    <span className="text-xs font-normal text-texto-suave">
-                                        Cupo de venta para turistas.
-                                    </span>
-                                )}
+                                ) : null}
                             </label>
                         </div>
 

@@ -131,13 +131,7 @@ function CuentasGuiaPage() {
                     >
                         ← Volver a personal operativo
                     </Link>
-                    <p className="mb-1 mt-3 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Gestión de cuentas
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">Cuentas de guía</h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Consultá el estado de acceso, vigencia de habilitación y salidas pendientes de cada guía.
-                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -164,7 +158,7 @@ function CuentasGuiaPage() {
             ) : null}
 
             {ultimaCuentaCreada ? (
-                <Alerta tipo="exito" titulo="Cuenta de guía creada exitosamente">
+                <Alerta tipo="exito" titulo="Cuenta de guía creada">
                     Se habilitó el acceso al sistema para{" "}
                     <span className="font-semibold">
                         {ultimaCuentaCreada.nombre} {ultimaCuentaCreada.apellido}
@@ -174,7 +168,7 @@ function CuentasGuiaPage() {
             ) : null}
 
             {ultimaCuentaBaja ? (
-                <Alerta tipo="exito" titulo="Cuenta de guía dada de baja exitosamente">
+                <Alerta tipo="exito" titulo="Cuenta de guía dada de baja">
                     Se desactivó el acceso al sistema de{" "}
                     <span className="font-semibold">
                         {ultimaCuentaBaja.nombre} {ultimaCuentaBaja.apellido}
@@ -411,7 +405,7 @@ function CuentasGuiaPage() {
                         ? `¿Querés dar de baja la cuenta de acceso de ${cuentaSeleccionada.nombre} ${cuentaSeleccionada.apellido} (${cuentaSeleccionada.email})? El guía ya no podrá iniciar sesión, pero se conservará su legajo operativo e historial de salidas.`
                         : ""
                 }
-                textoConfirmar={darDeBaja.isPending ? "Procesando..." : "Dar de baja"}
+                textoConfirmar={darDeBaja.isPending ? "Dando de baja…" : "Dar de baja"}
                 cargando={darDeBaja.isPending}
                 onConfirmar={confirmarBaja}
                 onCancelar={() => setCuentaSeleccionada(null)}

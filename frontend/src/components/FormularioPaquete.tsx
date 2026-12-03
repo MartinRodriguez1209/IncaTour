@@ -594,7 +594,6 @@ function FormularioPaquete({
                         ? `Editar paquete ${paqueteEnEdicion?.nroPaquete ?? ""}`
                         : "Nuevo paquete turístico"
                 }
-                subtitulo="Completá los 4 pasos para publicar o actualizar el paquete."
                 pasos={PASOS_PAQUETE}
                 pasoActual={pasoActual}
                 alCambiarPaso={(nuevo) => {

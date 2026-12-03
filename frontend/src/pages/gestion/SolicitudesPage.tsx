@@ -91,7 +91,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
         const extra =
           restantes === 0
             ? " ¡No quedan solicitudes pendientes en esta salida (lista para consolidar)!"
-            : ` Quedan ${restantes} solicitud(es) pendiente(s) en la salida.`;
+            : ` Quedan ${restantes} ${restantes === 1 ? "solicitud pendiente" : "solicitudes pendientes"} en la salida.`;
         onResuelta(`${respuesta.mensaje}${extra}`);
       } else {
         onResuelta(
@@ -128,7 +128,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
           <div>
             <div className="flex items-center gap-2">
               <h2 id="titulo-modal-solicitud" className="text-lg font-semibold text-texto">
-                Resolver solicitud {solicitud.nroSolicitud}
+                Resolver solicitud
               </h2>
               {esReintento && (
                 <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
@@ -309,7 +309,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
                     <Check className="h-4 w-4 text-exito shrink-0" aria-hidden /> El hotel aceptó
                   </div>
                   <p className="mt-1 text-xs text-texto-suave">
-                    El hotel confirma las {solicitud.cantidadPlazas} plaza(s). La solicitud pasa a
+                    El hotel confirma {solicitud.cantidadPlazas === 1 ? "la plaza" : `las ${solicitud.cantidadPlazas} plazas`}. La solicitud pasa a
                     confirmada y se notifica al titular de la reserva.
                   </p>
                 </button>
@@ -449,39 +449,26 @@ export function SolicitudesPage() {
   const totalPlazasPendientes = solicitudes.reduce((acc, s) => acc + s.cantidadPlazas, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-texto">Solicitudes de Alojamiento</h1>
-          <p className="text-sm text-texto-suave">
-            Consultá las solicitudes pendientes generadas por reservas a solicitud y confirmá o
-            reintentá su asignación hotelera.
-          </p>
+          <h1 className="text-3xl font-bold text-navegacion">Solicitudes de alojamiento</h1>
         </div>
       </div>
 
       {/* Tarjetas de resumen rápido */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-borde bg-white p-4">
-          <div className="text-xs font-medium text-texto-suave">Solicitudes pendientes</div>
-          <div className="mt-1 text-2xl font-bold text-texto">{solicitudes.length}</div>
-          <div className="mt-0.5 text-xs text-texto-suave">
-            Requieren confirmación con el proveedor hotelero
-          </div>
+        <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+          <div className="text-sm font-semibold text-texto-suave">Solicitudes pendientes</div>
+          <div className="mt-2 text-3xl font-bold text-navegacion">{solicitudes.length}</div>
         </div>
-        <div className="rounded-xl border border-borde bg-white p-4">
-          <div className="text-xs font-medium text-texto-suave">En reintento automático (-R)</div>
-          <div className="mt-1 text-2xl font-bold text-amber-700">{cantidadReintentos}</div>
-          <div className="mt-0.5 text-xs text-texto-suave">
-            Rechazadas previamente por al menos un hotel
-          </div>
+        <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+          <div className="text-sm font-semibold text-texto-suave">En reintento</div>
+          <div className={`mt-2 text-3xl font-bold ${cantidadReintentos > 0 ? "text-amber-700" : "text-navegacion"}`}>{cantidadReintentos}</div>
         </div>
-        <div className="rounded-xl border border-borde bg-white p-4">
-          <div className="text-xs font-medium text-texto-suave">Plazas totales a confirmar</div>
-          <div className="mt-1 text-2xl font-bold text-primario">{totalPlazasPendientes}</div>
-          <div className="mt-0.5 text-xs text-texto-suave">
-            Suma de plazas de todas las solicitudes activas
-          </div>
+        <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+          <div className="text-sm font-semibold text-texto-suave">Plazas a confirmar</div>
+          <div className="mt-2 text-3xl font-bold text-navegacion">{totalPlazasPendientes}</div>
         </div>
       </div>
 
@@ -495,7 +482,7 @@ export function SolicitudesPage() {
         <input
           type="search"
           aria-label="Buscar solicitudes"
-          placeholder="Buscar por nro. de solicitud, reserva, cliente, salida o paquete..."
+          placeholder="Buscar por reserva, cliente, salida o paquete..."
           value={busqueda}
           onChange={(e) => {
             setBusqueda(e.target.value);
@@ -524,14 +511,14 @@ export function SolicitudesPage() {
             columnas={[
               {
                 clave: "nroSolicitud",
-                titulo: "Solicitud",
+                titulo: "Plazas",
                 renderizar: (s) => {
                   const esReintento = s.nroSolicitud.endsWith("-R");
                   return (
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-xs font-semibold text-primario">
-                          {s.nroSolicitud}
+                        <span className="text-sm font-semibold text-texto">
+                          {s.cantidadPlazas} {s.cantidadPlazas === 1 ? "plaza" : "plazas"}
                         </span>
                         {esReintento && (
                           <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
@@ -539,29 +526,26 @@ export function SolicitudesPage() {
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-texto-suave">
-                        {s.cantidadPlazas} {s.cantidadPlazas === 1 ? "plaza" : "plazas"}
-                      </div>
                     </div>
                   );
                 },
               },
               {
                 clave: "reserva",
-                titulo: "Reserva y Cliente",
+                titulo: "Reserva y cliente",
                 renderizar: (s) => (
                   <div>
                     <div className="font-medium text-texto">{s.reserva.nroReserva}</div>
                     <div className="text-xs text-texto-suave">
                       {nombreCliente(s)} · {s.reserva.cantidadPasajeros}{" "}
-                      pasajero(s)
+                      {s.reserva.cantidadPasajeros === 1 ? "pasajero" : "pasajeros"}
                     </div>
                   </div>
                 ),
               },
               {
                 clave: "idreserva",
-                titulo: "Salida y Paquete",
+                titulo: "Salida y paquete",
                 renderizar: (s) => (
                   <div>
                     <div className="font-medium text-texto">
@@ -616,13 +600,13 @@ export function SolicitudesPage() {
                   <Boton
                     variante="principal"
                     className="px-3 py-1.5 text-xs"
-                    aria-label={`Gestionar resolución de la solicitud ${s.nroSolicitud}`}
+                    aria-label={`Resolver la solicitud de la reserva ${s.reserva.nroReserva}`}
                     onClick={() => {
                       setMensajeExito(null);
                       setSolicitudEnGestion(s);
                     }}
                   >
-                    Gestionar resolución
+                    Resolver
                   </Boton>
                 ),
               },

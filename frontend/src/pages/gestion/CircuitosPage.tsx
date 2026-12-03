@@ -221,7 +221,7 @@ function CircuitosPage() {
                     to="/gestion/circuitos"
                     className="rounded-control bg-marca text-white px-3.5 py-1.5 text-sm font-semibold shadow-sm"
                 >
-                    Circuitos y etapas
+                    Circuitos
                 </Link>
                 <Link
                     to="/gestion/temporadas"
@@ -233,15 +233,9 @@ function CircuitosPage() {
 
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                        Catálogo turístico
-                    </p>
                     <h1 className="text-3xl font-bold text-navegacion">
                         Circuitos
                     </h1>
-                    <p className="mt-2 text-sm text-texto-suave">
-                        Administrá los circuitos turísticos, su duración, dificultad, etapas de ruta y dotación operativa.
-                    </p>
                 </div>
 
                 <Boton onClick={() => abrirFormulario()}>
@@ -314,7 +308,7 @@ function CircuitosPage() {
                         >
                             <option value="TODOS">Todos los estados</option>
                             <option value="ACTIVO">Activos</option>
-                            <option value="INACTIVO">Dados de baja (Inactivos)</option>
+                            <option value="INACTIVO">Inactivos</option>
                         </select>
                     </label>
 
@@ -517,11 +511,11 @@ function CircuitosPage() {
                 titulo="Confirmar baja de circuito"
                 descripcion={
                     circuitoSeleccionado
-                        ? `¿Estás seguro de que querés dar de baja el circuito "${circuitoSeleccionado.nombreCircuito}"?`
+                        ? `¿Dar de baja el circuito "${circuitoSeleccionado.nombreCircuito}"?`
                         : ""
                 }
                 textoConfirmar={
-                    darDeBaja.isPending ? "Procesando..." : "Dar de baja"
+                    darDeBaja.isPending ? "Dando de baja…" : "Dar de baja"
                 }
                 cargando={darDeBaja.isPending}
                 onConfirmar={confirmarBaja}
