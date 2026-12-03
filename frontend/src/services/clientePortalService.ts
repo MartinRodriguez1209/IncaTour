@@ -240,7 +240,7 @@ export type ReservaClienteResumen = {
     idreserva: number;
     nroReserva: string;
     estado: string;
-    estadoAlojamiento: string;
+    estadoAlojamiento: string | null;
     fechaRealizacion: string;
     cantidadPasajeros: number;
     precioCongelado: number;
@@ -305,7 +305,7 @@ export type ReservaClienteDetalle = {
     idreserva: number;
     nroReserva: string;
     estado: string;
-    estadoAlojamiento: string;
+    estadoAlojamiento: string | null;
     fechaRealizacion: string;
     cantidadPasajeros: number;
     precioCongelado: number;

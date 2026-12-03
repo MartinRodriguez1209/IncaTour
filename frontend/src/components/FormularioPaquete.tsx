@@ -71,9 +71,9 @@ const HABITACIONES_SUGERIDAS = tiposHabitacion;
 const LOCALIDADES_BASE = ["Cusco", "Aguas Calientes", "Ollantaytambo", "Urubamba"];
 
 const PASOS_PAQUETE = [
-    { titulo: "Datos y garantía", descripcion: "Definí el nombre, circuito, ciudad de salida y garantía hotelera." },
+    { titulo: "Datos y hotel", descripcion: "Definí el nombre, circuito, ciudad de salida, noches de hotel y garantía." },
     { titulo: "Servicios y equipo", descripcion: "Elegí el transporte obligatorio, tren opcional y el equipo con su regla por pasajeros." },
-    { titulo: "Noches y venta", descripcion: "Configurá las noches de hotel, días habilitados, corte de venta y condiciones." },
+    { titulo: "Venta y condiciones", descripcion: "Configurá los días habilitados, el corte de venta y las condiciones." },
     { titulo: "Precios con costo", descripcion: "Revisá el costo por pasajero en vivo, probá un margen y definí las tarifas por temporada." },
 ];
 
@@ -222,6 +222,10 @@ function FormularioPaquete({
     const [nochesPosteriores, setNochesPosteriores] = useState(
         String(paqueteFuente?.nochesPosteriores ?? 1),
     );
+    // Sin noches de hotel el paquete no lleva garantía de alojamiento
+    const sinHotel = Number(nochesPrevias) + Number(nochesPosteriores) === 0;
+    const tipoGarantiaEnvio: TipoGarantiaPaquete = sinHotel ? "SIN_ALOJAMIENTO" : tipoGarantia;
+
     const [diasElegidos, setDiasElegidos] = useState<CodigoDia[]>(
         parsearDiasDisponibles(paqueteFuente?.diasDisponibles),
     );
@@ -306,12 +310,12 @@ function FormularioPaquete({
             setErrorSimulacion("");
             ejecutarSimulacion(
                 {
-                    tipoGarantia,
-                    ...(tipoGarantia === "POR_ESTABLECIMIENTO" && idservicioGarantizado > 0
+                    tipoGarantia: tipoGarantiaEnvio,
+                    ...(tipoGarantiaEnvio === "POR_ESTABLECIMIENTO" && idservicioGarantizado > 0
                         ? { idservicioGarantizado }
                         : {}),
                     localidadGarantizada: localidadGarantizada.trim(),
-                    ...(tipoGarantia === "POR_CATEGORIA"
+                    ...(tipoGarantiaEnvio === "POR_CATEGORIA"
                         ? { categoriaGarantizada, tipoHabitacionGarantizada }
                         : {}),
                     nochesPrevias: Math.max(0, Number(nochesPrevias) || 0),
@@ -334,6 +338,7 @@ function FormularioPaquete({
         return () => clearTimeout(timer);
     }, [
         pasoActual,
+        tipoGarantiaEnvio,
         pasajerosSimulacion,
         tipoGarantia,
         idservicioGarantizado,
@@ -420,6 +425,15 @@ function FormularioPaquete({
             if (!localidadGarantizada.trim()) {
                 return "Indicá desde qué ciudad sale el paquete (Sale desde).";
             }
+            const prev = Number(nochesPrevias);
+            const post = Number(nochesPosteriores);
+            if (!Number.isInteger(prev) || prev < 0 || prev > 30) {
+                return "Las noches antes del trekking deben ser un entero entre 0 y 30.";
+            }
+            if (!Number.isInteger(post) || post < 0 || post > 30) {
+                return "Las noches después del trekking deben ser un entero entre 0 y 30.";
+            }
+            if (sinHotel) return null;
             if (tipoGarantia === "POR_ESTABLECIMIENTO") {
                 if (!idservicioGarantizado) {
                     return "Elegí un hotel garantizado en la ciudad de salida.";
@@ -459,15 +473,7 @@ function FormularioPaquete({
         }
 
         if (paso === 2) {
-            const prev = Number(nochesPrevias);
-            const post = Number(nochesPosteriores);
             const cierre = Number(diasCierreVenta);
-            if (!Number.isInteger(prev) || prev < 0 || prev > 30) {
-                return "Las noches previas deben ser un entero entre 0 y 30.";
-            }
-            if (!Number.isInteger(post) || post < 0 || post > 30) {
-                return "Las noches posteriores deben ser un entero entre 0 y 30.";
-            }
             if (!Number.isInteger(cierre) || cierre < 1 || cierre > 30) {
                 return "Los días de cierre de venta deben ser un entero entre 1 y 30.";
             }
@@ -547,9 +553,11 @@ function FormularioPaquete({
             idcircuito,
             nombrePaquete: nombrePaquete.trim(),
             condiciones: condiciones.trim() || undefined,
-            tipoGarantia,
+            tipoGarantia: tipoGarantiaEnvio,
             localidadGarantizada: localidadGarantizada.trim(),
-            ...(tipoGarantia === "POR_ESTABLECIMIENTO"
+            ...(tipoGarantiaEnvio === "SIN_ALOJAMIENTO"
+                ? {}
+                : tipoGarantiaEnvio === "POR_ESTABLECIMIENTO"
                 ? { idservicioGarantizado }
                 : {
                       categoriaGarantizada: categoriaGarantizada.trim(),
@@ -663,6 +671,36 @@ function FormularioPaquete({
                             </span>
                         </label>
 
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                                Noches de hotel antes del trekking
+                                <input
+                                    type="number"
+                                    min={0}
+                                    max={30}
+                                    value={nochesPrevias}
+                                    onChange={(e) => setNochesPrevias(e.target.value)}
+                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                />
+                            </label>
+                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                                Noches de hotel después del trekking
+                                <input
+                                    type="number"
+                                    min={0}
+                                    max={30}
+                                    value={nochesPosteriores}
+                                    onChange={(e) => setNochesPosteriores(e.target.value)}
+                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                />
+                            </label>
+                        </div>
+
+                        {sinHotel ? (
+                            <p className="rounded-control border border-borde bg-fondo/50 p-4 text-sm text-texto-suave">
+                                Sin noches de hotel: el paquete no lleva garantía de alojamiento.
+                            </p>
+                        ) : (
                         <div className="space-y-3 rounded-control border border-borde bg-fondo/50 p-4">
                             <p className="text-sm font-semibold text-navegacion">
                                 Garantía de alojamiento
@@ -761,6 +799,7 @@ function FormularioPaquete({
                                 </div>
                             )}
                         </div>
+                        )}
                     </div>
                 ) : null}
 
@@ -939,32 +978,10 @@ function FormularioPaquete({
                     </div>
                 ) : null}
 
-                {/* ==================== PASO 3: NOCHES, VENTA Y CONDICIONES ==================== */}
+                {/* ==================== PASO 3: VENTA Y CONDICIONES ==================== */}
                 {pasoActual === 2 ? (
                     <div className="space-y-4">
                         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-                            <label className="grid gap-1 text-xs font-semibold text-texto">
-                                Noches previas
-                                <input
-                                    type="number"
-                                    min={0}
-                                    max={30}
-                                    value={nochesPrevias}
-                                    onChange={(e) => setNochesPrevias(e.target.value)}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
-                                />
-                            </label>
-                            <label className="grid gap-1 text-xs font-semibold text-texto">
-                                Noches posteriores
-                                <input
-                                    type="number"
-                                    min={0}
-                                    max={30}
-                                    value={nochesPosteriores}
-                                    onChange={(e) => setNochesPosteriores(e.target.value)}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
-                                />
-                            </label>
                             <label className="grid gap-1 text-xs font-semibold text-texto">
                                 Cierre de venta (días antes)
                                 <input

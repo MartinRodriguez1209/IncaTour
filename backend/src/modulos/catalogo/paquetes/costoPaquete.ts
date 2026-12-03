@@ -2,7 +2,7 @@ import { db } from "../../../config/postgresDatabase";
 import { CustomError } from "../../../error/CustomError";
 import { ESTADO, redondear2 } from "../../../shared/constantes";
 
-export type TipoGarantiaCosto = "POR_ESTABLECIMIENTO" | "POR_CATEGORIA";
+export type TipoGarantiaCosto = "POR_ESTABLECIMIENTO" | "POR_CATEGORIA" | "SIN_ALOJAMIENTO";
 
 export type ItemEquipoCostoInput = {
   idservicio: number;
@@ -171,8 +171,8 @@ export class SimularCostoDto {
     if (!esEnteroEnRango(nochesPosteriores, 0, 30)) {
       return ["nochesPosteriores debe ser un número entero entre 0 y 30."];
     }
-    if (tipoGarantia !== "POR_ESTABLECIMIENTO" && tipoGarantia !== "POR_CATEGORIA") {
-      return ["tipoGarantia debe ser POR_ESTABLECIMIENTO o POR_CATEGORIA."];
+    if (tipoGarantia !== "POR_ESTABLECIMIENTO" && tipoGarantia !== "POR_CATEGORIA" && tipoGarantia !== "SIN_ALOJAMIENTO") {
+      return ["tipoGarantia debe ser POR_ESTABLECIMIENTO, POR_CATEGORIA o SIN_ALOJAMIENTO."];
     }
     if (typeof localidadGarantizada !== "string" || !localidadGarantizada.trim()) {
       return ["localidadGarantizada es obligatoria."];

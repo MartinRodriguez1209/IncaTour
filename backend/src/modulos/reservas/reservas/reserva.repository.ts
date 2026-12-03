@@ -21,7 +21,7 @@ export interface DatosConfirmacionReserva {
   condicionesComerciales: string;
   medioPago: string;
   pasajeros: PasajeroInput[];
-  estadoAlojamiento: string;
+  estadoAlojamiento: string | null;
   idalojamiento: number | null; // 12.2
   // Solo si el alojamiento quedó pendiente (no había plazas bloqueadas)
   solicitud?:

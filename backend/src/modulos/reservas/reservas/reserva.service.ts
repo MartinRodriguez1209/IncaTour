@@ -164,7 +164,8 @@ export class ReservaService {
         condicionesComerciales: definicion.condiciones ?? "",
         medioPago: dto.medioPago,
         pasajeros: dto.pasajeros,
-        estadoAlojamiento: alojamientoReservado ? "CONFIRMADO" : "PENDIENTE",
+        // sin noches no hay alojamiento: ni confirmado ni pendiente
+        estadoAlojamiento: sinNoches ? null : alojamientoReservado ? "CONFIRMADO" : "PENDIENTE",
         idalojamiento: hotel?.idservicio ?? null,
         // 12.2: con un hotel a solicitud, la solicitud va a ese hotel
         solicitud: alojamientoReservado

@@ -111,6 +111,7 @@ export function definicionEfectiva(salida: { definicionPaquete: unknown; paquete
 /** CAT-29: texto de la garantía de alojamiento, sin inventar datos que la definición no tiene. */
 export function textoGarantia(d: DefinicionPaquete): string {
   const tipo = d.tipoGarantia.toUpperCase();
+  if (tipo === "SIN_ALOJAMIENTO") return "Sin alojamiento incluido";
   if (tipo.includes("ESTABLECIMIENTO")) {
     const est = d.establecimiento;
     if (!est) return "Alojamiento garantizado por establecimiento";

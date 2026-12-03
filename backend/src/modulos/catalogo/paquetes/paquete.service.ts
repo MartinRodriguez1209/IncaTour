@@ -4,7 +4,7 @@ import { db } from "../../../config/postgresDatabase";
 import { TIPO_SERVICIO, TipoServicio, tipoDeServicio } from "../../../shared/constantes";
 import { claveDia } from "../../../shared/ocupacion";
 import { diasHabilitados, fechaMinimaInicio } from "../../../shared/ventaAbierta";
-import { CrearPaqueteDto, ModificarPaqueteDto, ServiciosPaquete } from "./paquete.dto";
+import { CrearPaqueteDto, ModificarPaqueteDto, ServiciosPaquete, SIN_ALOJAMIENTO } from "./paquete.dto";
 import { FiltrosPaquete, PaqueteDetalle, PaqueteRepository, ReemplazoServicios } from "./paquete.repository";
 
 type ConServicios = { servicios: { servicio: Parameters<typeof tipoDeServicio>[0] }[] };
@@ -159,6 +159,14 @@ export class PaqueteService {
         throw CustomError.badRequest("Debe indicar el servicio de alojamiento a garantizar.");
       }
       await this.validarGarantiaAlojamiento(idGarantizadoFinal, dto.localidadGarantizada ?? paquete.localidadGarantizada);
+    }
+
+    // Sin alojamiento solo con 0 noches (estado final)
+    if (
+      tipoGarantiaFinal === SIN_ALOJAMIENTO &&
+      (dto.nochesPrevias ?? paquete.nochesPrevias) + (dto.nochesPosteriores ?? paquete.nochesPosteriores) > 0
+    ) {
+      throw CustomError.badRequest("Sin alojamiento solo se puede usar con 0 noches de hotel.");
     }
 
     // CAT-08/CAT-14: por categoría se valida el estado final (RF-06) y no puede quedar un hotel garantizado
