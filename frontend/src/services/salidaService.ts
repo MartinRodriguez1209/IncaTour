@@ -1506,3 +1506,27 @@ export function contarSolicitudesPendientesPorSalida(
     }
     return mapa;
 }
+
+// Punto 6: quiénes viajan en una salida
+export type PasajeroNomina = {
+    idpasajero: number;
+    nombreCompleto: string;
+    nroPasaporte: string;
+    nacionalidad: string;
+    vencimientoPasaporte: string;
+    pasaporteVenceAntes: boolean;
+    nroReserva: string;
+    titular: string;
+    emailTitular: string;
+    nroPermiso: string | null;
+    estadoPermiso: string | null;
+};
+export type NominaSalida = {
+    salida: { idsalida: number; nroSalida: string; estado: string; paquete: string; fechaInicio: string; fechaFin: string };
+    pasajeros: PasajeroNomina[];
+};
+
+export async function obtenerPasajerosSalida(idsalida: number): Promise<NominaSalida> {
+    const respuesta = await solicitarApi<{ data: NominaSalida }>(`/salidas/${idsalida}/pasajeros`);
+    return respuesta.data;
+}

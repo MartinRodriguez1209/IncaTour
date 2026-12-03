@@ -8,6 +8,7 @@ import EstadoListado from "../../components/EstadoListado";
 import Modal from "../../components/Modal";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
+import ModalPasajerosSalida from "../../components/ModalPasajerosSalida";
 import MenuAcciones, {
     type AccionMenu,
 } from "../../components/MenuAcciones";
@@ -176,6 +177,8 @@ function SalidasPage() {
 
     // Estados para la creación de salidas (CU-36)
     const [formularioAbierto, setFormularioAbierto] = useState(false);
+    // Punto 6: pasajeros de la salida (modal con búsqueda y manifiesto)
+    const [idSalidaPasajeros, setIdSalidaPasajeros] = useState<number | null>(null);
     const [errorCreacion, setErrorCreacion] = useState("");
     const [errorDetalleEquipo, setErrorDetalleEquipo] = useState<DetalleFaltaEquipo | null>(null);
     const [mensajeExito, setMensajeExito] = useState<{
@@ -1335,7 +1338,9 @@ function SalidasPage() {
                     yaConcluyo &&
                     equipamientoDevuelto;
 
+                const tienePasajeros = (fila.pasajerosConfirmados ?? 0) > 0;
                 if (
+                    !tienePasajeros &&
                     !tieneSolicitudes &&
                     !esFinalizada &&
                     !listaParaEmitirPermisos &&
@@ -1363,6 +1368,15 @@ function SalidasPage() {
 
                 // Menú desplegable "Editar": agrupa logística, personal, solicitudes y cancelación
                 const accionesEditar: AccionMenu[] = [];
+
+                if (tienePasajeros) {
+                    accionesEditar.push({
+                        tipo: "boton",
+                        id: "pasajeros",
+                        etiqueta: "Pasajeros y manifiesto",
+                        onClick: () => setIdSalidaPasajeros(fila.idsalida),
+                    });
+                }
 
                 if (puedeModificarLogistica) {
                     accionesEditar.push({
@@ -1586,6 +1600,10 @@ function SalidasPage() {
                         </Boton>
                     </div>
                 </Alerta>
+            ) : null}
+
+            {idSalidaPasajeros !== null ? (
+                <ModalPasajerosSalida idsalida={idSalidaPasajeros} onCerrar={() => setIdSalidaPasajeros(null)} />
             ) : null}
 
             {formularioAbierto ? (
