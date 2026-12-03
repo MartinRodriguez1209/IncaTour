@@ -41,7 +41,7 @@ export function formatearEstadoSalida(estado?: string | null): string {
 /** En el portal del guía "Publicada" se lee como pendiente de confirmación */
 export function formatearEstadoSalidaGuia(estado?: string | null): string {
     const norm = estado?.trim().toUpperCase();
-    if (norm === "PUBLICADA") return "En venta (pendiente de confirmar)";
+    if (norm === "PUBLICADA") return "En venta";
     return formatearEstadoSalida(estado);
 }
 

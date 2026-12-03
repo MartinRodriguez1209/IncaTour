@@ -68,6 +68,14 @@ const ELEMENTOS_POR_PAGINA = 5;
 const ESTADOS_HISTORIAL = ["FINALIZADA", "CANCELADA"];
 
 // Alertas del recorrido: dependen del guía, no de la preparación de la salida
+// Tres tonos para todas las alertas de la tabla:
+// rojo = impide operar o ya está vencido · ámbar = resolver pronto, no bloquea · azul = el próximo paso normal
+const TONO_ALERTA = {
+    rojo: "inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-800",
+    ambar: "inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800",
+    azul: "inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800",
+};
+
 const ALERTAS_RECORRIDO: Record<string, string> = {
     SIN_INICIAR: "Sin iniciar",
     SIN_AVANCES: "Sin avances del guía",
@@ -78,23 +86,23 @@ const ALERTAS_RECORRIDO: Record<string, string> = {
 const ALERTAS_OPERATIVAS_NUEVAS: Record<string, { etiqueta: string; estilo: string }> = {
     FALTA_RECURSO: {
         etiqueta: "Falta equipo o transporte",
-        estilo: "bg-rose-100 border-rose-300 text-rose-900",
+        estilo: TONO_ALERTA.rojo,
     },
     RIESGO_STOCK: {
         etiqueta: "Equipo justo",
-        estilo: "bg-amber-100 border-amber-300 text-amber-900",
+        estilo: TONO_ALERTA.ambar,
     },
     PERSONAL_NO_APTO: {
         etiqueta: "Personal no apto",
-        estilo: "bg-rose-100 border-rose-300 text-rose-900",
+        estilo: TONO_ALERTA.rojo,
     },
     PENDIENTE_CONFIRMAR: {
         etiqueta: "Para confirmar",
-        estilo: "bg-indigo-100 border-indigo-300 text-indigo-900",
+        estilo: TONO_ALERTA.azul,
     },
     DEVOLUCION_PENDIENTE: {
         etiqueta: "Devolución pendiente",
-        estilo: "bg-amber-100 border-amber-300 text-amber-900",
+        estilo: TONO_ALERTA.ambar,
     },
 };
 
@@ -882,7 +890,6 @@ function SalidasPage() {
                 const hoy = fechaLocalHoy();
                 const inicioStr = fila.fechaInicio.slice(0, 10);
                 const finStr = fila.fechaFin.slice(0, 10);
-                const alerta = (codigo: string) => fila.alertas?.includes(codigo);
                 const diasAntes =
                     fila.estado === "FINALIZADA" && fila.fechaHoraFinReal
                         ? diasEntre(diaLocal(fila.fechaHoraFinReal), finStr)
@@ -895,22 +902,10 @@ function SalidasPage() {
                             Concluida
                         </span>
                     );
-                } else if (alerta("SIN_FINALIZAR")) {
-                    badgeTiempo = (
-                        <span className="inline-block text-xs font-bold text-rose-800 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">
-                            Vencida sin cerrar
-                        </span>
-                    );
                 } else if (fila.estado === "EN_CURSO") {
                     badgeTiempo = (
                         <span className="inline-block text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
                             En curso
-                        </span>
-                    );
-                } else if (alerta("SIN_INICIAR")) {
-                    badgeTiempo = (
-                        <span className="inline-block text-xs font-bold text-rose-800 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">
-                            {inicioStr === hoy ? "Debía salir hoy" : "Sin iniciar"}
                         </span>
                     );
                 } else if (fila.estado !== "CANCELADA") {
@@ -1043,7 +1038,7 @@ function SalidasPage() {
                             {formatearEstadoSalida(fila.estado)}
                         </span>
                         {/* B4: la venta termina sola por fecha; la salida sigue Publicada hasta que el admin la confirma */}
-                        {fila.estado === "PUBLICADA" && fila.ventaAbierta === false ? (
+                        {fila.estado === "PUBLICADA" && fila.ventaAbierta === false && !fila.alertas?.includes("PENDIENTE_CONFIRMAR") ? (
                             <span className="block text-xs font-semibold text-amber-800">Venta terminada · falta confirmar</span>
                         ) : null}
 
@@ -1178,7 +1173,7 @@ function SalidasPage() {
                                 <div key={codigo} className="flex flex-col items-start gap-0.5">
                                     <span
                                         title={aviso?.mensaje}
-                                        className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-bold ${cfg.estilo}`}
+                                        className={cfg.estilo}
                                     >
                                         <span>{cfg.etiqueta}</span>
                                     </span>
@@ -1193,7 +1188,7 @@ function SalidasPage() {
                         {alertasRecorrido.map((a) => (
                             <span
                                 key={a}
-                                className="inline-flex items-center gap-1 rounded bg-rose-100 border border-rose-300 px-2 py-0.5 text-xs font-bold text-rose-900"
+                                className={TONO_ALERTA.rojo}
                             >
                                 <span>{ALERTAS_RECORRIDO[a]}</span>
                             </span>
@@ -1201,7 +1196,7 @@ function SalidasPage() {
                         {faltantes > 0 &&
                             (alertaPermisos ? (
                                 <span
-                                    className="inline-flex items-center gap-1 rounded bg-rose-100 border border-rose-300 px-2 py-0.5 text-xs font-bold text-rose-900"
+                                    className={TONO_ALERTA.rojo}
                                     title="Alerta operativa: permisos sin emitir dentro de los 7 días previos al inicio"
                                 >
                                     <span>
@@ -1212,7 +1207,7 @@ function SalidasPage() {
                                     </span>
                                 </span>
                             ) : (
-                                <span className="inline-flex items-center rounded bg-amber-50 border border-amber-200 px-2 py-0.5 text-xs font-medium text-amber-800">
+                                <span className={TONO_ALERTA.ambar}>
                                     {faltantes}{" "}
                                     {faltantes === 1 ? "permiso faltante" : "permisos faltantes"}
                                 </span>
@@ -1221,7 +1216,7 @@ function SalidasPage() {
                         {tieneSobrantes && (
                             <span
                                 title={`Hay ${fila.lugaresPorLiberar} lugares sobrantes del bloqueo pendientes de liberación`}
-                                className="inline-flex items-center gap-1 rounded bg-amber-100 border border-amber-300 px-2 py-0.5 text-xs font-semibold text-amber-900"
+                                className={TONO_ALERTA.ambar}
                             >
                                 <span>
                                     {fila.lugaresPorLiberar}{" "}
@@ -1234,7 +1229,7 @@ function SalidasPage() {
                             <Link
                                 to={`/gestion/solicitudes?salida=${fila.nroSalida}`}
                                 title="Solicitudes de alojamiento pendientes en salida próxima (< 7 días)"
-                                className="inline-flex items-center gap-1 rounded bg-sky-100 border border-sky-300 px-2 py-0.5 text-xs font-semibold text-sky-900 hover:bg-sky-200 transition-colors"
+                                className={`${TONO_ALERTA.azul} hover:bg-sky-100 transition-colors`}
                             >
                                 <span>
                                     {cantSolicitudes !== undefined && cantSolicitudes > 0

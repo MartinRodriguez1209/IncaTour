@@ -7,7 +7,7 @@ import {
     type SalidaGuiaResumen,
 } from "../../services/guiaService";
 import { Link } from "react-router-dom";
-import { IconoCalendario, IconoMontana } from "./IconosGuia";
+import { IconoCalendario } from "./IconosGuia";
 import { IniciarSalida } from "./IniciarSalida";
 
 type VistaInicioProps = {
@@ -55,16 +55,10 @@ export function VistaInicio({
 
     return (
         <section aria-label="Inicio del Portal del Guía" className="space-y-6">
-            <header className="border-b border-borde/60 pb-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-marca">
-                    Portal del guía
-                </p>
-                <h1 className="mt-1 text-2xl font-bold text-navegacion md:text-3xl">
+            <header>
+                <h1 className="text-2xl font-bold text-navegacion md:text-3xl">
                     {nombreGuia ? `Hola, ${nombreGuia}` : "Hola"}
                 </h1>
-                <p className="text-sm text-texto-suave">
-                    Resumen operativo y próximas actividades
-                </p>
             </header>
 
             {cargando ? (
@@ -76,17 +70,12 @@ export function VistaInicio({
                     Todavía no tenés salidas asignadas. Cuando el administrador te asigne una, vas a ver acá el recorrido, los pasajeros y las novedades.
                 </div>
             ) : salidaActual ? (
-                <article className="grid grid-cols-1 items-center gap-4 rounded-tarjeta border-l-4 border-l-[#16d6dc] border-y border-r border-borde bg-white p-5 shadow-tarjeta md:grid-cols-[auto_1fr_auto]">
-                    <div className="grid size-12 place-items-center rounded-xl bg-[#1b9fc7] text-white">
-                        <IconoMontana tamano={24} />
-                    </div>
+                <article className="grid grid-cols-1 items-center gap-4 rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta md:grid-cols-[1fr_auto]">
                     <div>
                         <h2 className="text-base font-bold text-navegacion">
-                            Salida actual: {salidaActual.nroSalida}
+                            {salidaActual.paquete || salidaActual.circuito}
                         </h2>
-                        <p className="text-xs text-texto-suave">
-                            {salidaActual.circuito} · {salidaActual.paquete}
-                        </p>
+                        <p className="text-xs text-texto-suave">{salidaActual.nroSalida}</p>
                     </div>
                     <div>
                         <span
@@ -135,7 +124,7 @@ export function VistaInicio({
                 </article>
             ) : (
                 <div className="rounded-tarjeta border border-borde bg-white p-6 text-center text-sm text-texto-suave shadow-tarjeta">
-                    No tienes una salida asignada en curso en este momento.
+                    No tenés una salida asignada en curso en este momento.
                 </div>
             )}
 
@@ -143,35 +132,7 @@ export function VistaInicio({
 
             {sinSalidas ? null : <>
             <div>
-                <h2 className="mb-3 text-base font-bold text-navegacion">
-                    Panel de actividad rápida
-                </h2>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    {/* Salida en curso */}
-                    <article className="rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
-                        <div className="mb-2 grid size-9 place-items-center rounded-lg bg-[#1b9fc7]/15 text-[#1b9fc7]">
-                            <IconoMontana tamano={18} />
-                        </div>
-                        <h3 className="text-sm font-bold text-navegacion">
-                            {salidaActual?.estado === "EN_CURSO" ? "Salida en curso actual" : "Salida seleccionada"}
-                        </h3>
-                        {salidaActual ? (
-                            <>
-                                <p className="mt-1 text-xs text-texto-suave">
-                                    {salidaActual.circuito}
-                                </p>
-                                <p className="mt-2 text-xs font-semibold text-texto">
-                                    {formatearFechaSalida(salidaActual.fechaInicio)} ·{" "}
-                                    {salidaActual.pasajeros} pasajeros
-                                </p>
-                            </>
-                        ) : (
-                            <p className="mt-2 text-xs text-texto-suave">
-                                No hay salida en curso asignada
-                            </p>
-                        )}
-                    </article>
-
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {/* Próxima salida */}
                     <article className="rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
                         <div className="mb-2 grid size-9 place-items-center rounded-lg bg-[#1b9fc7]/15 text-[#1b9fc7]">
@@ -226,37 +187,31 @@ export function VistaInicio({
                 {/* Resumen de pasajeros */}
                 <article className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
                     <h3 className="border-b border-borde/70 pb-3 text-sm font-bold text-navegacion">
-                        Pasajeros y estado
+                        Pasajeros
                     </h3>
                     <div className="mt-3 overflow-x-auto">
                         <table className="w-full text-left text-xs" aria-label="Resumen de pasajeros">
                             <thead>
                                 <tr className="border-b border-borde text-xs font-bold text-texto-suave">
-                                    <th className="py-2">ID/Pasaporte</th>
-                                    <th className="py-2">Nombre completo</th>
-                                    <th className="py-2">Estado</th>
+                                    <th className="py-2">Nombre</th>
+                                    <th className="py-2">Pasaporte</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-borde/50">
                                 {pasajerosResumen.map((p) => (
                                     <tr key={p.idpasajero}>
                                         <td className="py-2.5 font-medium text-texto">
-                                            {p.nroPasaporte}
-                                        </td>
-                                        <td className="py-2.5 text-texto">
                                             {p.nombreCompleto}
                                         </td>
-                                        <td className="py-2.5">
-                                            <span className="inline-flex rounded-full bg-cyan-100 px-2.5 py-0.5 text-xs font-bold text-cyan-800">
-                                                Confirmada
-                                            </span>
+                                        <td className="py-2.5 text-texto-suave">
+                                            {p.nroPasaporte}
                                         </td>
                                     </tr>
                                 ))}
                                 {pasajerosResumen.length === 0 ? (
                                     <tr>
                                         <td
-                                            colSpan={3}
+                                            colSpan={2}
                                             className="py-6 text-center text-xs text-texto-suave"
                                         >
                                             No hay pasajeros registrados para esta salida

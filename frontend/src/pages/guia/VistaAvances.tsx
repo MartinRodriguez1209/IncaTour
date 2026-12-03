@@ -10,10 +10,8 @@ import {
     agregarHistorialLocalAvance,
     esquemaAvance,
     fechaLocalHoy,
-    estilosEstadoSalida,
     formatearEstadoSalidaGuia,
     formatearFechaHora,
-    formatearFechaSalida,
     guardarAvanceOffline,
     guardarBorradorAvance,
     limpiarBorradorAvance,
@@ -30,7 +28,6 @@ import {
 } from "../../services/guiaService";
 import {
     IconoCerrar,
-    IconoMontana,
     IconoSincronizar,
     IconoWifiOff,
 } from "./IconosGuia";
@@ -220,14 +217,11 @@ export function VistaAvances({
                     <h1 className="text-2xl font-bold text-navegacion md:text-3xl">
                         Registrar avances y novedades del recorrido
                     </h1>
-                    <p className="text-sm text-texto-suave">
-                        Mantén actualizada la información de la salida y el itinerario
-                    </p>
                 </header>
                 <div className="rounded-tarjeta border border-borde bg-white p-8 text-center text-sm text-texto-suave shadow-tarjeta">
                     {cargando
                         ? "Cargando información de la salida..."
-                        : "No tienes una salida asignada seleccionada para registrar avances."}
+                        : "No tenés una salida asignada seleccionada para registrar avances."}
                 </div>
             </section>
         );
@@ -426,37 +420,7 @@ export function VistaAvances({
                 <h1 className="text-2xl font-bold text-navegacion md:text-3xl">
                     Registrar avances y novedades del recorrido
                 </h1>
-                <p className="text-sm text-texto-suave">
-                    Mantén actualizada la información de la salida y el itinerario
-                </p>
             </header>
-
-            {/* Banner de Salida Actual */}
-            <article className="grid grid-cols-1 items-center gap-4 rounded-tarjeta border-l-4 border-l-[#16d6dc] border-y border-r border-borde bg-white p-5 shadow-tarjeta md:grid-cols-[auto_1fr_auto]">
-                <div className="grid size-12 place-items-center rounded-xl bg-[#1b9fc7] text-white">
-                    <IconoMontana tamano={24} />
-                </div>
-                <div>
-                    <h2 className="font-mono text-base font-bold text-navegacion md:text-lg">
-                        Salida {salidaActual.nroSalida}
-                    </h2>
-                    <p className="text-xs font-medium text-texto">
-                        {salidaActual.circuito} · <span className="text-texto-suave">{salidaActual.paquete}</span>
-                    </p>
-                    <p className="mt-0.5 text-xs text-texto-suave">
-                        Inicio: <b>{formatearFechaSalida(salidaActual.fechaInicio)}</b> — Fin: <b>{formatearFechaSalida(salidaActual.fechaFin)}</b>
-                    </p>
-                </div>
-                <div>
-                    <span
-                        className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${estilosEstadoSalida(
-                            salidaActual.estado,
-                        )}`}
-                    >
-                        {formatearEstadoSalidaGuia(salidaActual.estado)}
-                    </span>
-                </div>
-            </article>
 
             {/* Alerta de avances pendientes de sincronización (Modo Offline) */}
             {avancesPendientes.length > 0 ? (

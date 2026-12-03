@@ -6,7 +6,6 @@ import {
     obtenerUsuario,
 } from "../../services/sesionService";
 import {
-    estilosEstadoSalida,
     fechaLocalHoy,
     formatearEstadoSalidaGuia,
     formatearFechaSalida,
@@ -14,7 +13,6 @@ import {
     useSalidasGuia,
     ordenarSalidasGuia,
 } from "../../services/guiaService";
-import { IconoMontana } from "./IconosGuia";
 import { BarraLateralGuia, type SeccionGuia } from "./BarraLateralGuia";
 import { VistaAvances } from "./VistaAvances";
 import { VistaIncidentes } from "./VistaIncidentes";
@@ -168,56 +166,15 @@ export default function PortalGuiaPage() {
             <main className="flex-1 overflow-x-hidden p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-8">
                 <div className="mx-auto max-w-6xl"><LimiteDeError>
                     {/* Barra Superior / Contexto Global de Salida Operativa */}
-                    <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
-                        <div className="flex min-w-0 items-center gap-3">
-                            <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#1b9fc7] to-[#16d6dc] text-white shadow-sm">
-                                <IconoMontana tamano={22} />
-                            </div>
-                            <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-[11px] font-bold uppercase tracking-wider text-texto-suave">
-                                        Salida seleccionada
-                                    </span>
-                                    {salidaActual ? (
-                                        <span
-                                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${estilosEstadoSalida(
-                                                salidaActual.estado,
-                                            )}`}
-                                        >
-                                            {formatearEstadoSalidaGuia(salidaActual.estado)}
-                                        </span>
-                                    ) : null}
-                                </div>
-                                {salidaActual ? (
-                                    <p className="text-sm font-bold text-navegacion md:text-base">
-                                        <span className="text-marca">{salidaActual.nroSalida}</span>
-                                        {" · "}
-                                        <span>{salidaActual.circuito}</span>
-                                        <span className="ml-2 text-xs font-normal text-texto-suave">
-                                            ({formatearFechaSalida(salidaActual.fechaInicio)} al {formatearFechaSalida(salidaActual.fechaFin)})
-                                        </span>
-                                    </p>
-                                ) : (
-                                    <p className="text-sm font-medium text-texto-suave">
-                                        {cargandoSalidas ? "Cargando salidas asignadas..." : "Sin salidas asignadas"}
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-
+                    <header className="mb-6 rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
                         {salidas.length > 1 ? (
-                            <div className="flex w-full min-w-0 flex-col gap-1 rounded-xl border border-borde/70 bg-[#f8fafb] px-3 py-2 md:w-auto md:flex-row md:items-center md:gap-2">
-                                <label
-                                    htmlFor="selector-salida-global"
-                                    className="text-xs font-bold text-texto-suave md:whitespace-nowrap"
-                                >
-                                    Cambiar salida activa:
-                                </label>
+                            <label htmlFor="selector-salida-global" className="grid gap-1 text-xs font-bold text-texto-suave">
+                                Salida
                                 <select
                                     id="selector-salida-global"
                                     value={salidaActual?.idsalida ?? ""}
                                     onChange={(e) => cambiarSalidaGlobal(Number(e.target.value))}
-                                    className="min-h-11 w-full min-w-0 rounded-control border border-borde bg-white px-3 py-1.5 text-base font-bold text-texto outline-none focus:border-marca md:max-w-sm md:text-xs"
+                                    className="min-h-11 w-full min-w-0 rounded-control border border-borde bg-white px-3 py-1.5 text-base font-bold text-texto outline-none focus:border-marca md:max-w-md"
                                 >
                                     {[...pendientes, ...historial].map((s) => (
                                         <option key={s.idsalida} value={s.idsalida}>
@@ -225,8 +182,16 @@ export default function PortalGuiaPage() {
                                         </option>
                                     ))}
                                 </select>
-                            </div>
-                        ) : null}
+                            </label>
+                        ) : salidaActual ? (
+                            <p className="text-sm font-bold text-navegacion">
+                                {formatearFechaSalida(salidaActual.fechaInicio)} · {salidaActual.circuito}
+                            </p>
+                        ) : (
+                            <p className="text-sm font-medium text-texto-suave">
+                                {cargandoSalidas ? "Cargando salidas asignadas…" : "Sin salidas asignadas"}
+                            </p>
+                        )}
                     </header>
                     {errorSalidas ? (
                         <div className="mb-6 rounded-tarjeta border border-peligro/30 bg-peligro/10 p-5 text-sm text-texto">
@@ -234,7 +199,7 @@ export default function PortalGuiaPage() {
                                 {mensajeErrorSalidas}
                             </p>
                             <p className="mt-1 text-xs text-texto-suave">
-                                Verifica que tu cuenta cuente con los permisos necesarios o contacta al administrador.
+                                Si sigue pasando, avisale al administrador.
                             </p>
                         </div>
                     ) : null}

@@ -36,12 +36,13 @@ export function IniciarSalida({ salida, motivo }: IniciarSalidaProps) {
 
     const error = iniciar.error instanceof Error ? iniciar.error.message : null;
     return (
-        <div className="space-y-3 rounded-tarjeta border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="space-y-3 rounded-tarjeta border border-borde bg-white p-4 text-sm text-texto shadow-tarjeta">
             <p>
-                {motivo ? `${motivo} ` : ""}Iniciá la salida cuando el grupo parta: desde ahí se cuentan los tiempos del recorrido.
+                {motivo ? `${motivo} ` : ""}Iniciala cuando el grupo parta.
             </p>
             {error ? <Alerta tipo="error">{error}</Alerta> : null}
             <Boton
+                className="min-h-12 w-full text-base"
                 onClick={() => setConfirmando(true)}
                 cargando={iniciar.isPending}
                 disabled={!navigator.onLine}
