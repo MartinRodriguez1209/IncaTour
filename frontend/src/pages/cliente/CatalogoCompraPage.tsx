@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import Modal from "../../components/Modal";
+import { Star } from "lucide-react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -202,6 +203,39 @@ function obtenerImagenesPaqueteCatalogo(
 }
 
 // FE-13: el pasajero inicial arranca vacío; los datos de prueba solo se ofrecen en DEV
+function Estrellas({ valor }: { valor: number }) {
+    return (
+        <span className="inline-flex" aria-label={`${valor} de 5 estrellas`}>
+            {[1, 2, 3, 4, 5].map((n) => (
+                <Star
+                    key={n}
+                    aria-hidden
+                    className={`size-3.5 ${n <= Math.round(valor) ? "fill-amber-400 text-amber-400" : "text-borde"}`}
+                />
+            ))}
+        </span>
+    );
+}
+
+/** "★ 4,3 · 47 reseñas"; con menos de 3 reseñas solo la cantidad */
+function Calificacion({ resenias }: { resenias?: PaqueteCatalogoPublico["resenias"] }) {
+    if (!resenias || resenias.cantidad === 0) return null;
+    const texto = `${resenias.cantidad} ${resenias.cantidad === 1 ? "reseña" : "reseñas"}`;
+    return (
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-texto-suave">
+            {resenias.promedio !== null ? (
+                <>
+                    <Star aria-hidden className="size-3.5 fill-amber-400 text-amber-400" />
+                    <span className="font-bold text-texto">{resenias.promedio.toLocaleString("es-AR")}</span>
+                    <span>· {texto}</span>
+                </>
+            ) : (
+                texto
+            )}
+        </p>
+    );
+}
+
 function textoNoches(previas: number, posteriores: number): string {
     const n = (x: number) => `${x} ${x === 1 ? "noche" : "noches"}`;
     if (previas + posteriores === 0) return "Sin hotel incluido";
@@ -1739,6 +1773,7 @@ function CatalogoCompraPage() {
                                                                 {paquete.circuito.nombre} · Sale desde {paquete.saleDesde}
                                                             </p>
                                                         ) : null}
+                                                        <Calificacion resenias={paquete.resenias} />
                                                     </div>
 
                                                     {tarifaMinima ? (
@@ -2108,6 +2143,27 @@ function CatalogoCompraPage() {
                                                         ))}
                                                     </div>
                                                 )}
+                                            </div>
+
+                                            {/* RESEÑAS DE VIAJEROS */}
+                                            <div className="space-y-3 rounded-control border border-borde bg-fondo/40 p-4 text-xs">
+                                                <div>
+                                                    <p className="font-bold text-navegacion">Reseñas de viajeros</p>
+                                                    {paqueteDetalle.resenias && paqueteDetalle.resenias.cantidad > 0 ? (
+                                                        <Calificacion resenias={paqueteDetalle.resenias} />
+                                                    ) : (
+                                                        <p className="mt-1 text-texto-suave">Todavía no tiene reseñas.</p>
+                                                    )}
+                                                </div>
+                                                {paqueteDetalle.resenias?.ultimas.map((r, i) => (
+                                                    <figure key={i} className="space-y-1 border-t border-borde/70 pt-3">
+                                                        <Estrellas valor={r.valoracion} />
+                                                        <blockquote className="text-sm text-texto">“{r.comentario}”</blockquote>
+                                                        <figcaption className="text-texto-suave">
+                                                            {r.autor} · {formatearFechaUtcCorta(r.fecha)}
+                                                        </figcaption>
+                                                    </figure>
+                                                ))}
                                             </div>
 
                                             {/* SERVICIOS INCLUIDOS */}

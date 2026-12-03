@@ -101,4 +101,19 @@ export class CatalogoRepository {
       orderBy: { idpaquete: "asc" },
     });
   }
+
+  // Reseñas publicadas de los paquetes, para mostrarlas en el catálogo
+  async buscarResenias(idpaquetes: number[]) {
+    return db.resenia.findMany({
+      where: { salida: { idpaquete: { in: idpaquetes } } },
+      select: {
+        valoracion: true,
+        comentario: true,
+        fechaEnvio: true,
+        salida: { select: { idpaquete: true } },
+        cliente: { select: { usuario: { select: { nombre: true, apellido: true } } } },
+      },
+      orderBy: { fechaEnvio: "desc" },
+    });
+  }
 }

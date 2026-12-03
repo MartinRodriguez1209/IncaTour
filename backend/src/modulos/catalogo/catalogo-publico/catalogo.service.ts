@@ -28,6 +28,36 @@ export function textosIncluye(servicios: (ServicioIncluido & Parameters<typeof t
     .map(({ s }) => (s.tren ? `${s.nombreServicio} (sale ${s.tren.horarioSalida}, llega ${s.tren.horarioLlegada})` : s.nombreServicio));
 }
 
+// Con menos de 3 reseñas no se muestra promedio (PRODUCT.md): uno o dos votos no dicen nada
+export const MINIMO_PARA_PROMEDIO = 3;
+const ULTIMAS_RESENIAS = 3;
+
+type FilaResenia = {
+  valoracion: number;
+  comentario: string | null;
+  fechaEnvio: Date;
+  cliente: { usuario: { nombre: string; apellido: string } };
+};
+
+/** Promedio (si hay suficientes), cantidad y las últimas con comentario; el autor va como "Nombre I." */
+export function resumirResenias(filas: FilaResenia[]) {
+  const cantidad = filas.length;
+  const promedio =
+    cantidad >= MINIMO_PARA_PROMEDIO
+      ? Math.round((filas.reduce((t, r) => t + r.valoracion, 0) / cantidad) * 10) / 10
+      : null;
+  const ultimas = filas
+    .filter((r) => r.comentario?.trim())
+    .slice(0, ULTIMAS_RESENIAS)
+    .map((r) => ({
+      valoracion: r.valoracion,
+      comentario: r.comentario!.trim(),
+      fecha: r.fechaEnvio.toISOString(),
+      autor: `${r.cliente.usuario.nombre} ${r.cliente.usuario.apellido.charAt(0)}.`,
+    }));
+  return { promedio, cantidad, ultimas };
+}
+
 export class CatalogoService {
   private repository = new CatalogoRepository();
 
@@ -35,6 +65,7 @@ export class CatalogoService {
     // 1. Obtener los paquetes activos desde la base de datos aplicando filtros (CU-26, CAT-13)
     const paquetesDB = await this.repository.buscarPaquetesActivos(filtros);
     const hoy = hoyUTC();
+    const resenias = await this.repository.buscarResenias(paquetesDB.map((p) => p.idpaquete));
 
     // 2. Formatear y limpiar los datos para el frontend (escaparate comercial y compra CU-30)
     const catalogo = paquetesDB.map((paquete) => {
@@ -157,6 +188,7 @@ export class CatalogoService {
         precios: tarifasVigentes,
         tarifas: tarifasVigentes,
         salidasDisponibles,
+        resenias: resumirResenias(resenias.filter((r) => r.salida.idpaquete === paquete.idpaquete)),
       };
     });
 

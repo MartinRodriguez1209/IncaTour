@@ -73,6 +73,12 @@ export type PaqueteCatalogoPublico = {
     diasDisponibles?: string | null;
     precios: TarifaCatalogoPublico[];
     salidasDisponibles?: SalidaDisponibleCatalogo[];
+    /** Promedio solo con 3 o más reseñas; las últimas son las que tienen comentario */
+    resenias?: {
+        promedio: number | null;
+        cantidad: number;
+        ultimas: { valoracion: number; comentario: string; fecha: string; autor: string }[];
+    };
 };
 
 export type PasajeroReservaInput = {

@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { CatalogoService } from "./catalogo.service";
+import { CatalogoService, resumirResenias } from "./catalogo.service";
 
 const { repo } = vi.hoisted(() => ({
   repo: {
     buscarPaquetesActivos: vi.fn(),
+    buscarResenias: vi.fn().mockResolvedValue([]),
   },
 }));
 vi.mock("./catalogo.repository", () => ({ CatalogoRepository: class { constructor() { return repo; } } }));
@@ -136,5 +137,23 @@ describe("CatalogoService (CU-26)", () => {
     await new CatalogoService().consultarCatalogo(filtros);
 
     expect(repo.buscarPaquetesActivos).toHaveBeenCalledWith(filtros);
+  });
+});
+
+describe("resumirResenias (catálogo)", () => {
+  const r = (valoracion: number, comentario: string | null, dia: number) => ({
+    valoracion, comentario, fechaEnvio: new Date(Date.UTC(2026, 10, dia)), cliente: { usuario: { nombre: "Ana", apellido: "Pérez" } },
+  });
+
+  it("con menos de 3 reseñas no hay promedio, pero sí la cantidad y los comentarios", () => {
+    expect(resumirResenias([r(5, "Muy bueno", 2), r(4, null, 1)])).toEqual({
+      promedio: null, cantidad: 2, ultimas: [{ valoracion: 5, comentario: "Muy bueno", fecha: "2026-11-02T00:00:00.000Z", autor: "Ana P." }],
+    });
+  });
+
+  it("promedio con un decimal y solo las 3 últimas con comentario", () => {
+    const res = resumirResenias([r(5, "a", 5), r(4, " ", 4), r(4, "b", 3), r(3, "c", 2), r(5, "d", 1)]);
+    expect(res.promedio).toBe(4.2);
+    expect(res.ultimas.map((u) => u.comentario)).toEqual(["a", "b", "c"]);
   });
 });
