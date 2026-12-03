@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import EstadoListado from "../../components/EstadoListado";
 import ModalDetalleReserva from "../../components/ModalDetalleReserva";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
 import { solicitarApi } from "../../services/clienteApi";
+import { listarPaquetes } from "../../services/paqueteService";
 import {
     estilosEstadoReserva,
     etiquetaEstadoReserva,
@@ -25,7 +27,15 @@ type ReservaGestion = ReservaClienteResumen & {
     id: number;
     titular: { nombre: string; apellido: string; email: string };
 };
-type Filtros = { titular: string; pasajero: string; estado: string };
+type Filtros = {
+    numero: string;
+    titular: string;
+    pasajero: string;
+    idpaquete: string;
+    fechaDesde: string;
+    fechaHasta: string;
+    estado: string;
+};
 
 async function listarReservas(filtros: Filtros, pagina: number) {
     const parametros = new URLSearchParams({ limite: String(POR_PAGINA), pagina: String(pagina) });
@@ -36,7 +46,7 @@ async function listarReservas(filtros: Filtros, pagina: number) {
     return { reservas: res.data.map((r) => ({ ...r, id: r.idreserva })), total: res.total };
 }
 
-const FILTROS_VACIOS: Filtros = { titular: "", pasajero: "", estado: "" };
+const FILTROS_VACIOS: Filtros = { numero: "", titular: "", pasajero: "", idpaquete: "", fechaDesde: "", fechaHasta: "", estado: "" };
 
 function ReservasGestionPage() {
     const [borrador, setBorrador] = useState(FILTROS_VACIOS);
@@ -45,6 +55,7 @@ function ReservasGestionPage() {
     const [errorComprobante, setErrorComprobante] = useState<string | null>(null);
     const [idDetalle, setIdDetalle] = useState<number | null>(null);
 
+    const { data: paquetes = [] } = useQuery({ queryKey: ["paquetes-filtro-reservas"], queryFn: () => listarPaquetes() });
     const { data, isPending, error } = useQuery({
         queryKey: ["reservas-gestion", filtros, pagina],
         queryFn: () => listarReservas(filtros, pagina),
@@ -83,6 +94,16 @@ function ReservasGestionPage() {
 
             <form onSubmit={buscar} className="flex flex-wrap items-end gap-3 rounded-tarjeta border border-borde bg-white p-4">
                 <label className="grid gap-1 text-xs font-semibold text-texto-suave">
+                    Reserva o salida
+                    <input
+                        type="search"
+                        value={borrador.numero}
+                        onChange={(e) => setBorrador({ ...borrador, numero: e.target.value })}
+                        placeholder="RES-… o SAL-…"
+                        className="rounded-control border border-borde px-3 py-2 text-sm font-normal text-texto"
+                    />
+                </label>
+                <label className="grid gap-1 text-xs font-semibold text-texto-suave">
                     Titular
                     <input
                         type="search"
@@ -99,6 +120,41 @@ function ReservasGestionPage() {
                         value={borrador.pasajero}
                         onChange={(e) => setBorrador({ ...borrador, pasajero: e.target.value })}
                         placeholder="Nombre o pasaporte"
+                        className="rounded-control border border-borde px-3 py-2 text-sm font-normal text-texto"
+                    />
+                </label>
+                <label className="grid gap-1 text-xs font-semibold text-texto-suave">
+                    Paquete
+                    <select
+                        value={borrador.idpaquete}
+                        onChange={(e) => aplicar({ idpaquete: e.target.value })}
+                        className="max-w-56 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto"
+                    >
+                        <option value="">Todos</option>
+                        {paquetes.map((p) => (
+                            <option key={p.idpaquete} value={p.idpaquete}>
+                                {p.nombrePaquete}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <label className="grid gap-1 text-xs font-semibold text-texto-suave">
+                    Salida desde
+                    <input
+                        type="date"
+                        value={borrador.fechaDesde}
+                        max={borrador.fechaHasta || undefined}
+                        onChange={(e) => aplicar({ fechaDesde: e.target.value })}
+                        className="rounded-control border border-borde px-3 py-2 text-sm font-normal text-texto"
+                    />
+                </label>
+                <label className="grid gap-1 text-xs font-semibold text-texto-suave">
+                    Salida hasta
+                    <input
+                        type="date"
+                        value={borrador.fechaHasta}
+                        min={borrador.fechaDesde || undefined}
+                        onChange={(e) => aplicar({ fechaHasta: e.target.value })}
                         className="rounded-control border border-borde px-3 py-2 text-sm font-normal text-texto"
                     />
                 </label>
@@ -206,22 +262,17 @@ function ReservasGestionPage() {
                                 titulo: "Acciones",
                                 sinTituloEnCelular: true,
                                 renderizar: (r) => (
-                                    <div className="flex flex-wrap gap-2">
-                                        <Boton
-                                            className="px-3 py-1.5 text-xs"
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        <BotonFila
                                             aria-label={`Ver detalle de la reserva ${r.nroReserva}`}
                                             onClick={() => setIdDetalle(r.idreserva)}
                                         >
                                             Ver detalle
-                                        </Boton>
-                                        <Boton
-                                            variante="secundario"
-                                            className="px-3 py-1.5 text-xs"
-                                            aria-label={`Descargar comprobante de la reserva ${r.nroReserva}`}
-                                            onClick={() => descargarComprobante(r.idreserva)}
-                                        >
-                                            Comprobante
-                                        </Boton>
+                                        </BotonFila>
+                                        <MenuAcciones
+                                            titulo={r.nroReserva}
+                                            acciones={[{ tipo: "boton", id: "comprobante", etiqueta: "Descargar comprobante", onClick: () => descargarComprobante(r.idreserva) }]}
+                                        />
                                     </div>
                                 ),
                             },

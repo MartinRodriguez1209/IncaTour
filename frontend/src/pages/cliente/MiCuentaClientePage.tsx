@@ -119,22 +119,14 @@ function MiCuentaClientePage() {
 
     return (
         <section aria-labelledby="account-title" className="space-y-6">
-            {/* ENCABEZADO CONSISTENTE CON PORTAL DEL GUÍA / GESTIÓN */}
             <header className="flex flex-wrap items-start justify-between gap-4 border-b border-borde/60 pb-4">
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-marca">
-                        Portal del cliente
-                    </p>
                     <h1
                         id="account-title"
-                        className="mt-1 text-2xl font-bold text-navegacion md:text-3xl"
+                        className="text-2xl font-bold text-navegacion md:text-3xl"
                     >
                         Mi cuenta
                     </h1>
-                    <p className="text-sm text-texto-suave">
-                        Consultá y actualizá tus datos personales o solicitá la
-                        baja de tu cuenta de cliente
-                    </p>
                 </div>
             </header>
 
@@ -152,7 +144,7 @@ function MiCuentaClientePage() {
             ) : (
                 <>
                     {/* BANNER RESUMEN DE PERFIL */}
-                    <article className="grid grid-cols-1 items-center gap-4 rounded-tarjeta border-y border-r border-l-4 border-borde border-l-[#16d6dc] bg-white p-5 shadow-tarjeta md:grid-cols-[auto_1fr]">
+                    <article className="grid grid-cols-1 items-center gap-4 rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta md:grid-cols-[auto_1fr]">
                         <div className="grid size-12 place-items-center rounded-xl bg-[#1b9fc7] text-base font-bold text-white">
                             {`${perfil.usuario.nombre.charAt(0)}${perfil.usuario.apellido.charAt(0)}`.toUpperCase()}
                         </div>
@@ -210,10 +202,6 @@ function MiCuentaClientePage() {
                             <h2 className="text-base font-bold text-navegacion">
                                 Datos personales
                             </h2>
-                            <p className="mt-1 text-xs text-texto-suave">
-                                Editá tu nombre, apellido y correo electrónico
-                                desde esta página.
-                            </p>
                         </div>
 
                         <form
@@ -325,24 +313,19 @@ function MiCuentaClientePage() {
                     <article className="space-y-4 rounded-tarjeta border border-peligro/40 bg-[#fff7f5] p-6 shadow-tarjeta">
                         <div>
                             <h2 className="text-base font-bold text-[#8f352e]">
-                                Zona de peligro · Baja de cuenta
+                                Dar de baja la cuenta
                             </h2>
                             <p className="mt-1 text-xs leading-relaxed text-[#764c48]">
-                                La baja inhabilita tu cuenta de cliente y cierra tu sesión
-                                actual. Para poder dar de baja la cuenta no
-                                debés poseer reservas activas en estado{" "}
-                                <strong>Confirmada</strong>.
+                                Se cierra tu sesión y ya no vas a poder ingresar. No podés tener reservas confirmadas.
                             </p>
                         </div>
 
                         {reservasConfirmadas.length > 0 ? (
                             <Alerta
                                 tipo="advertencia"
-                                titulo={`Tenés ${reservasConfirmadas.length} ${reservasConfirmadas.length === 1 ? "reserva confirmada activa" : "reservas confirmadas activas"}`}
+                                titulo={`Tenés ${reservasConfirmadas.length} ${reservasConfirmadas.length === 1 ? "reserva confirmada" : "reservas confirmadas"}`}
                             >
-                                No se permite dar de baja una cuenta mientras
-                                existan reservas en estado Confirmada. Podés
-                                gestionarlas desde{" "}
+                                Cancelalas desde{" "}
                                 <Link
                                     to="/mis-reservas"
                                     className="font-bold underline"
@@ -364,9 +347,7 @@ function MiCuentaClientePage() {
 
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <span className="text-xs text-[#764c48]">
-                                Cuenta asociada a{" "}
-                                <strong>{perfil.usuario.email}</strong> (
-                                {perfil.nroCliente})
+                                {perfil.usuario.email}
                             </span>
                             <Boton
                                 variante="peligro"
@@ -376,7 +357,7 @@ function MiCuentaClientePage() {
                                 }}
                                 cargando={darDeBajaMutacion.isPending}
                             >
-                                Solicitar baja de cuenta
+                                Dar de baja la cuenta
                             </Boton>
                         </div>
                     </article>

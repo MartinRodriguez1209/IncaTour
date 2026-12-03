@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import Modal from "../../components/Modal";
 import { useNavigate } from "react-router-dom";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioPaquete from "../../components/FormularioPaquete";
@@ -735,65 +736,27 @@ function PaquetesPage() {
                                 clave: "id",
                                 titulo: "Acciones",
                                 renderizar: (paquete) => (
-                                    <div className="flex flex-wrap gap-2">
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-3 py-1.5 text-xs"
-                                            aria-label={`Ver vista previa del paquete ${paquete.nombrePaquete}`}
-                                            onClick={() =>
-                                                abrirVistaPrevia(paquete)
-                                            }
-                                        >
-                                            Vista previa
-                                        </Boton>
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-3 py-1.5 text-xs"
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        <BotonFila
                                             aria-label={`Editar paquete ${paquete.nombrePaquete}`}
-                                            disabled={
-                                                paquete.estado === "INACTIVO"
-                                            }
-                                            onClick={() =>
-                                                abrirFormulario(paquete)
-                                            }
+                                            disabled={paquete.estado === "INACTIVO"}
+                                            onClick={() => abrirFormulario(paquete)}
                                         >
                                             Editar
-                                        </Boton>
-                                        <Boton
-                                            variante="secundario"
-                                            className="px-3 py-1.5 text-xs"
-                                            aria-label={`Subir imágenes del paquete ${paquete.nombrePaquete}`}
-                                            disabled={
-                                                paquete.estado === "INACTIVO" ||
-                                                (subirImagen.isPending &&
-                                                    idPaqueteParaImagen ===
-                                                        paquete.idpaquete)
-                                            }
-                                            onClick={() =>
-                                                iniciarSubidaImagenRapida(
-                                                    paquete,
-                                                )
-                                            }
-                                        >
-                                            {subirImagen.isPending &&
-                                            idPaqueteParaImagen ===
-                                                paquete.idpaquete
-                                                ? "Subiendo..."
-                                                : "Imágenes"}
-                                        </Boton>
-                                        <Boton
-                                            variante="peligro"
-                                            className="px-3 py-1.5 text-xs"
-                                            aria-label={`Dar de baja paquete ${paquete.nombrePaquete}`}
-                                            disabled={
-                                                paquete.estado === "INACTIVO"
-                                            }
-                                            onClick={() =>
-                                                abrirDialogoBaja(paquete)
-                                            }
-                                        >
-                                            Dar de baja
-                                        </Boton>
+                                        </BotonFila>
+                                        <MenuAcciones
+                                            titulo={paquete.nombrePaquete}
+                                            acciones={[
+                                                { tipo: "boton", id: "vista", etiqueta: "Vista previa", onClick: () => abrirVistaPrevia(paquete) },
+                                                {
+                                                    tipo: "boton", id: "imagenes",
+                                                    etiqueta: subirImagen.isPending && idPaqueteParaImagen === paquete.idpaquete ? "Subiendo…" : "Imágenes",
+                                                    deshabilitado: paquete.estado === "INACTIVO" || subirImagen.isPending,
+                                                    onClick: () => iniciarSubidaImagenRapida(paquete),
+                                                },
+                                                ...(paquete.estado === "INACTIVO" ? [] : [{ tipo: "boton" as const, id: "baja", etiqueta: "Dar de baja", tono: "peligro" as const, onClick: () => abrirDialogoBaja(paquete) }]),
+                                            ]}
+                                        />
                                     </div>
                                 ),
                             },

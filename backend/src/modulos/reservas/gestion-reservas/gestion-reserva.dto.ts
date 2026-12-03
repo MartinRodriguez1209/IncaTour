@@ -24,7 +24,7 @@ export class FiltrosMisReservasDto {
   }
 }
 
-// CU-31 (administrador): filtros por titular, pasajero, paquete, fecha y estado
+// CU-31 (administrador): filtros por titular, pasajero, número de reserva o de salida, paquete, fecha y estado
 export class FiltrosReservaDto {
   private constructor(
     public titular?: string,
@@ -34,7 +34,8 @@ export class FiltrosReservaDto {
     public fechaHasta?: Date,
     public estado?: string,
     public limite: number = 50,
-    public pagina: number = 1
+    public pagina: number = 1,
+    public numero?: string
   ) {}
 
   public static create(query: { [key: string]: any }): [string | undefined, FiltrosReservaDto?] {
@@ -69,7 +70,8 @@ export class FiltrosReservaDto {
     return [
       undefined,
       new FiltrosReservaDto(
-        textoOpcional(query.titular), textoOpcional(query.pasajero), idpaquete, fechaDesde, fechaHasta, query.estado, limite, pagina
+        textoOpcional(query.titular), textoOpcional(query.pasajero), idpaquete, fechaDesde, fechaHasta, query.estado, limite, pagina,
+        textoOpcional(query.numero)
       ),
     ];
   }

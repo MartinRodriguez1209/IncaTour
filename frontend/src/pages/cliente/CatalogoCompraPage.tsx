@@ -203,8 +203,11 @@ function obtenerImagenesPaqueteCatalogo(
 
 // FE-13: el pasajero inicial arranca vacío; los datos de prueba solo se ofrecen en DEV
 function textoNoches(previas: number, posteriores: number): string {
-    if (previas + posteriores === 0) return "Sin noches de hotel extra";
-    return `${previas} ${previas === 1 ? "noche" : "noches"} antes y ${posteriores} después`;
+    const n = (x: number) => `${x} ${x === 1 ? "noche" : "noches"}`;
+    if (previas + posteriores === 0) return "Sin hotel incluido";
+    if (!posteriores) return `${n(previas)} antes del trekking`;
+    if (!previas) return `${n(posteriores)} después del trekking`;
+    return `${n(previas)} antes y ${posteriores} después`;
 }
 
 function crearPasajeroInicial(): PasajeroFormulario {
@@ -630,35 +633,24 @@ function CatalogoCompraPage() {
             {/* ENCABEZADO DEL PORTAL COMERCIAL */}
             <header className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-borde bg-white p-6 shadow-tarjeta">
                 <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-marca-activa px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-marca-oscura">
-                            {esAdmin
-                                ? paqueteEnCompra || reservaConfirmada
-                                    ? "Compra de Paquete"
-                                    : "Catálogo Público"
-                                : paqueteEnCompra || reservaConfirmada
-                                  ? "Reserva de Paquete"
-                                  : "Catálogo de Paquetes"}
+                    {esVistaPreviaAdmin ? (
+                        <span className="mb-2 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
+                            Vista previa de lo que ve el cliente
                         </span>
-                        {esVistaPreviaAdmin ? (
-                            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
-                                👁 Vista previa de lo que ve el cliente
-                            </span>
-                        ) : null}
-                    </div>
-                    <h1 className="mt-2 text-3xl font-bold text-navegacion">
+                    ) : null}
+                    <h1 className="text-3xl font-bold text-navegacion">
                         {reservaConfirmada
-                            ? "¡Reserva confirmada exitosamente!"
+                            ? "Reserva confirmada"
                             : paqueteEnCompra
                               ? `Reservar paquete: ${paqueteEnCompra.nombre}`
-                              : "Catálogo de paquetes turísticos"}
+                              : "Paquetes"}
                     </h1>
                     <p className="mt-1 text-sm text-texto-suave">
                         {reservaConfirmada
                             ? "Tu pago fue aprobado y los cupos quedaron reservados a tu nombre."
                             : paqueteEnCompra
-                              ? "Seleccioná tu fecha de salida, completá los datos de los pasajeros y aboná con tarjeta para confirmar tu lugar al instante."
-                              : "Explorá nuestros circuitos guiados por el Camino del Inca, revisá el itinerario día por día y reservá tu próxima salida online."}
+                              ? "Elegí la fecha, cargá los pasajeros y pagá con tarjeta."
+                              : "Trekkings guiados por el Camino del Inca y alrededores."}
                     </p>
                 </div>
 
@@ -668,7 +660,7 @@ function CatalogoCompraPage() {
                             variante="secundario"
                             onClick={volverAlEscaparate}
                         >
-                            ← Volver al catálogo de paquetes
+                            ← Volver al catálogo
                         </Boton>
                     </div>
                 ) : null}
@@ -724,11 +716,10 @@ function CatalogoCompraPage() {
                             <div className="grid gap-6 md:grid-cols-3">
                                 <div className="rounded-control border border-borde bg-fondo/50 p-4">
                                     <p className="text-xs font-bold uppercase tracking-wide text-texto-suave">
-                                        Paquete y Alojamiento
+                                        Paquete y alojamiento
                                     </p>
                                     <p className="mt-1 text-base font-bold text-navegacion">
-                                        {reservaConfirmada.paquete.nombre} (
-                                        {reservaConfirmada.paquete.codigo})
+                                        {reservaConfirmada.paquete.nombre}
                                     </p>
                                     <p className="mt-1 text-xs text-texto-suave">
                                         {
@@ -868,7 +859,7 @@ function CatalogoCompraPage() {
                     ) : null}
 
                     <div>
-                        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-navegacion">
+                        <h3 className="mb-3 text-sm font-bold text-navegacion">
                             Nómina de pasajeros registrados
                         </h3>
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -938,12 +929,9 @@ function CatalogoCompraPage() {
                                     1
                                 </span>
                                 <div>
-                                    <h2 className="text-base font-bold uppercase tracking-wide text-navegacion">
+                                    <h2 className="text-base font-bold text-navegacion">
                                         Seleccioná la fecha de salida
                                     </h2>
-                                    <p className="text-xs text-texto-suave">
-                                        Elegí la fecha en que querés viajar.
-                                    </p>
                                 </div>
                             </div>
 
@@ -1002,7 +990,7 @@ function CatalogoCompraPage() {
                                                         {ventaCerrada
                                                             ? "Venta cerrada"
                                                             : salida.stockLocal > 0
-                                                              ? `${salida.stockLocal} de ${salida.tamanoMaximo} lugares libres`
+                                                              ? `${salida.stockLocal} ${salida.stockLocal === 1 ? "lugar libre" : "lugares libres"}`
                                                               : "Agotada"}
                                                     </span>
                                                 </div>
@@ -1018,10 +1006,7 @@ function CatalogoCompraPage() {
                                                         Regreso:{" "}
                                                         {formatearFechaUtcCorta(
                                                             salida.fechaFin,
-                                                        )}{" "}
-                                                        ·{" "}
-                                                        {salida.temporadaNombre ??
-                                                            "Sin temporada"}
+                                                        )}
                                                     </p>
                                                     {salidaSinReintegro(salida) ? (
                                                         <p className="mt-1 text-xs font-semibold text-amber-800">
@@ -1032,7 +1017,7 @@ function CatalogoCompraPage() {
 
                                                 <div className="mt-3 flex items-baseline justify-between border-t border-borde pt-2.5">
                                                     <span className="text-xs text-texto-suave">
-                                                        Tarifa por pasajero
+                                                        Por persona
                                                     </span>
                                                     <span className="text-base font-bold text-navegacion">
                                                         {sinTarifaSalida
@@ -1057,7 +1042,7 @@ function CatalogoCompraPage() {
                                         2
                                     </span>
                                     <div>
-                                        <h2 className="text-base font-bold uppercase tracking-wide text-navegacion">
+                                        <h2 className="text-base font-bold text-navegacion">
                                             Pasajeros ({pasajeros.length})
                                         </h2>
                                         <p className="text-xs text-texto-suave">
@@ -1131,7 +1116,7 @@ function CatalogoCompraPage() {
                                         >
                                             <div className="flex flex-wrap items-center justify-between gap-2">
                                                 <span className="text-xs font-bold uppercase tracking-wide text-navegacion">
-                                                    Pasajero #{idx + 1}
+                                                    Pasajero {idx + 1}
                                                 </span>
                                                 <div className="flex items-center gap-3 text-xs">
                                                     {import.meta.env.DEV ? (
@@ -1211,14 +1196,11 @@ function CatalogoCompraPage() {
                                     3
                                 </span>
                                 <div>
-                                    <h2 className="text-base font-bold uppercase tracking-wide text-navegacion">
-                                        Pago con tarjeta (Pasarela de Pagos)
+                                    <h2 className="text-base font-bold text-navegacion">
+                                        Pago con tarjeta
                                     </h2>
                                     <p className="text-xs text-texto-suave">
-                                        Los datos de tarjeta solo viajan hasta
-                                        la pasarela y nunca se persisten. Si el
-                                        pago es rechazado, los cupos se liberan
-                                        automáticamente.
+                                        No guardamos los datos de tu tarjeta.
                                     </p>
                                 </div>
                             </div>
@@ -1227,7 +1209,7 @@ function CatalogoCompraPage() {
                             {import.meta.env.DEV ? (
                             <div className="space-y-2 rounded-control border border-borde bg-fondo/50 p-3.5">
                                 <p className="text-xs font-bold uppercase tracking-wide text-navegacion">
-                                    Tarjetas de prueba en 1 clic (según Contrato
+                                    Tarjetas de prueba (según Contrato
                                     API):
                                 </p>
                                 <div className="grid gap-2 sm:grid-cols-2">
@@ -1329,10 +1311,7 @@ function CatalogoCompraPage() {
                         </div>
 
                         <div>
-                            <span className="rounded bg-marca-activa px-2 py-0.5 text-xs font-bold text-marca-oscura">
-                                {paqueteEnCompra.codigo}
-                            </span>
-                            <h3 className="mt-1.5 text-lg font-bold text-navegacion">
+                            <h3 className="text-lg font-bold text-navegacion">
                                 {paqueteEnCompra.nombre}
                             </h3>
                             <p className="text-xs text-texto-suave">
@@ -1396,24 +1375,14 @@ function CatalogoCompraPage() {
                                                           "No incluido"}
                                                   </span>
                                               </div>
-                                              <p className="text-xs text-texto-suave">
-                                                  Las noches de alojamiento las
-                                                  define el paquete y no se
-                                                  pueden modificar durante la
-                                                  compra.
-                                              </p>
                                           </>
                                       );
                                   })()
                                 : null}
                             {(paqueteVendido ?? paqueteEnCompra).condiciones ? (
                                 <p className="rounded-control border border-borde bg-fondo/50 p-2 text-xs text-texto">
-                                    <strong>Condiciones comerciales:</strong>{" "}
+                                    <strong>Condiciones:</strong>{" "}
                                     {(paqueteVendido ?? paqueteEnCompra).condiciones}
-                                    <span className="block text-texto-suave">
-                                        Quedan congeladas en tu reserva al
-                                        confirmar el pago.
-                                    </span>
                                 </p>
                             ) : null}
                         </div>
@@ -1559,7 +1528,7 @@ function CatalogoCompraPage() {
                                 type="search"
                                 value={busqueda}
                                 onChange={(e) => setBusqueda(e.target.value)}
-                                placeholder="Buscar paquete, circuito o código…"
+                                placeholder="Buscar paquete o circuito…"
                                 className="w-full rounded-control border border-borde bg-fondo/50 px-3.5 py-2 text-sm text-texto outline-none placeholder:text-texto-suave focus:border-marca focus:bg-white focus:ring-2 focus:ring-marca/20"
                             />
                         </div>
@@ -1734,12 +1703,8 @@ function CatalogoCompraPage() {
                                                 className="h-full w-full object-cover"
                                             />
                                             <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                                                <span className="rounded bg-navegacion/90 px-2.5 py-1 text-xs font-bold text-white">
-                                                    {paquete.codigo}
-                                                </span>
                                                 <span className="rounded bg-marca px-2.5 py-1 text-xs font-bold text-white">
-                                                    {diasTotales} días totales ·
-                                                    Dif.{" "}
+                                                    {diasTotales} días · Dificultad{" "}
                                                     {
                                                         paquete.circuito
                                                             .dificultad
@@ -1758,11 +1723,7 @@ function CatalogoCompraPage() {
                                                 }
                                                 className="absolute right-3 bottom-3 rounded-full bg-navegacion/85 px-3 py-1 text-xs font-bold text-white hover:bg-navegacion"
                                             >
-                                                📷 {galeria.length}{" "}
-                                                {galeria.length === 1
-                                                    ? "foto"
-                                                    : "fotos"}{" "}
-                                                · Ver galería
+                                                Ver fotos
                                             </button>
                                         </div>
 
@@ -1770,18 +1731,12 @@ function CatalogoCompraPage() {
                                             <div className="space-y-3">
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div>
-                                                        <p className="text-xs font-semibold uppercase tracking-wide text-marca-oscura">
-                                                            {
-                                                                paquete.circuito
-                                                                    .nombre
-                                                            }
-                                                        </p>
                                                         <h2 className="text-xl font-bold text-navegacion">
                                                             {paquete.nombre}
                                                         </h2>
                                                         {paquete.saleDesde ? (
                                                             <p className="mt-0.5 text-xs font-medium text-texto-suave">
-                                                                Sale desde {paquete.saleDesde}
+                                                                {paquete.circuito.nombre} · Sale desde {paquete.saleDesde}
                                                             </p>
                                                         ) : null}
                                                     </div>
@@ -1798,96 +1753,27 @@ function CatalogoCompraPage() {
                                                     ) : null}
                                                 </div>
 
-                                                <p className="text-xs text-texto-suave">
-                                                    <strong className="text-texto">
-                                                        Recorrido:
-                                                    </strong>{" "}
-                                                    {paquete.circuito
-                                                        .recorrido ||
-                                                        "Cusco -> Camino del Inca -> Machu Picchu"}
+                                                <p className="text-sm text-texto">
+                                                    {paquete.nochesAlojamiento.previas + paquete.nochesAlojamiento.posteriores > 0
+                                                        ? `${/^hotel/i.test(paquete.nochesAlojamiento.garantia) ? "" : "Hotel "}${paquete.nochesAlojamiento.garantia} · ${textoNoches(paquete.nochesAlojamiento.previas, paquete.nochesAlojamiento.posteriores)}`
+                                                        : textoNoches(0, 0)}
                                                 </p>
-
-                                                <div className="grid grid-cols-2 gap-2 rounded-control border border-borde bg-fondo/50 p-3 text-xs">
-                                                    <div>
-                                                        <p className="text-texto-suave">
-                                                            Alojamiento
-                                                            garantizado
-                                                        </p>
-                                                        <p className="font-semibold text-texto">
-                                                            {
-                                                                paquete
-                                                                    .nochesAlojamiento
-                                                                    .garantia
-                                                            }
-                                                        </p>
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-texto-suave">
-                                                            Noches de hotel
-                                                        </p>
-                                                        <p className="font-semibold text-texto">
-                                                            {textoNoches(
-                                                                paquete.nochesAlojamiento.previas,
-                                                                paquete.nochesAlojamiento.posteriores,
-                                                            )}
-                                                            {paquete.diasDisponibles
-                                                                ? ` · ${formatearDiasLegibles(paquete.diasDisponibles)}`
-                                                                : ""}
-                                                        </p>
-                                                    </div>
-                                                </div>
-
-                                                {paquete.serviciosAdicionales
-                                                    .length > 0 ? (
-                                                    <div className="flex flex-wrap gap-1.5">
-                                                        {paquete.serviciosAdicionales.map(
-                                                            (serv) => (
-                                                                <span
-                                                                    key={serv}
-                                                                    className="rounded-full border border-borde bg-fondo px-2.5 py-0.5 text-xs font-medium text-texto"
-                                                                >
-                                                                    ✓ {serv}
-                                                                </span>
-                                                            ),
-                                                        )}
-                                                    </div>
-                                                ) : null}
                                             </div>
 
                                             <div className="space-y-3 border-t border-borde pt-4">
-                                                <div className="flex items-center justify-between text-xs">
-                                                    <span className="font-semibold text-texto-suave">
-                                                        Salidas disponibles para
-                                                        compra:
-                                                    </span>
-                                                    {salidasConCupo.length >
-                                                    0 ? (
-                                                        <span className="rounded-full bg-green-50 px-2.5 py-0.5 font-bold text-exito">
-                                                            {
-                                                                salidasConCupo.length
-                                                            }{" "}
-                                                            {salidasConCupo.length ===
-                                                            1
-                                                                ? "salida abierta"
-                                                                : "salidas abiertas"}{" "}
-                                                            (
-                                                            {
-                                                                salidasConCupo[0]
-                                                                    .stockLocal
-                                                            }{" "}
-                                                            cupos en{" "}
-                                                            {formatearFechaUtcCorta(
-                                                                salidasConCupo[0]
-                                                                    .fechaInicio,
-                                                            )}
-                                                            )
-                                                        </span>
+                                                <p className="text-sm text-texto-suave">
+                                                    {salidasConCupo.length > 0 ? (
+                                                        <>
+                                                            Próxima salida:{" "}
+                                                            <span className="font-semibold text-texto">
+                                                                {formatearFechaUtcCorta(salidasConCupo[0].fechaInicio)}
+                                                            </span>
+                                                            {salidasConCupo.length > 1 ? ` · ${salidasConCupo.length} fechas` : ""}
+                                                        </>
                                                     ) : (
-                                                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-texto-suave">
-                                                            Sin salidas abiertas
-                                                        </span>
+                                                        "Sin salidas abiertas por ahora"
                                                     )}
-                                                </div>
+                                                </p>
 
                                                 <div className="flex flex-wrap gap-2">
                                                     <Boton
@@ -1899,7 +1785,7 @@ function CatalogoCompraPage() {
                                                             )
                                                         }
                                                     >
-                                                        Ver itinerario y detalle
+                                                        Ver detalle
                                                     </Boton>
                                                     <Boton
                                                         className="flex-1"
@@ -1912,7 +1798,7 @@ function CatalogoCompraPage() {
                                                     >
                                                         {salidasConCupo.length === 0
                                                             ? "Sin salidas disponibles"
-                                                            : "Comprar paquete"}
+                                                            : "Comprar"}
                                                     </Boton>
                                                 </div>
                                             </div>
@@ -1963,13 +1849,10 @@ function CatalogoCompraPage() {
                                         <div>
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <span className="flex items-center gap-1 rounded bg-marca px-2.5 py-0.5 text-xs font-bold text-white shadow-xs">
-                                                    🏔️ {paqueteDetalle.circuito.nombre}
-                                                </span>
-                                                <span className="rounded border border-borde bg-fondo px-2 py-0.5 font-mono text-xs font-semibold text-texto-suave">
-                                                    {paqueteDetalle.codigo}
+                                                    {paqueteDetalle.circuito.nombre}
                                                 </span>
                                                 <span className="text-xs font-semibold text-texto-suave">
-                                                    · {diasTotalesDetalle} días totales · Dificultad{" "}
+                                                    {diasTotalesDetalle} días · Dificultad{" "}
                                                     {paqueteDetalle.circuito.dificultad}
                                                 </span>
                                             </div>
@@ -1990,7 +1873,7 @@ function CatalogoCompraPage() {
                                         <div className="flex items-center gap-4">
                                             {tarifaMinimaDetalle ? (
                                                 <div className="text-right max-sm:hidden">
-                                                    <p className="text-xs text-texto-suave">Tarifa desde</p>
+                                                    <p className="text-xs text-texto-suave">Desde</p>
                                                     <p className="text-2xl font-bold text-navegacion">
                                                         {formatearMonto(tarifaMinimaDetalle.precio, tarifaMinimaDetalle.moneda)}
                                                     </p>
@@ -2018,10 +1901,11 @@ function CatalogoCompraPage() {
                                                     alt={paqueteDetalle.nombre}
                                                     className="h-72 w-full object-cover"
                                                 />
-                                                <span className="absolute top-3 left-3 rounded-full bg-navegacion/85 px-3 py-1 text-xs font-bold text-white">
-                                                    Foto {idxSeguro + 1} de{" "}
-                                                    {galeria.length}
-                                                </span>
+                                                {galeria.length > 1 ? (
+                                                    <span className="absolute top-3 left-3 rounded-full bg-navegacion/85 px-3 py-1 text-xs font-bold text-white">
+                                                        Foto {idxSeguro + 1} de {galeria.length}
+                                                    </span>
+                                                ) : null}
                                             </div>
 
                                             {galeria.length > 1 ? (
@@ -2057,7 +1941,7 @@ function CatalogoCompraPage() {
                                             {/* DURACIÓN Y SALIDAS HABITUALES */}
                                             <div className="rounded-control border border-borde bg-fondo/40 p-4 text-xs space-y-2">
                                                 <p className="font-bold uppercase tracking-wide text-navegacion">
-                                                    Duración y salidas programadas
+                                                    Duración
                                                 </p>
                                                 <div className="grid grid-cols-2 gap-2 text-texto">
                                                     <div className="rounded border border-borde bg-white p-2.5">
@@ -2092,7 +1976,7 @@ function CatalogoCompraPage() {
                                                                 className="rounded border border-borde bg-white p-2.5 text-xs"
                                                             >
                                                                 <p className="font-bold text-navegacion">
-                                                                    Etapa #
+                                                                    Etapa{" "}
                                                                     {
                                                                         etapa.numeroOrden
                                                                     }
@@ -2105,9 +1989,8 @@ function CatalogoCompraPage() {
                                                                         etapa.puntoFin
                                                                     }
                                                                 </p>
-                                                                {etapa.campamentoPrevisto ? (
+                                                                {etapa.campamentoPrevisto && etapa.campamentoPrevisto !== "Sin campamento" ? (
                                                                     <p className="mt-0.5 text-texto-suave">
-                                                                        ⛺
                                                                         Campamento:{" "}
                                                                         {
                                                                             etapa.campamentoPrevisto

@@ -11,7 +11,7 @@ import {
   type SolicitudPendiente,
 } from "../../services/solicitudService";
 import Tabla from "../../components/Tabla";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
 import EstadoListado from "../../components/EstadoListado";
 import Paginacion from "../../components/Paginacion";
 import Alerta from "../../components/Alerta";
@@ -597,9 +597,8 @@ export function SolicitudesPage() {
                 clave: "id",
                 titulo: "Acción",
                 renderizar: (s) => (
-                  <Boton
-                    variante="principal"
-                    className="px-3 py-1.5 text-xs"
+                  <BotonFila
+                    destacado
                     aria-label={`Resolver la solicitud de la reserva ${s.reserva.nroReserva}`}
                     onClick={() => {
                       setMensajeExito(null);
@@ -607,7 +606,7 @@ export function SolicitudesPage() {
                     }}
                   >
                     Resolver
-                  </Boton>
+                  </BotonFila>
                 ),
               },
             ]}

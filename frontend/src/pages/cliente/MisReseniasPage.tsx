@@ -4,14 +4,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "react-router-dom";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
 import EstadoListado from "../../components/EstadoListado";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
 import {
     esquemaPublicarResenia,
-    estilosEstadoReserva,
-    etiquetaEstadoReserva,
     etiquetaEstadoSalidaCliente,
     formatearFechaUtcCorta,
     formatearRangoFechasUtc,
@@ -138,18 +136,6 @@ function MisReseniasPage() {
         );
     }
 
-    const resumen = useMemo(() => {
-        const pendientesResena = historial.filter(
-            (i) => i.puedeResenar,
-        ).length;
-        const publicadas = historial.filter((i) => Boolean(i.resenia)).length;
-        return {
-            total: historial.length,
-            pendientesResena,
-            publicadas,
-        };
-    }, [historial]);
-
     const totalPaginas = Math.max(
         1,
         Math.ceil(historial.length / FILAS_POR_PAGINA),
@@ -185,22 +171,14 @@ function MisReseniasPage() {
             aria-labelledby="resenias-cliente-titulo"
             className="space-y-6"
         >
-            {/* ENCABEZADO CONSISTENTE CON PORTAL DEL GUÍA / GESTIÓN */}
             <header className="flex flex-wrap items-start justify-between gap-4 border-b border-borde/60 pb-4">
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-marca">
-                        Portal del cliente
-                    </p>
                     <h1
                         id="resenias-cliente-titulo"
-                        className="mt-1 text-2xl font-bold text-navegacion md:text-3xl"
+                        className="text-2xl font-bold text-navegacion md:text-3xl"
                     >
                         Publicar reseña
                     </h1>
-                    <p className="text-sm text-texto-suave">
-                        Calificá con 1 a 5 estrellas las salidas finalizadas en
-                        las que participaste con una reserva confirmada
-                    </p>
                 </div>
             </header>
 
@@ -219,48 +197,8 @@ function MisReseniasPage() {
                 </Alerta>
             ) : null}
 
-            {/* TARJETAS DE RESUMEN */}
-            <div className="grid gap-4 sm:grid-cols-3">
-                <article className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
-                    <p className="text-xs font-bold uppercase tracking-wide text-texto-suave">
-                        Reservas en tu historial
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-navegacion">
-                        {resumen.total}
-                    </p>
-                </article>
-                <article className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
-                    <p className="text-xs font-bold uppercase tracking-wide text-marca-oscura">
-                        Disponibles para reseñar
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-marca-oscura">
-                        {resumen.pendientesResena}
-                    </p>
-                </article>
-                <article className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
-                    <p className="text-xs font-bold uppercase tracking-wide text-exito">
-                        Reseñas publicadas
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-exito">
-                        {resumen.publicadas}
-                    </p>
-                </article>
-            </div>
-
             {/* LISTADO DEL HISTORIAL DE RESERVAS PARA RESEÑAR */}
             <article className="rounded-tarjeta border border-borde bg-white p-6 shadow-tarjeta">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-borde/70 pb-4">
-                    <div>
-                        <h2 className="text-base font-bold text-navegacion">
-                            Historial de viajes y reseñas
-                        </h2>
-                        <p className="text-xs text-texto-suave">
-                            Cada cliente puede publicar una única reseña por
-                            salida una vez que el recorrido haya finalizado.
-                        </p>
-                    </div>
-                </div>
-
                 {cargandoHistorial ? (
                     <EstadoListado estado="cargando" />
                 ) : errorHistorial ? (
@@ -284,28 +222,8 @@ function MisReseniasPage() {
                                 filas={filasPaginadas}
                                 columnas={[
                                     {
-                                        clave: "nroReserva",
-                                        titulo: "Reserva",
-                                        renderizar: (fila) => (
-                                            <div>
-                                                <p className="font-mono text-xs font-bold text-navegacion">
-                                                    {fila.nroReserva}
-                                                </p>
-                                                <span
-                                                    className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${estilosEstadoReserva(
-                                                        fila.estadoReserva,
-                                                    )}`}
-                                                >
-                                                    {etiquetaEstadoReserva(
-                                                        fila.estadoReserva,
-                                                    )}
-                                                </span>
-                                            </div>
-                                        ),
-                                    },
-                                    {
                                         clave: "recorridoTexto",
-                                        titulo: "Paquete y salida",
+                                        titulo: "Viaje",
                                         renderizar: (fila) => (
                                             <div>
                                                 <p className="text-sm font-bold text-navegacion">
@@ -318,31 +236,6 @@ function MisReseniasPage() {
                                                     {formatearRangoFechasUtc(fila.salida.fechaInicio, fila.salida.fechaFin)}
                                                 </p>
                                             </div>
-                                        ),
-                                    },
-                                    {
-                                        clave: "fechasTexto",
-                                        titulo: "Fechas del recorrido",
-                                        renderizar: (fila) => (
-                                            <span className="text-xs text-texto">
-                                                {fila.fechasTexto}
-                                            </span>
-                                        ),
-                                    },
-                                    {
-                                        clave: "estadoSalidaTexto",
-                                        titulo: "Estado de la salida",
-                                        renderizar: (fila) => (
-                                            <span
-                                                className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                                                    fila.salida.estado ===
-                                                    "FINALIZADA"
-                                                        ? "bg-[#e0f4e8] text-[#216442]"
-                                                        : "bg-fondo text-texto-suave"
-                                                }`}
-                                            >
-                                                {fila.estadoSalidaTexto}
-                                            </span>
                                         ),
                                     },
                                     {
@@ -390,7 +283,7 @@ function MisReseniasPage() {
                                                 </div>
                                             ) : (
                                                 <span className="text-xs text-texto-suave">
-                                                    Pendiente de publicación
+                                                    —
                                                 </span>
                                             ),
                                     },
@@ -401,23 +294,23 @@ function MisReseniasPage() {
                                         renderizar: (fila) => {
                                             if (fila.resenia) {
                                                 return (
-                                                    <span className="inline-flex items-center rounded-full bg-[#e0f4e8] px-2.5 py-1 text-xs font-bold text-[#216442]">
-                                                        ✓ Reseña enviada
+                                                    <span className="text-xs text-texto-suave">
+                                                        Enviada
                                                     </span>
                                                 );
                                             }
                                             if (fila.puedeResenar) {
                                                 return (
-                                                    <Boton
-                                                        className="px-3 py-1.5 text-xs"
+                                                    <BotonFila
+                                                        destacado
                                                         onClick={() =>
                                                             abrirFormularioResenia(
                                                                 fila,
                                                             )
                                                         }
                                                     >
-                                                        ★ Publicar reseña
-                                                    </Boton>
+                                                        Publicar reseña
+                                                    </BotonFila>
                                                 );
                                             }
                                             return (
@@ -425,7 +318,7 @@ function MisReseniasPage() {
                                                     {fila.estadoReserva !==
                                                     "CONFIRMADA"
                                                         ? "Reserva cancelada"
-                                                        : "Disponible al finalizar la salida"}
+                                                        : "Al terminar el viaje"}
                                                 </span>
                                             );
                                         },

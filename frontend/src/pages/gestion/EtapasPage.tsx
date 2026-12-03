@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
+import Boton, { BotonFila } from "../../components/Boton";
+import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioEtapa from "../../components/FormularioEtapa";
@@ -497,44 +498,19 @@ function EtapasPage() {
                                 clave: "id",
                                 titulo: "Acciones",
                                 renderizar: (etapa) => (
-                                    <div className="flex flex-wrap gap-2">
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-2.5 py-1 text-xs"
-                                            onClick={() => moverEtapa(etapa.numeroOrden, -1)}
-                                            disabled={circuitoInactivo || etapa.numeroOrden === 1}
-                                            title="Subir etapa"
-                                        >
-                                            ↑
-                                        </Boton>
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-2.5 py-1 text-xs"
-                                            onClick={() => moverEtapa(etapa.numeroOrden, 1)}
-                                            disabled={
-                                                circuitoInactivo ||
-                                                etapa.numeroOrden === etapas.length
-                                            }
-                                            title="Bajar etapa"
-                                        >
-                                            ↓
-                                        </Boton>
-                                        <Boton
-                                            variante="fantasma"
-                                            className="px-3 py-1.5 text-xs"
-                                            onClick={() => abrirEdicion(etapa)}
-                                            disabled={circuitoInactivo}
-                                        >
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        <BotonFila onClick={() => abrirEdicion(etapa)} disabled={circuitoInactivo}>
                                             Editar
-                                        </Boton>
-                                        <Boton
-                                            variante="peligro"
-                                            className="px-3 py-1.5 text-xs"
-                                            onClick={() => setEtapaAEliminar(etapa)}
-                                            disabled={circuitoInactivo}
-                                        >
-                                            Quitar
-                                        </Boton>
+                                        </BotonFila>
+                                        <MenuAcciones
+                                            titulo={`Etapa ${etapa.numeroOrden}`}
+                                            deshabilitado={circuitoInactivo}
+                                            acciones={[
+                                                { tipo: "boton", id: "subir", etiqueta: "Subir", deshabilitado: etapa.numeroOrden === 1, onClick: () => moverEtapa(etapa.numeroOrden, -1) },
+                                                { tipo: "boton", id: "bajar", etiqueta: "Bajar", deshabilitado: etapa.numeroOrden === etapas.length, onClick: () => moverEtapa(etapa.numeroOrden, 1) },
+                                                { tipo: "boton", id: "quitar", etiqueta: "Quitar", tono: "peligro", onClick: () => setEtapaAEliminar(etapa) },
+                                            ]}
+                                        />
                                     </div>
                                 ),
                             },

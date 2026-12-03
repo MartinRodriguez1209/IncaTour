@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
+import { Ellipsis } from "lucide-react";
 
 export type TonoAccionMenu = "normal" | "marca" | "advertencia" | "peligro" | "exito";
 
-export type AccionMenuSalida =
+export type AccionMenu =
     | {
           tipo: "boton";
           id: string;
@@ -20,9 +21,10 @@ export type AccionMenuSalida =
           to: string;
       };
 
-type MenuAccionesSalidaProps = {
-    nroSalida: string;
-    acciones: AccionMenuSalida[];
+type MenuAccionesProps = {
+    /** Lo que identifica la fila (nombre o número): encabeza el menú y nombra el botón para lectores de pantalla */
+    titulo: string;
+    acciones: AccionMenu[];
     etiqueta?: string;
     deshabilitado?: boolean;
     destacar?: boolean;
@@ -34,13 +36,13 @@ type PosicionMenu = {
     left: number;
 };
 
-function MenuAccionesSalida({
-    nroSalida,
+function MenuAcciones({
+    titulo,
     acciones,
-    etiqueta = "Editar",
+    etiqueta,
     deshabilitado = false,
     destacar = false,
-}: MenuAccionesSalidaProps) {
+}: MenuAccionesProps) {
     const [abierto, setAbierto] = useState(false);
     const [posicion, setPosicion] = useState<PosicionMenu | null>(null);
     const botonRef = useRef<HTMLButtonElement>(null);
@@ -139,14 +141,14 @@ function MenuAccionesSalida({
                 disabled={deshabilitado}
                 aria-expanded={abierto}
                 aria-haspopup="menu"
-                aria-label={`${etiqueta} salida ${nroSalida}`}
+                aria-label={etiqueta ? `${etiqueta} ${titulo}` : `Más acciones de ${titulo}`}
                 onClick={alternarMenu}
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-control border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-40 ${
                     abierto
                         ? "border-marca bg-marca-suave text-navegacion"
                         : destacar
                           ? "border-marca/60 bg-marca/10 text-marca-oscura hover:bg-marca/20"
-                          : "border-borde bg-white text-navegacion hover:border-navegacion/30 hover:bg-fondo"
+                          : "border-borde bg-white text-texto hover:bg-fondo"
                 }`}
             >
                 {destacar ? (
@@ -155,7 +157,8 @@ function MenuAccionesSalida({
                         className="size-1.5 rounded-full bg-marca"
                     />
                 ) : null}
-                <span>{etiqueta}</span>
+                {etiqueta ? <span>{etiqueta}</span> : <Ellipsis className="size-4" aria-hidden />}
+                {etiqueta ? (
                 <svg
                     width={13}
                     height={13}
@@ -170,6 +173,7 @@ function MenuAccionesSalida({
                 >
                     <path d="m6 9 6 6 6-6" />
                 </svg>
+                ) : null}
             </button>
 
             {abierto && posicion
@@ -177,7 +181,7 @@ function MenuAccionesSalida({
                       <div
                           ref={menuRef}
                           role="menu"
-                          aria-label={`Acciones de ${nroSalida}`}
+                          aria-label={`Acciones de ${titulo}`}
                           style={{
                               position: "fixed",
                               top: posicion.top,
@@ -187,7 +191,7 @@ function MenuAccionesSalida({
                           className="z-50 w-58 rounded-tarjeta border border-borde bg-white p-1.5 shadow-[0_20px_44px_-12px_rgba(18,61,112,0.22),0_4px_12px_-2px_rgba(18,61,112,0.08)]"
                       >
                           <p className="px-2.5 pb-1 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-texto-suave">
-                              {nroSalida}
+                              {titulo}
                           </p>
                           <div className="space-y-0.5">
                               {normales.map((accion) =>
@@ -254,4 +258,4 @@ function MenuAccionesSalida({
     );
 }
 
-export default MenuAccionesSalida;
+export default MenuAcciones;
