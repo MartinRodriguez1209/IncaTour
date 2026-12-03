@@ -1338,7 +1338,9 @@ function SalidasPage() {
                     yaConcluyo &&
                     equipamientoDevuelto;
 
+                const tienePasajeros = (fila.pasajerosConfirmados ?? 0) > 0;
                 if (
+                    !tienePasajeros &&
                     !tieneSolicitudes &&
                     !esFinalizada &&
                     !listaParaEmitirPermisos &&
@@ -1367,7 +1369,7 @@ function SalidasPage() {
                 // Menú desplegable "Editar": agrupa logística, personal, solicitudes y cancelación
                 const accionesEditar: AccionMenu[] = [];
 
-                if ((fila.pasajerosConfirmados ?? 0) > 0) {
+                if (tienePasajeros) {
                     accionesEditar.push({
                         tipo: "boton",
                         id: "pasajeros",
