@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import Modal from "../../components/Modal";
 import { Star } from "lucide-react";
 import Estrellas from "../../components/Estrellas";
+import PanelResenias from "../../components/PanelResenias";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Alerta from "../../components/Alerta";
 import Boton from "../../components/Boton";
 import EstadoListado from "../../components/EstadoListado";
@@ -308,6 +309,8 @@ function CatalogoCompraPage() {
     // Modal de detalle e itinerario (CU-26)
     const [paqueteDetalle, setPaqueteDetalle] =
         useState<PaqueteCatalogoPublico | null>(null);
+    // Dentro del modal del paquete: el detalle o todas sus reseñas
+    const [verResenias, setVerResenias] = useState(false);
     const [indiceFotoDetalle, setIndiceFotoDetalle] = useState(0);
     const [preseleccionProcesada, setPreseleccionProcesada] = useState<
         number | null
@@ -412,6 +415,7 @@ function CatalogoCompraPage() {
 
     function abrirDetallePaquete(paquete: PaqueteCatalogoPublico) {
         setPaqueteDetalle(paquete);
+        setVerResenias(false);
         setIndiceFotoDetalle(0);
     }
 
@@ -1840,7 +1844,9 @@ function CatalogoCompraPage() {
                     etiqueta={paqueteDetalle.nombre}
                     tamano="xl"
                 >
-                        {(() => {
+                        {verResenias ? (
+                            <PanelResenias idpaquete={paqueteDetalle.id} onVolver={() => setVerResenias(false)} />
+                        ) : (() => {
                             const galeria =
                                 obtenerImagenesPaqueteCatalogo(paqueteDetalle);
                             const idxSeguro =
@@ -2143,12 +2149,13 @@ function CatalogoCompraPage() {
                                                     )}
                                                 </div>
                                                 {paqueteDetalle.resenias && paqueteDetalle.resenias.cantidad > 0 ? (
-                                                    <Link
-                                                        to={`/catalogo/${paqueteDetalle.id}/resenias`}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setVerResenias(true)}
                                                         className="inline-block font-semibold text-marca hover:underline"
                                                     >
                                                         Ver todas las reseñas ({paqueteDetalle.resenias.cantidad})
-                                                    </Link>
+                                                    </button>
                                                 ) : null}
                                                 {paqueteDetalle.resenias?.ultimas.map((r, i) => (
                                                     <figure key={i} className="space-y-1 border-t border-borde/70 pt-3">

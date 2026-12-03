@@ -1,17 +1,18 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import Estrellas from "../../components/Estrellas";
-import EstadoListado from "../../components/EstadoListado";
-import Paginacion from "../../components/Paginacion";
-import { obtenerReseniasPaquete } from "../../services/catalogoCompraService";
-import { formatearFechaUtcCorta } from "../../services/formato";
+import Estrellas from "./Estrellas";
+import EstadoListado from "./EstadoListado";
+import Paginacion from "./Paginacion";
+import { obtenerReseniasPaquete } from "../services/catalogoCompraService";
+import { formatearFechaUtcCorta } from "../services/formato";
 
 const ESTRELLAS = [5, 4, 3, 2, 1] as const;
 
-function ReseniasPaquetePage() {
-    const idpaquete = Number(useParams().idpaquete);
+/** Todas las reseñas de un paquete con filtro por estrellas; se muestra dentro del modal del paquete */
+function PanelResenias({ idpaquete, onVolver }: { idpaquete: number; onVolver: () => void }) {
     const [estrellas, setEstrellas] = useState<number | null>(null);
+    // Al entrar desde el detalle, el modal queda scrolleado abajo: arrancar arriba
+    const inicio = useRef<HTMLElement>(null);
     const [pagina, setPagina] = useState(1);
 
     const { data, isPending, error } = useQuery({
@@ -19,6 +20,10 @@ function ReseniasPaquetePage() {
         queryFn: () => obtenerReseniasPaquete(idpaquete, estrellas, pagina),
         placeholderData: keepPreviousData,
     });
+    const cargado = Boolean(data);
+    useEffect(() => {
+        if (cargado) inicio.current?.scrollIntoView({ block: "start" });
+    }, [cargado]);
 
     function filtrar(valor: number | null) {
         setEstrellas((actual) => (actual === valor ? null : valor));
@@ -34,15 +39,15 @@ function ReseniasPaquetePage() {
     const totalPaginas = Math.max(1, Math.ceil(data.total / data.porPagina));
 
     return (
-        <section className="mx-auto max-w-4xl space-y-6">
+        <section ref={inicio} className="space-y-5 p-6">
             <header className="space-y-2">
-                <Link to={`/catalogo?paquete=${idpaquete}`} className="text-sm font-semibold text-marca hover:underline">
-                    ← Volver al paquete
-                </Link>
-                <h1 className="text-2xl font-bold text-navegacion md:text-3xl">Reseñas de {data.paquete.nombre}</h1>
+                <button type="button" onClick={onVolver} className="text-sm font-semibold text-marca hover:underline">
+                    ← Volver al detalle
+                </button>
+                <h2 className="text-2xl font-bold text-navegacion">Reseñas de {data.paquete.nombre}</h2>
             </header>
 
-            <div className="grid gap-6 rounded-tarjeta border border-borde bg-white p-6 shadow-tarjeta md:grid-cols-[auto_1fr]">
+            <div className="grid gap-6 rounded-tarjeta border border-borde bg-white p-5 md:grid-cols-[auto_1fr]">
                 <div className="flex flex-col items-start gap-1 md:min-w-40">
                     {resumen.promedio !== null ? (
                         <>
@@ -103,7 +108,7 @@ function ReseniasPaquetePage() {
             {data.data.length === 0 ? (
                 <EstadoListado estado="vacio" mensaje="Este paquete todavía no tiene reseñas." />
             ) : (
-                <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white shadow-tarjeta">
+                <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white">
                     {data.data.map((r, i) => (
                         <li key={`${pagina}-${i}`} className="space-y-1.5 p-5">
                             <Estrellas valor={r.valoracion} />
@@ -123,4 +128,4 @@ function ReseniasPaquetePage() {
     );
 }
 
-export default ReseniasPaquetePage;
+export default PanelResenias;

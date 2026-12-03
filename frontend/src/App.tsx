@@ -9,7 +9,6 @@ import LimiteDeError from "./components/LimiteDeError";
 
 // Cada pantalla se baja recién cuando se entra: un cliente no descarga el panel de gestión ni el portal del guía
 const CatalogoCompraPage = lazy(() => import("./pages/cliente/CatalogoCompraPage"));
-const ReseniasPaquetePage = lazy(() => import("./pages/cliente/ReseniasPaquetePage"));
 const MiCuentaClientePage = lazy(() => import("./pages/cliente/MiCuentaClientePage"));
 const MisReseniasPage = lazy(() => import("./pages/cliente/MisReseniasPage"));
 const MisReservasPage = lazy(() => import("./pages/cliente/MisReservasPage"));
@@ -68,14 +67,6 @@ function App() {
           element={
             <LayoutCliente>
               <CatalogoCompraPage />
-            </LayoutCliente>
-          }
-        />
-        <Route
-          path="/catalogo/:idpaquete/resenias"
-          element={
-            <LayoutCliente>
-              <ReseniasPaquetePage />
             </LayoutCliente>
           }
         />
