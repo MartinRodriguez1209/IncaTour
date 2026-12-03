@@ -143,7 +143,7 @@ describe("ReservaService.crearReserva (CU-30)", () => {
       }));
       repo.reservarCupos.mockResolvedValue({ hotel: null });
       const r = await new ReservaService().crearReserva(crearDto(), 1);
-      expect(r).toMatchObject({ precioCongelado: 1400, estadoAlojamiento: "CONFIRMADO", hotel: null });
+      expect(r).toMatchObject({ precioCongelado: 1400, estadoAlojamiento: null, hotel: null });
     });
 
     it("congela el desglose del precio en la reserva sin adicionales de equipaje (RES-07, B6)", async () => {

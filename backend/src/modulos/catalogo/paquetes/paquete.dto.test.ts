@@ -15,6 +15,13 @@ const base = {
 const error = (cambio: Record<string, unknown>) => CrearPaqueteDto.create({ ...base, ...cambio })[0];
 
 describe("CrearPaqueteDto", () => {
+  it("sin alojamiento: no pide categoría ni hotel, y solo vale con 0 noches", () => {
+    const sinHotel = { idcircuito: 1, nombrePaquete: "Express", tipoGarantia: "SIN_ALOJAMIENTO", localidadGarantizada: "Cusco", idtransporte: 11, matrizPrecios: precios };
+    expect(CrearPaqueteDto.create(sinHotel)[0]).toBeUndefined();
+    expect(CrearPaqueteDto.create({ ...sinHotel, nochesPosteriores: 1 })[0]).toBe("Sin alojamiento solo se puede usar con 0 noches de hotel.");
+    expect(ModificarPaqueteDto.create({ tipoGarantia: "SIN_ALOJAMIENTO" })[0]).toBeUndefined();
+  });
+
   it("acepta un paquete por categoría y completa los opcionales", () => {
     const [err, dto] = CrearPaqueteDto.create(base);
 
@@ -54,8 +61,8 @@ describe("CrearPaqueteDto", () => {
     [{ idcircuito: "1" }, "idcircuito es requerido y debe ser un número entero mayor a 0."],
     [{ idcircuito: 1.5 }, "idcircuito es requerido y debe ser un número entero mayor a 0."],
     [{ nombrePaquete: "" }, "nombrePaquete es requerido."],
-    [{ tipoGarantia: undefined }, "tipoGarantia es requerido ('POR_ESTABLECIMIENTO' o 'POR_CATEGORIA')."],
-    [{ tipoGarantia: "OTRA" }, "tipoGarantia debe ser uno de: POR_ESTABLECIMIENTO, POR_CATEGORIA."],
+    [{ tipoGarantia: undefined }, "tipoGarantia es requerido ('POR_ESTABLECIMIENTO', 'POR_CATEGORIA' o 'SIN_ALOJAMIENTO')."],
+    [{ tipoGarantia: "OTRA" }, "tipoGarantia debe ser uno de: POR_ESTABLECIMIENTO, POR_CATEGORIA, SIN_ALOJAMIENTO."],
     [{ tipoGarantia: "POR_ESTABLECIMIENTO" }, "Con garantía por establecimiento, idservicioGarantizado es obligatorio y debe ser un número entero mayor a 0."],
     [{ tipoGarantia: "POR_ESTABLECIMIENTO", idservicioGarantizado: 2.5 }, "Con garantía por establecimiento, idservicioGarantizado es obligatorio y debe ser un número entero mayor a 0."],
     [{ localidadGarantizada: undefined }, "localidadGarantizada (Sale desde) es obligatoria."],

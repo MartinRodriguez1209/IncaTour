@@ -163,7 +163,7 @@ export class PaqueteRepository {
         if (filas.length > 0) await tx.paqueteServicio.createMany({ data: filas.map((s) => ({ idpaquete: id, ...s })) });
       }
 
-      if (tipoGarantia === "POR_CATEGORIA") {
+      if (tipoGarantia === "POR_CATEGORIA" || tipoGarantia === "SIN_ALOJAMIENTO") {
         await tx.garantiaEstablecimiento.deleteMany({ where: { idpaquete: id } });
       } else if (idservicioGarantizado) {
         await tx.garantiaEstablecimiento.upsert({

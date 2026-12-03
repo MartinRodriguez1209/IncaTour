@@ -3,7 +3,7 @@ import { solicitarApi } from "./clienteApi";
 import type { Circuito } from "./circuitoService";
 import type { Temporada } from "./temporadaService";
 
-export type TipoGarantiaPaquete = "POR_ESTABLECIMIENTO" | "POR_CATEGORIA";
+export type TipoGarantiaPaquete = "POR_ESTABLECIMIENTO" | "POR_CATEGORIA" | "SIN_ALOJAMIENTO";
 
 export const DIAS_CIERRE_VENTA_DEFECTO = 2;
 export const DIAS_CIERRE_SOLICITUD = 5;

@@ -356,6 +356,9 @@ function CatalogoCompraPage() {
     // CAT-30: lo que se compra es la salida elegida (su foto), no el paquete tal como está hoy
     const paqueteVendido =
         paqueteEnCompra && salidaActiva ? paqueteDeSalida(paqueteEnCompra, salidaActiva) : paqueteEnCompra;
+    const nochesEnCompra = paqueteVendido
+        ? paqueteVendido.nochesAlojamiento.previas + paqueteVendido.nochesAlojamiento.posteriores
+        : 0;
 
     const cupoMaximo = salidaActiva
         ? Math.min(salidaActiva.stockLocal, salidaActiva.maximoPorReserva ?? salidaActiva.stockLocal)
@@ -690,6 +693,7 @@ function CatalogoCompraPage() {
                             <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-exito">
                                 Estado: {etiquetaEstadoReserva(reservaConfirmada.resultado.estado)}
                             </span>
+                            {reservaConfirmada.resultado.estadoAlojamiento ? (
                             <span
                                 className={`rounded-full px-3 py-1 text-xs font-bold ${
                                     reservaConfirmada.resultado
@@ -701,6 +705,7 @@ function CatalogoCompraPage() {
                                 Alojamiento:{" "}
                                 {etiquetaEstadoReserva(reservaConfirmada.resultado.estadoAlojamiento)}
                             </span>
+                            ) : null}
                         </div>
                     </div>
 
@@ -1316,12 +1321,10 @@ function CatalogoCompraPage() {
                             </h3>
                             <p className="text-xs text-texto-suave">
                                 {paqueteEnCompra.circuito.nombre} ·{" "}
-                                {paqueteEnCompra.circuito.dias} días de
-                                trekking +{" "}
-                                {(paqueteVendido ?? paqueteEnCompra).nochesAlojamiento.previas +
-                                    (paqueteVendido ?? paqueteEnCompra).nochesAlojamiento
-                                        .posteriores}{" "}
-                                noches de hotel
+                                {paqueteEnCompra.circuito.dias} días de trekking
+                                {nochesEnCompra > 0
+                                    ? ` + ${nochesEnCompra} ${nochesEnCompra === 1 ? "noche" : "noches"} de hotel`
+                                    : ""}
                             </p>
                         </div>
 
@@ -1338,14 +1341,16 @@ function CatalogoCompraPage() {
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-texto-suave">
-                                    Garantía alojamiento:
+                                    {nochesEnCompra > 0 ? "Garantía alojamiento:" : "Alojamiento:"}
                                 </span>
                                 <span className="text-right font-semibold text-texto">
-                                    {salidaActiva?.garantia ??
-                                        (paqueteVendido ?? paqueteEnCompra).nochesAlojamiento.garantia}
+                                    {nochesEnCompra > 0
+                                        ? salidaActiva?.garantia ??
+                                          (paqueteVendido ?? paqueteEnCompra).nochesAlojamiento.garantia
+                                        : "Sin hotel incluido"}
                                 </span>
                             </div>
-                            {salidaActiva
+                            {salidaActiva && nochesEnCompra > 0
                                 ? (() => {
                                       const fechas = derivarFechasAlojamiento(
                                           salidaActiva.fechaInicio,
@@ -1362,8 +1367,7 @@ function CatalogoCompraPage() {
                                                       Alojamiento previo:
                                                   </span>
                                                   <span className="text-right font-semibold text-texto">
-                                                      {fechas.estadiaPrevia ??
-                                                          "No incluido"}
+                                                      {fechas.estadiaPrevia ?? "—"}
                                                   </span>
                                               </div>
                                               <div className="flex justify-between gap-2">
@@ -1371,8 +1375,7 @@ function CatalogoCompraPage() {
                                                       Alojamiento posterior:
                                                   </span>
                                                   <span className="text-right font-semibold text-texto">
-                                                      {fechas.estadiaPosterior ??
-                                                          "No incluido"}
+                                                      {fechas.estadiaPosterior ?? "—"}
                                                   </span>
                                               </div>
                                           </>

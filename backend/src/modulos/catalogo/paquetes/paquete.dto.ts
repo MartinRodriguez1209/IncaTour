@@ -54,6 +54,10 @@ function validarServicios(obj: { [key: string]: any }, alta: boolean): [string |
 const errorDiasCierre = (v: unknown) =>
   v !== undefined && !enRango(v, 1, TOPES.diasCierreVenta) ? `diasCierreVenta debe ser un número entero entre 1 y ${TOPES.diasCierreVenta}.` : undefined;
 const SALE_DESDE = "localidadGarantizada (Sale desde) es obligatoria.";
+// Un paquete sin noches de hotel no tiene garantía de alojamiento
+export const SIN_ALOJAMIENTO = "SIN_ALOJAMIENTO";
+const TIPOS_GARANTIA = ["POR_ESTABLECIMIENTO", "POR_CATEGORIA", SIN_ALOJAMIENTO];
+const SIN_ALOJAMIENTO_CON_NOCHES = "Sin alojamiento solo se puede usar con 0 noches de hotel.";
 
 /** Solo informativo: lo que carga el porteador por pasajero y el costo del excedente (null borra el dato). */
 export type EquipajePorteador = { kgPorteador?: number | null; costoKgExcedentePorteador?: number | null };
@@ -110,10 +114,10 @@ export class CrearPaqueteDto {
     }
 
     if (!tipoGarantia || typeof tipoGarantia !== "string") {
-      return ["tipoGarantia es requerido ('POR_ESTABLECIMIENTO' o 'POR_CATEGORIA')."];
+      return ["tipoGarantia es requerido ('POR_ESTABLECIMIENTO', 'POR_CATEGORIA' o 'SIN_ALOJAMIENTO')."];
     }
 
-    const tiposValidos = ["POR_ESTABLECIMIENTO", "POR_CATEGORIA"];
+    const tiposValidos = TIPOS_GARANTIA;
     if (!tiposValidos.includes(tipoGarantia)) {
       return [`tipoGarantia debe ser uno de: ${tiposValidos.join(", ")}.`];
     }
@@ -147,6 +151,7 @@ export class CrearPaqueteDto {
     if (nochesPosteriores != null && (typeof nochesPosteriores !== "number" || !Number.isInteger(nochesPosteriores) || nochesPosteriores < 0 || nochesPosteriores > TOPES.noches)) {
       return [`nochesPosteriores debe ser un número entero entre 0 y ${TOPES.noches}.`];
     }
+    if (tipoGarantia === SIN_ALOJAMIENTO && (nochesPrevias ?? 0) + (nochesPosteriores ?? 0) > 0) return [SIN_ALOJAMIENTO_CON_NOCHES];
 
     // RES-06: plazo de reintegro (opcional; sin plazo, el reintegro es siempre del 100%)
     if (diasMinimosReintegro != null && (typeof diasMinimosReintegro !== "number" || !Number.isInteger(diasMinimosReintegro) || diasMinimosReintegro < 0 || diasMinimosReintegro > TOPES.diasMinimosReintegro)) {
@@ -276,7 +281,7 @@ export class ModificarPaqueteDto {
     }
 
     if (tipoGarantia !== undefined) {
-      const tiposValidos = ["POR_ESTABLECIMIENTO", "POR_CATEGORIA"];
+      const tiposValidos = TIPOS_GARANTIA;
       if (!tiposValidos.includes(tipoGarantia)) {
         return [`tipoGarantia debe ser uno de: ${tiposValidos.join(", ")}.`];
       }

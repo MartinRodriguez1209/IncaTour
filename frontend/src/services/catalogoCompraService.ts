@@ -100,7 +100,7 @@ export type ResultadoReservaConfirmada = {
     idreserva: number;
     nroReserva: string;
     estado: string;
-    estadoAlojamiento: "CONFIRMADO" | "PENDIENTE" | string;
+    estadoAlojamiento: "CONFIRMADO" | "PENDIENTE" | string | null; // null: el paquete no tiene noches de hotel
     hotel?: { idservicio: number; nombreServicio: string } | null;
     cantidadPasajeros: number;
     precioCongelado: number;

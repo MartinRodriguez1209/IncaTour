@@ -51,6 +51,8 @@ import { PaqueteController } from "./paquete.controller";
  *                 type: string
  *               tipoGarantia:
  *                 type: string
+ *                 enum: [POR_ESTABLECIMIENTO, POR_CATEGORIA, SIN_ALOJAMIENTO]
+ *                 description: SIN_ALOJAMIENTO solo con 0 noches de hotel
  *               idservicioGarantizado:
  *                 type: integer
  *               nochesPrevias:
