@@ -1,3 +1,4 @@
+import { CustomError } from "../../../error/CustomError";
 import { hoyUTC } from "../../../shared/fechas";
 import { TIPO_SERVICIO, tipoDeServicio } from "../../../shared/constantes";
 import { claveDia, maximoPorReserva, sumarDias, unaPorServicio } from "../../../shared/ocupacion";
@@ -28,13 +29,72 @@ export function textosIncluye(servicios: (ServicioIncluido & Parameters<typeof t
     .map(({ s }) => (s.tren ? `${s.nombreServicio} (sale ${s.tren.horarioSalida}, llega ${s.tren.horarioLlegada})` : s.nombreServicio));
 }
 
+// Con menos de 3 reseñas no se muestra promedio (PRODUCT.md): uno o dos votos no dicen nada
+export const MINIMO_PARA_PROMEDIO = 3;
+const ULTIMAS_RESENIAS = 3;
+
+type FilaResenia = {
+  valoracion: number;
+  comentario: string | null;
+  fechaEnvio: Date;
+  cliente: { usuario: { nombre: string; apellido: string } };
+};
+
+/** Promedio (si hay suficientes), cantidad y las últimas con comentario; el autor va como "Nombre I." */
+export function resumirResenias(filas: FilaResenia[]) {
+  const cantidad = filas.length;
+  const promedio =
+    cantidad >= MINIMO_PARA_PROMEDIO
+      ? Math.round((filas.reduce((t, r) => t + r.valoracion, 0) / cantidad) * 10) / 10
+      : null;
+  const ultimas = filas
+    .filter((r) => r.comentario?.trim())
+    .slice(0, ULTIMAS_RESENIAS)
+    .map((r) => ({
+      valoracion: r.valoracion,
+      comentario: r.comentario!.trim(),
+      fecha: r.fechaEnvio.toISOString(),
+      autor: `${r.cliente.usuario.nombre} ${r.cliente.usuario.apellido.charAt(0)}.`,
+    }));
+  return { promedio, cantidad, ultimas };
+}
+
+export const RESENIAS_POR_PAGINA = 10;
+
+/** Todas las reseñas de un paquete: distribución por estrellas, filtro y página */
+export function paginarResenias(filas: FilaResenia[], estrellas: number | undefined, pagina: number) {
+  const porEstrella: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  for (const r of filas) porEstrella[r.valoracion] = (porEstrella[r.valoracion] ?? 0) + 1;
+  const filtradas = estrellas ? filas.filter((r) => r.valoracion === estrellas) : filas;
+  const desde = (pagina - 1) * RESENIAS_POR_PAGINA;
+  return {
+    resumen: { ...resumirResenias(filas), porEstrella },
+    total: filtradas.length,
+    data: filtradas.slice(desde, desde + RESENIAS_POR_PAGINA).map((r) => ({
+      valoracion: r.valoracion,
+      comentario: r.comentario?.trim() || null,
+      fecha: r.fechaEnvio.toISOString(),
+      autor: `${r.cliente.usuario.nombre} ${r.cliente.usuario.apellido.charAt(0)}.`,
+    })),
+  };
+}
+
 export class CatalogoService {
   private repository = new CatalogoRepository();
+
+  // ponytail: filtra y pagina en memoria; alcanza con cientos de reseñas por paquete, pasar a la consulta si crecen mucho
+  async reseniasDePaquete(idpaquete: number, estrellas: number | undefined, pagina: number) {
+    const paquete = await this.repository.buscarPaqueteActivo(idpaquete);
+    if (!paquete) throw CustomError.notFound("No se encontró el paquete.");
+    const filas = await this.repository.buscarResenias([idpaquete]);
+    return { paquete: { idpaquete, nombre: paquete.nombrePaquete }, pagina, porPagina: RESENIAS_POR_PAGINA, ...paginarResenias(filas, estrellas, pagina) };
+  }
 
   async consultarCatalogo(filtros?: FiltrosCatalogo) {
     // 1. Obtener los paquetes activos desde la base de datos aplicando filtros (CU-26, CAT-13)
     const paquetesDB = await this.repository.buscarPaquetesActivos(filtros);
     const hoy = hoyUTC();
+    const resenias = await this.repository.buscarResenias(paquetesDB.map((p) => p.idpaquete));
 
     // 2. Formatear y limpiar los datos para el frontend (escaparate comercial y compra CU-30)
     const catalogo = paquetesDB.map((paquete) => {
@@ -157,6 +217,7 @@ export class CatalogoService {
         precios: tarifasVigentes,
         tarifas: tarifasVigentes,
         salidasDisponibles,
+        resenias: resumirResenias(resenias.filter((r) => r.salida.idpaquete === paquete.idpaquete)),
       };
     });
 

@@ -73,6 +73,12 @@ export type PaqueteCatalogoPublico = {
     diasDisponibles?: string | null;
     precios: TarifaCatalogoPublico[];
     salidasDisponibles?: SalidaDisponibleCatalogo[];
+    /** Promedio solo con 3 o más reseñas; las últimas son las que tienen comentario */
+    resenias?: {
+        promedio: number | null;
+        cantidad: number;
+        ultimas: { valoracion: number; comentario: string; fecha: string; autor: string }[];
+    };
 };
 
 export type PasajeroReservaInput = {
@@ -125,6 +131,23 @@ export async function listarCatalogoPublico(): Promise<
 > {
     const res = await solicitarApi<RespuestaCatalogo>("/catalogo");
     return res.data ?? [];
+}
+
+export type ReseniaPublica = { valoracion: number; comentario: string | null; fecha: string; autor: string };
+export type ReseniasPaquete = {
+    paquete: { idpaquete: number; nombre: string };
+    resumen: { promedio: number | null; cantidad: number; porEstrella: Record<number, number> };
+    data: ReseniaPublica[];
+    total: number;
+    pagina: number;
+    porPagina: number;
+};
+
+// Todas las reseñas de un paquete, con filtro por estrellas (público)
+export async function obtenerReseniasPaquete(idpaquete: number, estrellas: number | null, pagina: number) {
+    const params = new URLSearchParams({ pagina: String(pagina) });
+    if (estrellas) params.set("estrellas", String(estrellas));
+    return solicitarApi<ReseniasPaquete>(`/catalogo/${idpaquete}/resenias?${params}`);
 }
 
 // CU-30: Comprar un paquete turístico (usa el token de sesionService a través de solicitarApi)

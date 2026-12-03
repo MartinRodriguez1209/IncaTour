@@ -101,4 +101,23 @@ export class CatalogoRepository {
       orderBy: { idpaquete: "asc" },
     });
   }
+
+  async buscarPaqueteActivo(idpaquete: number) {
+    return db.paquete.findFirst({ where: { idpaquete, estado: "ACTIVO" }, select: { idpaquete: true, nombrePaquete: true } });
+  }
+
+  // Reseñas publicadas de los paquetes, para mostrarlas en el catálogo
+  async buscarResenias(idpaquetes: number[]) {
+    return db.resenia.findMany({
+      where: { salida: { idpaquete: { in: idpaquetes } } },
+      select: {
+        valoracion: true,
+        comentario: true,
+        fechaEnvio: true,
+        salida: { select: { idpaquete: true } },
+        cliente: { select: { usuario: { select: { nombre: true, apellido: true } } } },
+      },
+      orderBy: { fechaEnvio: "desc" },
+    });
+  }
 }

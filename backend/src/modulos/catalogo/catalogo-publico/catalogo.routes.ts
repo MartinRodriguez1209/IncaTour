@@ -43,6 +43,8 @@ export class CatalogoRoutes {
 
     // GET /api/catalogo
     router.get("/", controller.consultarCatalogoPublico);
+    // Todas las reseñas de un paquete, con filtro por estrellas (público)
+    router.get("/:idpaquete/resenias", controller.reseniasDePaquete);
 
     return router;
   }

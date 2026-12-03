@@ -31,4 +31,21 @@ export class CatalogoController {
       next(error);
     }
   };
+
+  // GET /api/catalogo/:idpaquete/resenias?estrellas=1..5&pagina=n
+  reseniasDePaquete = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const idpaquete = Number(req.params.idpaquete);
+      const estrellas = req.query.estrellas === undefined ? undefined : Number(req.query.estrellas);
+      const pagina = req.query.pagina === undefined ? 1 : Number(req.query.pagina);
+      if (!Number.isInteger(idpaquete) || idpaquete < 1) throw CustomError.badRequest("idpaquete inválido.");
+      if (estrellas !== undefined && (!Number.isInteger(estrellas) || estrellas < 1 || estrellas > 5)) {
+        throw CustomError.badRequest("estrellas debe ser un entero entre 1 y 5.");
+      }
+      if (!Number.isInteger(pagina) || pagina < 1) throw CustomError.badRequest("pagina debe ser un entero positivo.");
+      return res.json(await catalogoService.reseniasDePaquete(idpaquete, estrellas, pagina));
+    } catch (error) {
+      next(error);
+    }
+  };
 }
