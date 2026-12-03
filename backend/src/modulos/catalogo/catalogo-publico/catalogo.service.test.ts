@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { CatalogoService, resumirResenias } from "./catalogo.service";
+import { CatalogoService, paginarResenias, resumirResenias } from "./catalogo.service";
 
 const { repo } = vi.hoisted(() => ({
   repo: {
@@ -155,5 +155,25 @@ describe("resumirResenias (catálogo)", () => {
     const res = resumirResenias([r(5, "a", 5), r(4, " ", 4), r(4, "b", 3), r(3, "c", 2), r(5, "d", 1)]);
     expect(res.promedio).toBe(4.2);
     expect(res.ultimas.map((u) => u.comentario)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("paginarResenias", () => {
+  const r = (valoracion: number, dia: number) => ({
+    valoracion, comentario: null, fechaEnvio: new Date(Date.UTC(2026, 10, dia)), cliente: { usuario: { nombre: "Ana", apellido: "Pérez" } },
+  });
+  const filas = [r(5, 9), r(5, 8), r(4, 7), r(1, 6)];
+
+  it("cuenta por estrella sobre todas y filtra la lista", () => {
+    const res = paginarResenias(filas, 5, 1);
+    expect(res.resumen.porEstrella).toEqual({ 5: 2, 4: 1, 3: 0, 2: 0, 1: 1 });
+    expect(res.resumen.promedio).toBe(3.8);
+    expect(res.total).toBe(2);
+    expect(res.data.map((d) => d.valoracion)).toEqual([5, 5]);
+  });
+
+  it("sin filtro pagina de a 10", () => {
+    const muchas = Array.from({ length: 12 }, (_, i) => r(4, i + 1));
+    expect(paginarResenias(muchas, undefined, 2).data).toHaveLength(2);
   });
 });

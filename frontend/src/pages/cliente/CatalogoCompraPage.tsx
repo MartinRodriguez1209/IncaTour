@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import Modal from "../../components/Modal";
 import { Star } from "lucide-react";
+import Estrellas from "../../components/Estrellas";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Alerta from "../../components/Alerta";
 import Boton from "../../components/Boton";
 import EstadoListado from "../../components/EstadoListado";
@@ -203,20 +204,6 @@ function obtenerImagenesPaqueteCatalogo(
 }
 
 // FE-13: el pasajero inicial arranca vacío; los datos de prueba solo se ofrecen en DEV
-function Estrellas({ valor }: { valor: number }) {
-    return (
-        <span className="inline-flex" aria-label={`${valor} de 5 estrellas`}>
-            {[1, 2, 3, 4, 5].map((n) => (
-                <Star
-                    key={n}
-                    aria-hidden
-                    className={`size-3.5 ${n <= Math.round(valor) ? "fill-amber-400 text-amber-400" : "text-borde"}`}
-                />
-            ))}
-        </span>
-    );
-}
-
 /** "★ 4,3 · 47 reseñas"; con menos de 3 reseñas solo la cantidad */
 function Calificacion({ resenias }: { resenias?: PaqueteCatalogoPublico["resenias"] }) {
     if (!resenias || resenias.cantidad === 0) return null;
@@ -2155,6 +2142,14 @@ function CatalogoCompraPage() {
                                                         <p className="mt-1 text-texto-suave">Todavía no tiene reseñas.</p>
                                                     )}
                                                 </div>
+                                                {paqueteDetalle.resenias && paqueteDetalle.resenias.cantidad > 0 ? (
+                                                    <Link
+                                                        to={`/catalogo/${paqueteDetalle.id}/resenias`}
+                                                        className="inline-block font-semibold text-marca hover:underline"
+                                                    >
+                                                        Ver todas las reseñas ({paqueteDetalle.resenias.cantidad})
+                                                    </Link>
+                                                ) : null}
                                                 {paqueteDetalle.resenias?.ultimas.map((r, i) => (
                                                     <figure key={i} className="space-y-1 border-t border-borde/70 pt-3">
                                                         <Estrellas valor={r.valoracion} />

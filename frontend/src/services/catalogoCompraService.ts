@@ -133,6 +133,23 @@ export async function listarCatalogoPublico(): Promise<
     return res.data ?? [];
 }
 
+export type ReseniaPublica = { valoracion: number; comentario: string | null; fecha: string; autor: string };
+export type ReseniasPaquete = {
+    paquete: { idpaquete: number; nombre: string };
+    resumen: { promedio: number | null; cantidad: number; porEstrella: Record<number, number> };
+    data: ReseniaPublica[];
+    total: number;
+    pagina: number;
+    porPagina: number;
+};
+
+// Todas las reseñas de un paquete, con filtro por estrellas (público)
+export async function obtenerReseniasPaquete(idpaquete: number, estrellas: number | null, pagina: number) {
+    const params = new URLSearchParams({ pagina: String(pagina) });
+    if (estrellas) params.set("estrellas", String(estrellas));
+    return solicitarApi<ReseniasPaquete>(`/catalogo/${idpaquete}/resenias?${params}`);
+}
+
 // CU-30: Comprar un paquete turístico (usa el token de sesionService a través de solicitarApi)
 export async function crearReservaPaquete(
     payload: CrearReservaPayload,
