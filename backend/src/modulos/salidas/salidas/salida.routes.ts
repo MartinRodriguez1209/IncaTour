@@ -158,6 +158,8 @@ export class SalidaRoutes {
      *       503: { description: La autoridad no responde (FA2). Reintentar más tarde. }
      */
     router.post("/", autenticar, requierePerfil("ADMIN"), controller.confirmarCreacionSalida);
+    // Punto 6: pasajeros de la salida con su reserva, pasaporte y permiso
+    router.get("/:idsalida/pasajeros", autenticar, requierePerfil("ADMIN"), controller.consultarPasajeros);
 
     return router;
   }

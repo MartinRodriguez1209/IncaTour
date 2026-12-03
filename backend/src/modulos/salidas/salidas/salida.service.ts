@@ -9,6 +9,7 @@ import { corteDeVenta, datosVenta, motivoFechaInvalida } from "../../../shared/v
 import { ROL_GUIA, ROL_PORTEADOR } from "../../cuentas/personal/personal.dto";
 import { obtenerAutoridad } from "../autoridad.wiring";
 import { calcularDotacion } from "./salida.dotacion";
+import { armarNomina } from "./salida.nomina";
 import { ConsultarSalidasDto, CrearSalidaDto } from "./salida.dto";
 import { HotelSalida, SalidaListada, SalidaRepository } from "./salida.repository";
 
@@ -18,6 +19,13 @@ export type DatosEquipo = { totales: Map<number, number>; filas: FilaEquipo[] };
 
 export class SalidaService {
   private repository = new SalidaRepository();
+
+  // Punto 6: GET /api/salidas/:idsalida/pasajeros
+  async consultarPasajeros(idsalida: number) {
+    const salida = await this.repository.buscarNomina(idsalida);
+    if (!salida) throw CustomError.notFound(`No se encontró la salida con ID ${idsalida}.`);
+    return armarNomina(salida);
+  }
 
   // CU-35: Consultar salidas
   async consultarSalidas(dto: ConsultarSalidasDto) {

@@ -6,6 +6,17 @@ import { CustomError } from "../../../error/CustomError";
 const salidaService = new SalidaService();
 
 export class SalidaController {
+  // Punto 6: GET /api/salidas/:idsalida/pasajeros
+  consultarPasajeros = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const idsalida = Number(req.params.idsalida);
+      if (!Number.isInteger(idsalida) || idsalida < 1) throw CustomError.badRequest("idsalida inválido.");
+      return res.json({ data: await salidaService.consultarPasajeros(idsalida) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   // CU-35: GET /api/salidas?idpaquete=&estado=&desde=&hasta=&idguia=
   consultarSalidas = async (req: Request, res: Response, next: NextFunction) => {
     try {

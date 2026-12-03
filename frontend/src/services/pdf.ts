@@ -1,4 +1,5 @@
 import type { jsPDF } from "jspdf";
+import type { NominaSalida } from "./salidaService";
 import {
     etiquetaEstadoReserva,
     formatearFechaLocalCorta,
@@ -254,4 +255,35 @@ export async function descargarReportePdf(
 
     pieDePagina(doc);
     doc.save(`${titulo.toLowerCase().replace(/\s+/g, "-")}.pdf`);
+}
+
+/** Punto 6: manifiesto de la salida, para llevar impreso o sin señal */
+export async function descargarManifiestoPdf(nomina: NominaSalida) {
+    const { jsPDF, autoTable } = await cargarPdf();
+    const doc = new jsPDF();
+    const s = nomina.salida;
+    const y = encabezado(
+        doc,
+        `Manifiesto ${s.nroSalida}`,
+        `${s.paquete} · ${formatearFechaUtcCorta(s.fechaInicio)} al ${formatearFechaUtcCorta(s.fechaFin)} · ${nomina.pasajeros.length} pasajeros`,
+    );
+    autoTable(doc, {
+        startY: y,
+        head: [["#", "Pasajero", "Pasaporte", "Nacionalidad", "Vence", "Reserva", "Permiso"]],
+        body: nomina.pasajeros.map((p, i) => [
+            String(i + 1),
+            p.nombreCompleto,
+            p.nroPasaporte,
+            p.nacionalidad,
+            `${formatearFechaUtcCorta(p.vencimientoPasaporte)}${p.pasaporteVenceAntes ? " (vence antes)" : ""}`,
+            p.nroReserva,
+            p.nroPermiso ?? "Sin emitir",
+        ]),
+        theme: "grid",
+        margin: { left: MARGEN, right: MARGEN },
+        styles: { fontSize: 8, cellPadding: 1.8 },
+        headStyles: { fillColor: COLOR_MARCA },
+    });
+    pieDePagina(doc);
+    doc.save(`manifiesto-${s.nroSalida.toLowerCase()}.pdf`);
 }

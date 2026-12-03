@@ -115,6 +115,26 @@ export class SalidaRepository {
   }
 
   // CU-36: el paquete con todo lo que hace falta para validar y dimensionar la salida
+  // Punto 6: pasajeros de las reservas confirmadas, con su titular y su permiso
+  async buscarNomina(idsalida: number) {
+    return db.salida.findUnique({
+      where: { idsalida },
+      select: {
+        idsalida: true, nroSalida: true, estado: true, fechaInicio: true, fechaFin: true,
+        paquete: { select: { nombrePaquete: true } },
+        reservas: {
+          where: { estado: ESTADO_RESERVA.CONFIRMADA },
+          select: {
+            nroReserva: true,
+            cliente: { select: { usuario: { select: { nombre: true, apellido: true, email: true } } } },
+            pasajeros: { select: { pasajero: { select: { idpasajero: true, nombreCompleto: true, nroPasaporte: true, nacionalidad: true, fechaVencimientoPasaporte: true } } } },
+            permisos: { select: { idpasajero: true, nroPermiso: true, estadoTramite: true } },
+          },
+        },
+      },
+    });
+  }
+
   async buscarPaquete(idpaquete: number) {
     return db.paquete.findUnique({
       where: { idpaquete },
