@@ -41,11 +41,16 @@ function Boton({
     );
 }
 
-/** Acción dentro de una fila de tabla: mismo tamaño en todas; llena solo si es lo pendiente de esa fila */
-export function BotonFila({ destacado = false, className = "", ...props }: Omit<BotonProps, "variante"> & { destacado?: boolean }) {
+/** Acción dentro de una fila de tabla: mismo tamaño en todas; llena solo si es lo pendiente de esa fila (en rojo si todavía no se puede) */
+export function BotonFila({
+    destacado = false,
+    bloqueado = false,
+    className = "",
+    ...props
+}: Omit<BotonProps, "variante"> & { destacado?: boolean; bloqueado?: boolean }) {
     return (
         <Boton
-            variante={destacado ? "principal" : "secundario"}
+            variante={bloqueado ? "peligro" : destacado ? "principal" : "secundario"}
             className={`px-2.5 py-1.5 text-xs whitespace-nowrap shadow-none ${className}`}
             {...props}
         />

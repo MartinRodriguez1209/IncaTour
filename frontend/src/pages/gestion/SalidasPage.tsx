@@ -1427,13 +1427,14 @@ function SalidasPage() {
                                 Confirmar salida
                             </BotonFila>
                         ) : faltaResolverParaConfirmar ? (
+                            // Venta terminada pero con algo pendiente: la misma acción, en rojo porque todavía no se puede
                             <BotonFila
-                                destacado={ventaCerradaConPasajeros}
-                                aria-label={`Ver qué falta confirmar en la salida ${fila.nroSalida}`}
+                                bloqueado={ventaCerradaConPasajeros}
+                                aria-label={`Ver qué falta para confirmar la salida ${fila.nroSalida}`}
                                 disabled={algunaMutacionPendiente}
                                 onClick={() => abrirAsignacion(fila)}
                             >
-                                Qué falta confirmar
+                                {ventaCerradaConPasajeros ? "Confirmar salida" : "Qué falta confirmar"}
                             </BotonFila>
                         ) : puedeLiberarSobrantes ? (
                             <BotonFila
