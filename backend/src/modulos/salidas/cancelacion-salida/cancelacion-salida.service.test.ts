@@ -84,6 +84,20 @@ describe("CancelacionSalidaService.confirmarCancelacion (CU-37)", () => {
     expect(repo.ejecutarCancelacion).toHaveBeenCalledTimes(1);
   });
 
+  it("una salida vencida que el guía nunca inició se puede cancelar", async () => {
+    repo.findParaCancelar.mockResolvedValue(salida({ fechaInicio: new Date(Date.now() - 3 * 86400000) }));
+
+    await new CancelacionSalidaService().confirmarCancelacion(5, dto, usuario);
+    expect(repo.ejecutarCancelacion).toHaveBeenCalled();
+  });
+
+  it("una salida en curso no se puede cancelar", async () => {
+    repo.findParaCancelar.mockResolvedValue(salida({ estado: "EN_CURSO" }));
+
+    await expect(new CancelacionSalidaService().confirmarCancelacion(5, dto, usuario)).rejects.toMatchObject({ statusCode: 400 });
+    expect(repo.ejecutarCancelacion).not.toHaveBeenCalled();
+  });
+
   it("CANCELADA sin bloqueo pendiente: 400 ya cancelada", async () => {
     repo.findParaCancelar.mockResolvedValue(salida({ estado: "CANCELADA", idbloqueo: null }));
 

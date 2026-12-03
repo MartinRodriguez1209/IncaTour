@@ -1308,10 +1308,10 @@ function SalidasPage() {
                 const estadoCancelable =
                     fila.estado === "PUBLICADA" ||
                     fila.estado === "CERRADA";
-                const puedeCancelarSalida =
-                    esAdmin &&
-                    estadoCancelable &&
-                    fila.fechaInicio.slice(0, 10) >= fechaLocalHoy(); // se puede cancelar el mismo día si no empezó
+                // Se cancela mientras el guía no la inició, aunque haya pasado la fecha
+                const puedeCancelarSalida = esAdmin && estadoCancelable;
+                // Pasó la fecha y nadie la confirmó ni la inició: lo único que queda es cancelarla
+                const vencidaSinIniciar = puedeCancelarSalida && fila.fechaInicio.slice(0, 10) < fechaLocalHoy();
 
                 // Salida ya cancelada con bloqueo pendiente de liberación ante la autoridad (por 503 previo)
                 const tieneBloqueoCanceladaPendiente =
@@ -1412,7 +1412,16 @@ function SalidasPage() {
                 // Una acción visible (la pendiente, destacada) y el resto en el menú
                 return (
                     <div className="flex items-center justify-end gap-1.5">
-                        {listaParaEmitirPermisos ? (
+                        {vencidaSinIniciar ? (
+                            <BotonFila
+                                bloqueado
+                                aria-label={`Cancelar la salida vencida ${fila.nroSalida}`}
+                                disabled={algunaMutacionPendiente}
+                                onClick={() => abrirCancelarSalida(fila)}
+                            >
+                                Cancelar salida
+                            </BotonFila>
+                        ) : listaParaEmitirPermisos ? (
                             <BotonFila
                                 destacado
                                 aria-label={`Confirmar salida ${fila.nroSalida}`}
