@@ -45,4 +45,9 @@ describe("CU-31: Filtros de reservas", () => {
     expect(FiltrosReservaDto.create({ pagina: "0" })[0]).toMatch("pagina");
     expect(FiltrosReservaDto.create({ pagina: "x" })[0]).toMatch("pagina");
   });
+
+  it("número de reserva o de salida: recorta espacios y vacío no filtra", () => {
+    expect(FiltrosReservaDto.create({ numero: " SAL-2026-04 " })[1]?.numero).toBe("SAL-2026-04");
+    expect(FiltrosReservaDto.create({ numero: "  " })[1]?.numero).toBeUndefined();
+  });
 });
