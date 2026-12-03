@@ -1,4 +1,3 @@
-import { hoyUTC } from "../../../shared/fechas";
 import { CustomError } from "../../../error/CustomError";
 import { INotificador } from "../../../integraciones/notificador/notificador.interface";
 import { obtenerNotificador } from "../../../integraciones/notificador/notificador.wiring";
@@ -133,9 +132,9 @@ export class CancelacionSalidaService {
     if (salida.estado === ESTADO_SALIDA.CANCELADA) {
       throw CustomError.badRequest("La salida ya se encuentra cancelada.");
     }
-    // Regla de negocio 1: solo si el recorrido no ha comenzado. El día de inicio todavía se puede cancelar mientras el
-    // guía no la inició (p. ej. un derrumbe esa mañana); pasada esa fecha, no
-    if (!SALIDAS_NO_INICIADAS.includes(salida.estado) || salida.fechaInicio < hoyUTC()) {
+    // Regla de negocio 1: solo si el recorrido no comenzó, es decir, el guía no la inició. Vale también pasada la fecha:
+    // una salida que nunca se confirmó ni se inició quedaría trabada con los pasajeros cobrados si no se pudiera cancelar
+    if (!SALIDAS_NO_INICIADAS.includes(salida.estado)) {
       throw CustomError.badRequest("Una salida solo puede cancelarse si su recorrido no ha comenzado.");
     }
     return salida;
