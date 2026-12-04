@@ -732,16 +732,19 @@ export async function salidas(ctx: Ctx) {
     ok("CU-37 sin reservas: el hotel recupera las 6 plazas bloqueadas (44 → 50) y el bloqueo queda en 0", (await capacidad(m.hotel!.idservicio)) === cap + 6 && cap + 6 === 50 && (await lugares(m.idsalida)) === 0, `capacidad ${await capacidad(m.hotel!.idservicio)}`);
   });
 
-  await ctx.escenario("CU-37 salida en curso", async () => {
+  // Decide el estado, no la fecha: la que el guía inició no se cancela; la vencida que nunca arrancó sí
+  await ctx.escenario("CU-37 salida en curso y salida vencida sin iniciar", async () => {
     const m = await montar({ pax: [1] });
     await f.moverFechas(m.idsalida, fecha(-1), fecha(1));
-    const lug = await lugares(m.idsalida);
-    await ctx.esperar("CU-37 impacto de salida en curso → 400", "GET", `/salidas/${m.idsalida}/cancelacion`, undefined, admin, 400);
-    await ctx.esperar("CU-37 cancelar salida en curso → 400", "POST", `/salidas/${m.idsalida}/cancelar`, { motivo: "Ya empezó" }, admin, 400);
-    const res = await db.reserva.findMany({ where: { idsalida: m.idsalida } });
-    ok("CU-37 salida en curso: nada cambió (salida, reservas, bloqueo, reembolsos)", (await salidaDb(m.idsalida)).estado === "PUBLICADA" && res.every((x) => x.estado === "CONFIRMADA") && (await lugares(m.idsalida)) === lug && (await db.reembolso.count({ where: { reserva: { idsalida: m.idsalida } } })) === 0);
     await db.salida.update({ where: { idsalida: m.idsalida }, data: { estado: "EN_CURSO" } });
+    const lug = await lugares(m.idsalida);
+    await ctx.esperar("CU-37 impacto de salida EN_CURSO → 400", "GET", `/salidas/${m.idsalida}/cancelacion`, undefined, admin, 400);
     await ctx.esperar("CU-37 cancelar salida EN_CURSO → 400", "POST", `/salidas/${m.idsalida}/cancelar`, { motivo: "Ya empezó" }, admin, 400);
+    const res = await db.reserva.findMany({ where: { idsalida: m.idsalida } });
+    ok("CU-37 salida en curso: nada cambió (salida, reservas, bloqueo, reembolsos)", (await salidaDb(m.idsalida)).estado === "EN_CURSO" && res.every((x) => x.estado === "CONFIRMADA") && (await lugares(m.idsalida)) === lug && (await db.reembolso.count({ where: { reserva: { idsalida: m.idsalida } } })) === 0);
+    await db.salida.update({ where: { idsalida: m.idsalida }, data: { estado: "PUBLICADA" } });
+    await ctx.esperar("CU-37 cancelar salida vencida que nunca se inició → 200", "POST", `/salidas/${m.idsalida}/cancelar`, { motivo: "No se inició" }, admin, 200);
+    ok("CU-37 la vencida queda CANCELADA con su reembolso", (await salidaDb(m.idsalida)).estado === "CANCELADA" && (await db.reembolso.count({ where: { reserva: { idsalida: m.idsalida } } })) === 1);
   });
 
   await ctx.escenario("CU-37 autoridad caída", async () => {
