@@ -44,6 +44,19 @@ describe("GestionReservaService.solicitarCancelacion (RES-06)", () => {
     const cliente = await new GestionReservaService().solicitarCancelacion(1, { idusuario: 5, email: "a@b.com", rol: "CLIENTE" });
     expect(cliente.advertencia).toContain("El reintegro es de $0");
   });
+
+  it("si hubo bajas parciales previas, liquida solo sobre el saldo vigente de los pasajeros restantes", async () => {
+    repo.findParaCancelacion.mockResolvedValue(
+      reserva({
+        salida: { idsalida: 7, estado: "PUBLICADA", fechaInicio: dias(30) },
+        precioCongelado: 1000,
+        pagos: [{ monto: 1500 }],
+        reembolsos: [{ montoReembolsado: 500 }],
+      })
+    );
+    const r = await new GestionReservaService().solicitarCancelacion(1, { idusuario: 5, email: "a@b.com", rol: "CLIENTE" });
+    expect(r).toMatchObject({ importeAbonado: 1000, montoAReintegrar: 1000 });
+  });
 });
 
 describe("GestionReservaService.confirmarCancelacion sobre una salida CERRADA (RES-13)", () => {

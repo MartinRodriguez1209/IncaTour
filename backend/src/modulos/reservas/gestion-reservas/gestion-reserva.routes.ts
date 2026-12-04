@@ -279,6 +279,71 @@ export class GestionReservaRoutes {
      */
     router.post("/:idreserva/cancelar", autenticar, requierePerfil("CLIENTE", "ADMIN"), controller.confirmarCancelacion);
 
+    /**
+     * @swagger
+     * /api/reservas/{idreserva}/pasajeros/{idpasajero}/cancelacion:
+     *   get:
+     *     summary: Resumen de liquidación antes de dar de baja a un pasajero de una reserva grupal
+     *     description: >
+     *       **CLIENTE (solo la propia) o ADMINISTRADOR.** No modifica nada. Calcula el importe individual del pasajero,
+     *       el reintegro aplicable según plazo, rol y estado de su permiso nominal, y si su lugar vuelve a la venta.
+     *       Solo aplica a reservas confirmadas con más de un pasajero antes del inicio de la salida.
+     *     tags: [Reservas]
+     *     security:
+     *       - BearerAuth: []
+     *     parameters:
+     *       - { in: path, name: idreserva, required: true, schema: { type: integer } }
+     *       - { in: path, name: idpasajero, required: true, schema: { type: integer } }
+     *     responses:
+     *       200: { description: Liquidación individual previa a la baja. }
+     *       400: { description: Reserva no confirmada, con un único pasajero o salida iniciada. }
+     *       403: { description: La reserva pertenece a otro cliente. }
+     *       404: { description: Reserva o pasajero no encontrado en la reserva. }
+     */
+    router.get(
+      "/:idreserva/pasajeros/:idpasajero/cancelacion",
+      autenticar,
+      requierePerfil("CLIENTE", "ADMIN"),
+      controller.solicitarBajaPasajero
+    );
+
+    /**
+     * @swagger
+     * /api/reservas/{idreserva}/pasajeros/{idpasajero}/cancelar:
+     *   post:
+     *     summary: Dar de baja a un pasajero manteniendo confirmada la reserva del resto del grupo
+     *     description: >
+     *       **CLIENTE (solo la propia) o ADMINISTRADOR.** Quita al pasajero de la reserva, resta 1 a la cantidad de
+     *       pasajeros, ajusta el precio congelado, asienta el reembolso individual, marca su permiso como Perdido
+     *       (si estaba emitido), repone 1 lugar / plaza de alojamiento (o ajusta la solicitud) y recalcula el equipo.
+     *     tags: [Reservas]
+     *     security:
+     *       - BearerAuth: []
+     *     parameters:
+     *       - { in: path, name: idreserva, required: true, schema: { type: integer } }
+     *       - { in: path, name: idpasajero, required: true, schema: { type: integer } }
+     *     requestBody:
+     *       required: false
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             properties:
+     *               motivo: { type: string, maxLength: 300 }
+     *     responses:
+     *       200: { description: Pasajero dado de baja y reserva grupal actualizada. }
+     *       400: { description: Reserva no confirmada, con un único pasajero o salida iniciada. }
+     *       403: { description: La reserva pertenece a otro cliente. }
+     *       404: { description: Reserva o pasajero no encontrado en la reserva. }
+     *       409: { description: Cambio concurrente en la salida, los permisos o la reserva. }
+     */
+    router.post(
+      "/:idreserva/pasajeros/:idpasajero/cancelar",
+      autenticar,
+      requierePerfil("CLIENTE", "ADMIN"),
+      controller.confirmarBajaPasajero
+    );
+
     return router;
   }
 }

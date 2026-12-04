@@ -181,8 +181,12 @@ export class GestionReservaService {
     // Paso 3: "No emitido" = no hay fila de permiso; si alguno está Emitido rige el flujo alternativo 2
     const permisosEmitidos = reserva.permisos.some((p) => p.estadoTramite === ESTADO_PERMISO.EMITIDO);
 
-    // RES-06: el reintegro depende del rol, los permisos y el plazo congelado en la reserva
-    const importeAbonado = sumar(reserva.pagos.map((p) => p.monto));
+    // RES-06: el reintegro depende del rol, los permisos y el plazo congelado en la reserva.
+    // Si hubo bajas parciales previas, se liquida sobre el saldo vigente de los pasajeros que siguen en la reserva.
+    const abonadoNeto = redondear2(
+      Math.max(0, sumar(reserva.pagos.map((p) => p.monto)) - sumar((reserva.reembolsos ?? []).map((r) => r.montoReembolsado)))
+    );
+    const importeAbonado = reserva.precioCongelado != null ? Math.min(reserva.precioCongelado, abonadoNeto) : abonadoNeto;
     const { monto: montoAReintegrar, condicionAplicada } = calcularReintegro({
       abonado: importeAbonado,
       rol: usuario.rol,

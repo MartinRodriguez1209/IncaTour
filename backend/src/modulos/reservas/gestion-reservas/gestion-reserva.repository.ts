@@ -134,6 +134,7 @@ export class GestionReservaRepository {
         cliente: { select: { idcliente: true, idusuario: true, usuario: { select: { email: true } } } },
         salida: { select: { idsalida: true, nroSalida: true, estado: true, fechaInicio: true } },
         pagos: true,
+        reembolsos: { select: { montoReembolsado: true } },
         permisos: { select: { idpermisopasajero: true, estadoTramite: true } },
         solicitudes: { select: { idsolicitud: true, estado: true } },
       },

@@ -13,7 +13,9 @@ import type {
     RegistrarClientePayload,
     ReservaClienteDetalle,
     ReservaClienteResumen,
+    ResultadoBajaPasajero,
     ResultadoCancelacionReserva,
+    ResumenBajaPasajero,
     ResumenCancelacionReserva,
 } from "../../services/clientePortalService";
 
@@ -981,6 +983,160 @@ export const manejadoresCatalogoReservas = [
 
             return HttpResponse.json({
                 mensaje: "Reserva cancelada exitosamente",
+                data: resultado,
+            });
+        },
+    ),
+
+    // Baja individual (paso 1): GET /api/reservas/:idreserva/pasajeros/:idpasajero/cancelacion
+    http.get(
+        construirUrl("/reservas/:idreserva/pasajeros/:idpasajero/cancelacion"),
+        async ({ request, params }) => {
+            const denegado = exigirRol(request, "CLIENTE", "ADMIN");
+            if (denegado) return denegado;
+            await delay(150);
+
+            const idreserva = Number(params.idreserva);
+            const idpasajero = Number(params.idpasajero);
+            const reserva = reservasClienteMock.find((r) => r.idreserva === idreserva);
+            if (!reserva) {
+                return HttpResponse.json(
+                    { error: `No se encontró la reserva con ID ${idreserva}.` },
+                    { status: 404 },
+                );
+            }
+            if (reserva.estado !== "CONFIRMADA") {
+                return HttpResponse.json(
+                    { error: "Solo se pueden dar de baja pasajeros de reservas en estado Confirmada." },
+                    { status: 400 },
+                );
+            }
+            const pasajero = reserva.pasajeros.find((p) => p.idpasajero === idpasajero);
+            if (!pasajero) {
+                return HttpResponse.json(
+                    { error: "El pasajero no pertenece a esta reserva o ya fue dado de baja." },
+                    { status: 404 },
+                );
+            }
+            if (reserva.pasajeros.length <= 1) {
+                return HttpResponse.json(
+                    { error: "La reserva tiene un único pasajero: para darlo de baja cancelá la reserva completa." },
+                    { status: 400 },
+                );
+            }
+
+            const permisoEmitido = reserva.permisos.some(
+                (p) => p.idpasajero === idpasajero && p.estadoTramite === "Emitido",
+            );
+            const importePasajero = Math.round((reserva.precioCongelado / reserva.cantidadPasajeros) * 100) / 100;
+            const montoAReintegrar = permisoEmitido ? 0 : importePasajero;
+            const nuevoPrecioCongelado = Math.max(0, Math.round((reserva.precioCongelado - importePasajero) * 100) / 100);
+
+            const resumen: ResumenBajaPasajero = {
+                idreserva,
+                nroReserva: reserva.nroReserva,
+                pasajero: {
+                    idpasajero: pasajero.idpasajero,
+                    nombreCompleto: pasajero.nombreCompleto,
+                    nroPasaporte: pasajero.nroPasaporte,
+                },
+                cantidadPasajerosActual: reserva.cantidadPasajeros,
+                cantidadPasajerosRestantes: reserva.cantidadPasajeros - 1,
+                importePasajero,
+                montoAReintegrar,
+                nuevoPrecioCongelado,
+                condicionAplicada: permisoEmitido
+                    ? "Permisos emitidos ante la autoridad: sin reintegro"
+                    : "Paquete sin plazo de reintegro: 100% del importe abonado",
+                permisoEmitido,
+                lugarVuelveALaVenta: !permisoEmitido,
+                advertencia: permisoEmitido
+                    ? `El permiso de ${pasajero.nombreCompleto} ya fue emitido ante la autoridad (es nominal e intransferible). El reintegro es de $0 y su lugar no vuelve a la venta.`
+                    : null,
+            };
+
+            return HttpResponse.json({ data: resumen });
+        },
+    ),
+
+    // Baja individual (paso 2): POST /api/reservas/:idreserva/pasajeros/:idpasajero/cancelar
+    http.post(
+        construirUrl("/reservas/:idreserva/pasajeros/:idpasajero/cancelar"),
+        async ({ request, params }) => {
+            const denegado = exigirRol(request, "CLIENTE", "ADMIN");
+            if (denegado) return denegado;
+            await delay(200);
+
+            const idreserva = Number(params.idreserva);
+            const idpasajero = Number(params.idpasajero);
+            const reserva = reservasClienteMock.find((r) => r.idreserva === idreserva);
+            if (!reserva) {
+                return HttpResponse.json(
+                    { error: `No se encontró la reserva con ID ${idreserva}.` },
+                    { status: 404 },
+                );
+            }
+            const pasajero = reserva.pasajeros.find((p) => p.idpasajero === idpasajero);
+            if (!pasajero || reserva.pasajeros.length <= 1 || reserva.estado !== "CONFIRMADA") {
+                return HttpResponse.json(
+                    { error: "No se pudo procesar la baja del pasajero." },
+                    { status: 400 },
+                );
+            }
+
+            const body = (await request.json().catch(() => ({}))) as { motivo?: string };
+            const detalleMotivo = body.motivo?.trim();
+            const encabezado = `Baja de pasajero ${pasajero.nombreCompleto} (${pasajero.nroPasaporte})`;
+            const motivo = detalleMotivo ? `${encabezado}: ${detalleMotivo}` : encabezado;
+
+            const permisoEmitido = reserva.permisos.some(
+                (p) => p.idpasajero === idpasajero && p.estadoTramite === "Emitido",
+            );
+            const importePasajero = Math.round((reserva.precioCongelado / reserva.cantidadPasajeros) * 100) / 100;
+            const montoReembolsado = permisoEmitido ? 0 : importePasajero;
+            const nuevoPrecioCongelado = Math.max(0, Math.round((reserva.precioCongelado - importePasajero) * 100) / 100);
+
+            reserva.pasajeros = reserva.pasajeros.filter((p) => p.idpasajero !== idpasajero);
+            reserva.cantidadPasajeros -= 1;
+            reserva.precioCongelado = nuevoPrecioCongelado;
+
+            if (permisoEmitido) {
+                reserva.permisos.forEach((p) => {
+                    if (p.idpasajero === idpasajero && p.estadoTramite === "Emitido") {
+                        p.estadoTramite = "Perdido";
+                    }
+                });
+            }
+
+            const nuevoReembolso = {
+                idreembolso: proximoIdReembolso++,
+                montoReembolsado,
+                motivo,
+                fechaReembolso: new Date().toISOString(),
+            };
+            reserva.reembolsos.push(nuevoReembolso);
+
+            const resultado: ResultadoBajaPasajero = {
+                idreserva,
+                nroReserva: reserva.nroReserva,
+                estado: "CONFIRMADA",
+                pasajeroDadoDeBaja: {
+                    idpasajero: pasajero.idpasajero,
+                    nombreCompleto: pasajero.nombreCompleto,
+                    nroPasaporte: pasajero.nroPasaporte,
+                },
+                cantidadPasajerosRestantes: reserva.cantidadPasajeros,
+                nuevoPrecioCongelado,
+                lugarVuelveALaVenta: !permisoEmitido,
+                reembolso: {
+                    ...nuevoReembolso,
+                    condicionAplicada: null,
+                    nota: "La acreditación del dinero se ejecuta por fuera del sistema.",
+                },
+            };
+
+            return HttpResponse.json({
+                mensaje: `Se dio de baja a ${pasajero.nombreCompleto} de la reserva ${reserva.nroReserva}.`,
                 data: resultado,
             });
         },

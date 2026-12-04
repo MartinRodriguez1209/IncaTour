@@ -83,6 +83,24 @@ export class NotificadorSmtp implements INotificador {
     );
   }
 
+  enviarEmailBajaPasajero(
+    email: string,
+    nroReserva: string,
+    nombrePasajero: string,
+    montoAReintegrar: number,
+    motivo: string | null
+  ) {
+    return this.enviar(
+      email,
+      `Constancia de baja de pasajero en la reserva ${nroReserva}`,
+      "Baja de pasajero registrada",
+      p(`Registramos la baja de <b>${esc(nombrePasajero)}</b> en la reserva <b>${esc(nroReserva)}</b>. El resto del grupo mantiene su reserva confirmada.`) +
+        p(`<b>Importe a reintegrar:</b> ${plata(montoAReintegrar)}`) +
+        (motivo ? p(`<b>Motivo:</b> ${esc(motivo)}`) : "") +
+        p("Si corresponde reintegro, se acredita por el mismo medio de pago.")
+    );
+  }
+
   enviarEmailCancelacionSalida(
     email: string,
     nroSalida: string,

@@ -111,8 +111,26 @@ export class ReporteService {
 
   // Cancelaciones del período, por fecha del reembolso (que existe siempre, aunque sea de $0)
   async cancelaciones(f: FiltrosReporteDto) {
+    const esBajaPasajero = (motivo: string) => motivo.startsWith("Baja de pasajero ");
     const filas = (await this.repository.reembolsosDelPeriodo(f)).map((r) => {
-      const importeAbonado = abonado(r.reserva.pagos);
+      const res = r.reserva as typeof r.reserva & {
+        cantidadPasajeros?: number;
+        precioCongelado?: number;
+        precioPaquetePorPersona?: number | null;
+        reembolsos?: { idreembolso: number; motivo: string }[];
+      };
+      const pagadoTotal = abonado(res.pagos);
+      let importeAbonado = pagadoTotal;
+      if (esBajaPasajero(r.motivo)) {
+        importeAbonado =
+          res.precioPaquetePorPersona ??
+          (res.cantidadPasajeros && res.precioCongelado != null
+            ? redondear2(res.precioCongelado / res.cantidadPasajeros)
+            : r.montoReembolsado);
+      } else if ((res.reembolsos ?? []).some((x) => x.idreembolso !== r.idreembolso && esBajaPasajero(x.motivo))) {
+        importeAbonado = res.precioCongelado ?? pagadoTotal;
+      }
+
       return {
         id: r.idreembolso,
         nroReserva: r.reserva.nroReserva,
@@ -124,7 +142,7 @@ export class ReporteService {
         condicionAplicada: r.condicionAplicada,
         abonado: importeAbonado,
         reintegrado: r.montoReembolsado,
-        retenido: redondear2(importeAbonado - r.montoReembolsado),
+        retenido: redondear2(Math.max(0, importeAbonado - r.montoReembolsado)),
       };
     });
 

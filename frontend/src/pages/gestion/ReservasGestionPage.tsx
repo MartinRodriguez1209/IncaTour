@@ -241,9 +241,14 @@ function ReservasGestionPage() {
                                     <div className="text-xs">
                                         <p className="font-semibold text-texto">Abonado: {formatearMontoUsd(r.pagado)}</p>
                                         {r.reintegro ? (
-                                            <p className="font-semibold text-peligro">
-                                                Reintegro: {formatearMontoUsd(r.reintegro)}
-                                            </p>
+                                            <>
+                                                <p className="font-semibold text-peligro">
+                                                    Reintegro: {formatearMontoUsd(r.reintegro)}
+                                                </p>
+                                                <p className="text-texto-suave">
+                                                    Neto: {formatearMontoUsd(Math.max(0, r.pagado - r.reintegro))}
+                                                </p>
+                                            </>
                                         ) : null}
                                     </div>
                                 ),

@@ -25,15 +25,15 @@ export const generarTokenMock = (rol: Rol) => `mock.${rol}`;
  * Replica el control de acceso del back: 401 sin token válido, 403 si el
  * perfil no coincide. Devuelve una respuesta de error o null si pasa.
  */
-export function exigirRol(request: Request, rol: Rol): Response | null {
+export function exigirRol(request: Request, ...roles: Rol[]): Response | null {
     const encabezado = request.headers.get("Authorization") ?? "";
     const token = encabezado.startsWith("Bearer ") ? encabezado.slice(7) : "";
     const rolToken = token.startsWith("mock.") ? token.slice(5) : null;
     if (!rolToken) {
         return HttpResponse.json({ error: "Token no proporcionado o inválido." }, { status: 401 });
     }
-    if (rolToken !== rol) {
-        return HttpResponse.json({ error: `Se requiere el perfil ${rol}.` }, { status: 403 });
+    if (!roles.includes(rolToken as Rol)) {
+        return HttpResponse.json({ error: `Se requiere el perfil ${roles.join(" o ")}.` }, { status: 403 });
     }
     return null;
 }

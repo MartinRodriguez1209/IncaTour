@@ -33,6 +33,21 @@ export class NotificadorMock implements INotificador {
     return true;
   }
 
+  async enviarEmailBajaPasajero(
+    email: string,
+    nroReserva: string,
+    nombrePasajero: string,
+    montoAReintegrar: number,
+    motivo: string | null
+  ): Promise<boolean> {
+    await esperar();
+    console.log(`\n📧 [NOTIFICADOR] Enviando CONSTANCIA DE BAJA DE PASAJERO a: ${email}`);
+    console.log(`   └─ Reserva: ${nroReserva} · Pasajero: ${nombrePasajero}`);
+    console.log(`   └─ Importe a reintegrar (se liquida por fuera del sistema): $${montoAReintegrar.toFixed(2)}`);
+    console.log(`   └─ Motivo: ${motivo ?? "No informado"}\n`);
+    return true;
+  }
+
   async enviarEmailCancelacionSalida(
     email: string,
     nroSalida: string,

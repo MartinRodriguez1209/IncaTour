@@ -29,8 +29,10 @@ export class CancelacionSalidaRepository {
             idreserva: true,
             nroReserva: true,
             cantidadPasajeros: true,
+            precioCongelado: true,
             cliente: { select: { usuario: { select: { nombre: true, apellido: true } } } },
             pagos: { select: { monto: true } },
+            reembolsos: { select: { montoReembolsado: true } },
             permisos: { select: { estadoTramite: true } },
           },
         },
@@ -85,17 +87,28 @@ export class CancelacionSalidaRepository {
             idreserva: true,
             nroReserva: true,
             cantidadPasajeros: true,
+            precioCongelado: true,
             pagos: { select: { monto: true } },
+            reembolsos: { select: { montoReembolsado: true } },
             cliente: { select: { usuario: { select: { email: true } } } },
           },
         });
-        const afectadas = reservas.map((r) => ({
-          idreserva: r.idreserva,
-          nroReserva: r.nroReserva,
-          cantidadPasajeros: r.cantidadPasajeros,
-          email: r.cliente.usuario.email,
-          montoReembolsado: redondear2(r.pagos.reduce((acc, pago) => acc + pago.monto, 0)),
-        }));
+        const afectadas = reservas.map((r) => {
+          const abonadoNeto = redondear2(
+            Math.max(
+              0,
+              r.pagos.reduce((acc, pago) => acc + pago.monto, 0) -
+                r.reembolsos.reduce((acc, reemb) => acc + reemb.montoReembolsado, 0)
+            )
+          );
+          return {
+            idreserva: r.idreserva,
+            nroReserva: r.nroReserva,
+            cantidadPasajeros: r.cantidadPasajeros,
+            email: r.cliente.usuario.email,
+            montoReembolsado: Math.min(r.precioCongelado, abonadoNeto),
+          };
+        });
 
         // Se dan de baja las solicitudes de alojamiento pendientes y las confirmadas, igual que CU-32 (SAL-18)
         await tx.solicitud.updateMany({
