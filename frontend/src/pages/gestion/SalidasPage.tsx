@@ -17,6 +17,7 @@ import FormularioAsignarRecursos from "../../components/FormularioAsignarRecurso
 import FormularioReemplazarPersonal from "../../components/FormularioReemplazarPersonal";
 import FormularioModificarLogistica from "../../components/FormularioModificarLogistica";
 import ModalCancelarSalida from "../../components/ModalCancelarSalida";
+import CalendarioSalidas from "../../components/CalendarioSalidas";
 import ModalDevolucionEquipamiento from "../../components/ModalDevolucionEquipamiento";
 import { ErrorApi } from "../../services/clienteApi";
 import { useCircuitos } from "../../services/circuitoService";
@@ -727,6 +728,7 @@ function SalidasPage() {
     const [vista, setVista] = useState<VistaSalidas>("vigentes");
     const [busqueda, setBusqueda] = useState("");
     const [paginaActual, setPaginaActual] = useState(1);
+    const [verCalendario, setVerCalendario] = useState(false);
 
     // Opciones para los selectores de filtros
     // FE-50: los filtros también ofrecen circuitos y paquetes dados de baja; para crear salidas, solo los activos
@@ -2397,6 +2399,14 @@ function SalidasPage() {
                     <Boton
                         variante="secundario"
                         className="shrink-0 px-3 py-2 text-sm"
+                        aria-pressed={verCalendario}
+                        onClick={() => setVerCalendario(!verCalendario)}
+                    >
+                        {verCalendario ? "Lista" : "Calendario"}
+                    </Boton>
+                    <Boton
+                        variante="secundario"
+                        className="shrink-0 px-3 py-2 text-sm"
                         aria-expanded={filtrosAbiertos || filtrosEnPanel > 0}
                         aria-controls="panel-filtros-salidas"
                         onClick={() => setFiltrosAbiertos((v) => !v)}
@@ -2573,7 +2583,17 @@ function SalidasPage() {
             ) : null}
 
             {/* Listado y Estados */}
-            {estadoListado !== "exito" ? (
+            {verCalendario && estadoListado === "exito" ? (
+                <CalendarioSalidas
+                    salidas={salidas}
+                    onElegir={(s) => {
+                        // vuelve a la lista con esa salida sola, con sus acciones a mano
+                        setBusqueda(s.nroSalida);
+                        setPaginaActual(1);
+                        setVerCalendario(false);
+                    }}
+                />
+            ) : estadoListado !== "exito" ? (
                 <EstadoListado
                     estado={estadoListado}
                     mensaje={estadoListado === "error" ? error?.message : undefined}
