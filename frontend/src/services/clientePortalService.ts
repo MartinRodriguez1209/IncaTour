@@ -665,8 +665,11 @@ export function usePublicarReseniaCliente() {
 // ============================================================================
 
 // Las solicitudes al hotel son gestión interna: al cliente le alcanza saber si su alojamiento está confirmado
-export const textoAlojamiento = (estado?: string | null) =>
-    estado === null
+// Con la reserva cancelada, las plazas ya volvieron al hotel: el estado guardado es el que tenía antes de cancelar
+export const textoAlojamiento = (estado?: string | null, estadoReserva?: string | null) =>
+    estadoReserva?.toUpperCase() === "CANCELADA" && estado
+        ? "Alojamiento liberado"
+        : estado === null
         ? "Sin alojamiento incluido"
         : estado === "CONFIRMADO"
           ? "Alojamiento confirmado"

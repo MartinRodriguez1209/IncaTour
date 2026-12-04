@@ -62,6 +62,7 @@ export function useSincronizacionAvances(idsalida: number): SincronizacionAvance
         setSincronizando(true);
         let exitoCount = 0;
         let rechazo: string | null = null;
+        let enEspera: string | null = null;
 
         for (const item of envio) {
             try {
@@ -82,8 +83,13 @@ export function useSincronizacionAvances(idsalida: number): SincronizacionAvance
                     exitoCount += 1;
                     continue;
                 }
-                // Se descarta SOLO ese avance y se corta, porque los siguientes dependen del orden de etapas
-                // y se rechazarían en cadena.
+                // Falta una etapa anterior (se descartó un avance previo): este no está mal, espera en la cola
+                // a que el guía vuelva a cargar esa etapa. Descartarlo perdía avances válidos en cadena.
+                if (error instanceof ErrorApi && error.message.startsWith("Antes hay que informar la etapa")) {
+                    enEspera = `${item.etapaNombre} sigue pendiente: ${error.message.replace(/\.$/, "")} antes de enviarla.`;
+                    break;
+                }
+                // Se descarta SOLO ese avance y se corta, porque los siguientes dependen del orden de etapas.
                 if (esRechazoDefinitivo(error)) {
                     eliminarAvanceOffline(idsalida, item.idLocal);
                     eliminarHistorialLocalAvance(idsalida, item.idLocal);
@@ -107,6 +113,8 @@ export function useSincronizacionAvances(idsalida: number): SincronizacionAvance
                 tipo: "error",
                 texto: `El servidor rechazó un avance pendiente y se descartó (${rechazo}).${restantes.length > 0 ? " Los demás siguen pendientes y se reintentan en la próxima sincronización." : ""}`,
             });
+        } else if (enEspera) {
+            setAviso({ idsalida, orden: siguienteOrdenAviso(), tipo: "error", texto: enEspera });
         } else if (exitoCount > 0) {
             setAviso({
                 idsalida,

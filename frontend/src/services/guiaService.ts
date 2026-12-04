@@ -140,6 +140,7 @@ export type DetalleSalidaGuia = {
         fechaInicio?: string;
         fechaFin?: string;
         estado: string;
+        fechaHoraInicioReal?: string | null;
     };
     itinerario: ItinerarioEtapa[];
     nomina: PasajeroGuia[];

@@ -9,6 +9,14 @@ import { DefinicionPaquete } from "../../../shared/definicionPaquete";
 import { ESTADO_TRAMO, RegistrarAvanceDto, RegistrarIncidenteDto } from "./guia.dto";
 import { GuiaRepository } from "./guia.repository";
 
+// El guía carga la hora en HH:MM: el inicio se compara al minuto, si no la misma hora del inicio quedaba "anterior"
+const alMinuto = (f: Date) => {
+  const d = new Date(f);
+  d.setSeconds(0, 0);
+  return d;
+};
+const inicioAlMinuto = (s: { fechaHoraInicioReal: Date | null; fechaInicio: Date }) => alMinuto(s.fechaHoraInicioReal ?? s.fechaInicio);
+
 export class GuiaService {
   private repository = new GuiaRepository();
   private notificador: INotificador = obtenerNotificador();
@@ -44,6 +52,7 @@ export class GuiaService {
         fechaInicio: s.fechaInicio,
         fechaFin: s.fechaFin,
         estado: s.estado,
+        fechaHoraInicioReal: s.fechaHoraInicioReal,
       },
       // B9: el horario del tren, de la copia del paquete (null en las salidas anteriores o sin tren)
       tren: trenDe(s.definicionPaquete as DefinicionPaquete | null),
@@ -111,7 +120,10 @@ export class GuiaService {
         `La salida empieza el ${fechaCorta(s.fechaInicio)}; todavía no se puede iniciar`
       );
     }
-    return this.repository.iniciarSalida(idsalida, new Date());
+    const r = await this.repository.iniciarSalida(idsalida, new Date());
+    // Otro cambio ganó en el medio (el admin la canceló o la reemplazó): no se informa "Salida iniciada"
+    if (r.estado !== ESTADO_SALIDA.EN_CURSO) throw CustomError.conflict(`La salida ya no se puede iniciar: está ${r.estado}.`);
+    return r;
   }
 
   // CU-49: registrarAvance — el guía informa la llegada al final de una etapa
@@ -144,11 +156,11 @@ export class GuiaService {
     }
 
     if (dto.fechaHoraLlegada > new Date()) throw CustomError.badRequest("La fecha y hora de llegada no puede ser futura");
-    if (dto.fechaHoraLlegada < (s.fechaHoraInicioReal ?? s.fechaInicio)) {
+    if (dto.fechaHoraLlegada < inicioAlMinuto(s)) {
       throw CustomError.badRequest("La fecha y hora de llegada es anterior al inicio de la salida");
     }
     const anterior = s.avances.find((a) => a.numeroOrden === ultima && a.estadoTramo === ESTADO_TRAMO.COMPLETADO);
-    if (anterior?.fechaHoraLlegada && dto.fechaHoraLlegada < anterior.fechaHoraLlegada) {
+    if (anterior?.fechaHoraLlegada && dto.fechaHoraLlegada < alMinuto(anterior.fechaHoraLlegada)) {
       throw CustomError.badRequest(`La llegada no puede ser anterior a la de la etapa ${ultima}`);
     }
 
@@ -197,7 +209,7 @@ export class GuiaService {
     if (dto.fechaHoraOcurrencia > new Date()) {
       throw CustomError.badRequest("La fecha y hora del incidente no puede ser futura");
     }
-    if (dto.fechaHoraOcurrencia < (s.fechaHoraInicioReal ?? s.fechaInicio)) {
+    if (dto.fechaHoraOcurrencia < inicioAlMinuto(s)) {
       throw CustomError.badRequest("La fecha y hora del incidente es anterior al inicio de la salida");
     }
 

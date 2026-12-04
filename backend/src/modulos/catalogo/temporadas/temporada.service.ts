@@ -10,17 +10,15 @@ export class TemporadaService {
   }
 
   async crearTemporada(dto: CrearTemporadaDto) {
-    const existe = await this.repository.existeNombre(dto.nombre);
-    if (existe) {
-      throw CustomError.conflict("Ya existe una temporada activa con ese nombre.");
-    }
-
-    const solapa = await this.repository.existeSolapamiento(dto.fechaInicio, dto.fechaFin);
-    if (solapa) {
-      throw CustomError.badRequest("Las fechas de la temporada se superponen con otra temporada activa.");
-    }
-
-    return this.repository.create(dto);
+    return this.repository.enFila(async (tx) => {
+      if (await this.repository.existeNombre(dto.nombre, undefined, tx)) {
+        throw CustomError.conflict("Ya existe una temporada activa con ese nombre.");
+      }
+      if (await this.repository.existeSolapamiento(dto.fechaInicio, dto.fechaFin, undefined, tx)) {
+        throw CustomError.badRequest("Las fechas de la temporada se superponen con otra temporada activa.");
+      }
+      return this.repository.create(dto, tx);
+    });
   }
 
   async modificarTemporada(id: number, dto: ModificarTemporadaDto) {

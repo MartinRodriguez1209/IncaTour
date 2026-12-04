@@ -18,6 +18,9 @@ import { ventas } from "./integral/ventas";
 import { salidas } from "./integral/salidas";
 import { campo } from "./integral/campo";
 import { catalogoCuentas } from "./integral/catalogo-cuentas";
+import { qaAdmin } from "./integral/qa-admin";
+import { qaCliente } from "./integral/qa-cliente";
+import { qaGuia } from "./integral/qa-guia";
 
 const INTEGRAL_DB = process.env.INTEGRAL_DB ?? "incatour_integral";
 const PUERTO = Number(process.env.INTEGRAL_PUERTO ?? 3996);
@@ -45,7 +48,9 @@ async function main() {
 
     // INTEGRAL_SOLO=ventas|salidas|campo|catalogoCuentas corre un solo módulo
     const solo = process.env.INTEGRAL_SOLO;
-    for (const modulo of [ventas, salidas, campo, catalogoCuentas].filter((m) => !solo || m.name === solo)) {
+    // Los de QA (qaAdmin, qaCliente, qaGuia) corren solo si se los pide por nombre
+    const modulos = solo ? [ventas, salidas, campo, catalogoCuentas, qaAdmin, qaCliente, qaGuia].filter((m) => m.name === solo) : [ventas, salidas, campo, catalogoCuentas];
+    for (const modulo of modulos) {
       try {
         await modulo(ctx);
       } catch (e) {
