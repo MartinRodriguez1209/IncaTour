@@ -61,6 +61,7 @@ export function armarNomina(s: SalidaConNomina) {
       .map((r) => ({
         nroReserva: r.nroReserva,
         titular: titular(r),
+        emailTitular: r.cliente.usuario.email,
         cantidadPasajeros: r.cantidadPasajeros,
         reembolsado: redondear2(r.reembolsos.reduce((a, x) => a + x.montoReembolsado, 0)),
       })),

@@ -46,6 +46,6 @@ describe("armarNomina (punto 6)", () => {
   it("las reservas canceladas no entran al manifiesto y se listan aparte con lo reintegrado", () => {
     const { pasajeros, canceladas } = armarNomina(salida);
     expect(pasajeros.some((p) => p.nroReserva === "RES-2")).toBe(false);
-    expect(canceladas).toEqual([{ nroReserva: "RES-2", titular: "Luis Mora", cantidadPasajeros: 3, reembolsado: 150.5 }]);
+    expect(canceladas).toEqual([{ nroReserva: "RES-2", titular: "Luis Mora", emailTitular: "luis@mail.com", cantidadPasajeros: 3, reembolsado: 150.5 }]);
   });
 });

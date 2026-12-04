@@ -24,7 +24,7 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
         const q = normalizar(busqueda.trim());
         if (!data || !q) return data?.pasajeros ?? [];
         return data.pasajeros.filter((p) =>
-            [p.nombreCompleto, p.nroPasaporte, p.nroReserva, p.titular, p.nacionalidad].some((v) => normalizar(v).includes(q)),
+            [p.nombreCompleto, p.nroPasaporte, p.nroReserva, p.titular, p.emailTitular, p.nacionalidad].some((v) => normalizar(v).includes(q)),
         );
     }, [data, busqueda]);
 
@@ -92,7 +92,7 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                                 type="search"
                                 value={busqueda}
                                 onChange={(e) => setBusqueda(e.target.value)}
-                                placeholder="Nombre, pasaporte, reserva o titular"
+                                placeholder="Nombre, pasaporte, reserva, titular o email"
                                 className="w-full max-w-sm rounded-control border border-borde bg-white px-3 py-2 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                             />
                             <p className="text-sm text-texto-suave">
@@ -108,7 +108,7 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                                     <tr>
                                         <th className="px-3 py-2">Pasajero</th>
                                         <th className="px-3 py-2">Pasaporte</th>
-                                        <th className="px-3 py-2">Reserva</th>
+                                        <th className="px-3 py-2">Reserva y contacto</th>
                                         <th className="px-3 py-2">Permiso</th>
                                     </tr>
                                 </thead>
@@ -129,6 +129,9 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                                             <td className="px-3 py-2.5">
                                                 <p className="text-texto">{p.nroReserva}</p>
                                                 <p className="text-xs text-texto-suave">{p.titular}</p>
+                                                <a href={`mailto:${p.emailTitular}`} className="text-xs text-marca hover:underline">
+                                                    {p.emailTitular}
+                                                </a>
                                             </td>
                                             <td className="px-3 py-2.5 text-texto-suave">{p.nroPermiso ?? "Sin emitir"}</td>
                                         </tr>
@@ -155,7 +158,10 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                                     <span className="min-w-0">
                                         <span className="font-semibold text-texto">{r.titular}</span>
                                         <span className="block text-xs text-texto-suave">
-                                            {r.nroReserva} · {r.cantidadPasajeros === 1 ? "1 pasajero" : `${r.cantidadPasajeros} pasajeros`}
+                                            {r.nroReserva} · {r.cantidadPasajeros === 1 ? "1 pasajero" : `${r.cantidadPasajeros} pasajeros`} ·{" "}
+                                            <a href={`mailto:${r.emailTitular}`} className="text-marca hover:underline">
+                                                {r.emailTitular}
+                                            </a>
                                         </span>
                                     </span>
                                     <span className="shrink-0 text-texto-suave">
