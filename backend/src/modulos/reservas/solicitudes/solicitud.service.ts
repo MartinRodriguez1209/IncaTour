@@ -138,8 +138,8 @@ export class SolicitudService {
     }
 
     if (dto.resolucion === "ACEPTADA") {
-      // El que acepta entra a la salida sin plazas fijas: uno con bloqueo no descontaría las suyas
-      if (servicio.alojamiento.modalidadConfirmacion === MODALIDAD_BLOQUEO_PLAZAS) {
+      // Un hotel a solicitud entra sin plazas fijas. Con bloqueo, solo el garantizado del paquete (CAT-32): descuenta las suyas
+      if (servicio.alojamiento.modalidadConfirmacion === MODALIDAD_BLOQUEO_PLAZAS && !paquete.establecimiento) {
         throw CustomError.badRequest("Solo se puede aceptar un hotel a solicitud: los de bloqueo de plazas se eligen al crear la salida.");
       }
       const rechazadosIds = solicitud.reserva.solicitudes
@@ -172,7 +172,8 @@ export class SolicitudService {
       await this.repository.resolverComoAceptada(
         solicitudId,
         reservaId,
-        dto.servicioId
+        dto.servicioId,
+        servicio.alojamiento!.modalidadConfirmacion === MODALIDAD_BLOQUEO_PLAZAS
       );
 
       // CU-34 paso 9: informar al titular el establecimiento asignado. Si falla, la aceptación sigue firme

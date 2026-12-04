@@ -187,7 +187,7 @@ describe("SolicitudService", () => {
       porEstablecimiento();
       repo.contarPendientesPorSalida.mockResolvedValue(0);
       await new SolicitudService().procesarResolucion(5, dto({ servicioId: 40, resolucion: "ACEPTADA" }));
-      expect(repo.resolverComoAceptada).toHaveBeenCalledWith(5, 20, 40);
+      expect(repo.resolverComoAceptada).toHaveBeenCalledWith(5, 20, 40, false);
     });
 
     it("RES-04: garantía por establecimiento rechaza otro hotel aunque cumpla categoría y localidad", async () => {
@@ -201,7 +201,7 @@ describe("SolicitudService", () => {
 
       const r = await new SolicitudService().procesarResolucion(5, dto({ servicioId: 40, resolucion: "ACEPTADA" }));
 
-      expect(repo.resolverComoAceptada).toHaveBeenCalledWith(5, 20, 40);
+      expect(repo.resolverComoAceptada).toHaveBeenCalledWith(5, 20, 40, false);
       expect(repo.contarPendientesPorSalida).toHaveBeenCalledWith(7);
       expect(repo.resolverComoRechazada).not.toHaveBeenCalled();
       expect(r).toEqual({ mensaje: "Solicitud Confirmada exitosamente.", solicitudesPendientesRestantesEnSalida: 3 });
@@ -271,7 +271,16 @@ describe("SolicitudService", () => {
       expect(repo.resolverComoAceptada).not.toHaveBeenCalled();
     });
 
-    it("CU-34: no acepta un hotel con bloqueo de plazas (entraría a la salida sin descontar las suyas)", async () => {
+    it("CAT-32: con garantía por establecimiento acepta el hotel garantizado con bloqueo, que descuenta sus plazas", async () => {
+      porEstablecimiento();
+      const h = hotel(40);
+      repo.buscarServicio.mockResolvedValue({ ...h, alojamiento: { ...h.alojamiento, modalidadConfirmacion: "BLOQUEO_PLAZAS" } });
+      repo.contarPendientesPorSalida.mockResolvedValue(0);
+      await new SolicitudService().procesarResolucion(5, dto({ servicioId: 40, resolucion: "ACEPTADA" }));
+      expect(repo.resolverComoAceptada).toHaveBeenCalledWith(5, 20, 40, true);
+    });
+
+    it("CU-34: por categoría no acepta un hotel con bloqueo de plazas (entraría a la salida sin descontar las suyas)", async () => {
       const h = hotel(40);
       repo.buscarServicio.mockResolvedValue({ ...h, alojamiento: { ...h.alojamiento, modalidadConfirmacion: "BLOQUEO_PLAZAS" } });
 

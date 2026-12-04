@@ -796,6 +796,9 @@ export async function salidas(ctx: Ctx) {
     await ctx.esperar("CAT-32 editar la capacidad del hotel garantizado → 200", "PUT", `/servicios/${hotel.idservicio}`, { capacidadDisponible: 20 }, admin, 200);
     await ctx.esperar("CAT-32 resolver la solicitud con el mismo hotel → 200", "POST", `/solicitudes/${sol.idsolicitud}/resolver`, { servicioId: hotel.idservicio, resolucion: "ACEPTADA" }, admin, 200);
     ok("CAT-32 solicitud resuelta y reserva con alojamiento CONFIRMADO", (await db.solicitud.findUniqueOrThrow({ where: { idsolicitud: sol.idsolicitud } })).estado !== "PENDIENTE" && (await db.reserva.findUniqueOrThrow({ where: { idreserva: res.idreserva } })).estadoAlojamiento === "CONFIRMADO");
+    ok("CAT-32 el hotel con bloqueo descontó las 2 plazas del grupo (20 → 18)", (await capacidad(hotel.idservicio)) === 18, `capacidad ${await capacidad(hotel.idservicio)}`);
+    await ctx.esperar("CAT-32 el cliente cancela la reserva → 200", "POST", `/reservas/${res.idreserva}/cancelar`, { motivo: "Cambio de planes" }, cli.token, 200);
+    ok("CAT-32 al cancelar, el hotel recupera las plazas (20)", (await capacidad(hotel.idservicio)) === 20, `capacidad ${await capacidad(hotel.idservicio)}`);
   });
 
   await ctx.escenario("CAT-33 transporte asignado editado en el lugar y protecciones", async () => {
