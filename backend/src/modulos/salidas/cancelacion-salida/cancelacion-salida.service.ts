@@ -32,6 +32,13 @@ export class CancelacionSalidaService {
       paquete: salida.paquete.nombrePaquete,
       fechaInicio: salida.fechaInicio,
       reservasAfectadas: salida.reservas.length,
+      // M1: a quién alcanza la cancelación
+      reservas: salida.reservas.map((r) => ({
+        nroReserva: r.nroReserva,
+        titular: `${r.cliente.usuario.nombre} ${r.cliente.usuario.apellido}`,
+        cantidadPasajeros: r.cantidadPasajeros,
+        abonado: redondear2(r.pagos.reduce((a, p) => a + p.monto, 0)),
+      })),
       totalAReembolsar: this.totalAbonado(salida),
       permisosQuePasanAPerdido: permisosEmitidos,
       recursosQueSeLiberan: {

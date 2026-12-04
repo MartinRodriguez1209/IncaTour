@@ -299,6 +299,22 @@ export function ModalCancelarSalida({
                                         </div>
                                     </div>
 
+                                    {impacto.reservas.length > 0 ? (
+                                        <ul className="divide-y divide-rose-200/70 rounded border border-rose-200/70 bg-white text-sm">
+                                            {impacto.reservas.map((r) => (
+                                                <li key={r.nroReserva} className="flex items-center justify-between gap-3 px-3 py-2">
+                                                    <span className="min-w-0">
+                                                        <span className="font-semibold text-texto">{r.titular}</span>
+                                                        <span className="block text-xs text-texto-suave">
+                                                            {r.nroReserva} · {r.cantidadPasajeros === 1 ? "1 pasajero" : `${r.cantidadPasajeros} pasajeros`}
+                                                        </span>
+                                                    </span>
+                                                    <span className="shrink-0 font-semibold text-rose-900">{formatearMontoUsd(r.abonado)}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : null}
+
                                     {/* Nota obligatoria de acreditación */}
                                     <div className="rounded bg-amber-50 border border-amber-200 p-2.5 text-xs text-amber-950 flex items-start gap-2">
                                         <span aria-hidden="true" className="text-amber-700 mt-0.5">

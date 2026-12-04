@@ -1,3 +1,4 @@
+import { ESTADO_RESERVA, redondear2 } from "../../../shared/constantes";
 // Punto 6: quiénes viajan en una salida, para buscarlos y armar el manifiesto
 export type SalidaConNomina = {
   idsalida: number;
@@ -8,6 +9,9 @@ export type SalidaConNomina = {
   paquete: { nombrePaquete: string };
   reservas: {
     nroReserva: string;
+    estado: string;
+    cantidadPasajeros: number;
+    reembolsos: { montoReembolsado: number }[];
     cliente: { usuario: { nombre: string; apellido: string; email: string } };
     pasajeros: {
       pasajero: { idpasajero: number; nombreCompleto: string; nroPasaporte: string; nacionalidad: string; fechaVencimientoPasaporte: Date };
@@ -18,7 +22,9 @@ export type SalidaConNomina = {
 
 /** Un renglón por pasajero (de las reservas confirmadas), ordenado por nombre */
 export function armarNomina(s: SalidaConNomina) {
+  const titular = (r: SalidaConNomina["reservas"][number]) => `${r.cliente.usuario.nombre} ${r.cliente.usuario.apellido}`;
   const pasajeros = s.reservas
+    .filter((r) => r.estado === ESTADO_RESERVA.CONFIRMADA)
     .flatMap((r) =>
       r.pasajeros.map(({ pasajero: p }) => {
         const permiso = r.permisos.find((x) => x.idpasajero === p.idpasajero);
@@ -31,7 +37,7 @@ export function armarNomina(s: SalidaConNomina) {
           // el pasaporte tiene que valer hasta que termina la salida
           pasaporteVenceAntes: p.fechaVencimientoPasaporte < s.fechaFin,
           nroReserva: r.nroReserva,
-          titular: `${r.cliente.usuario.nombre} ${r.cliente.usuario.apellido}`,
+          titular: titular(r),
           emailTitular: r.cliente.usuario.email,
           nroPermiso: permiso?.nroPermiso ?? null,
           estadoPermiso: permiso?.estadoTramite ?? null,
@@ -49,5 +55,14 @@ export function armarNomina(s: SalidaConNomina) {
       fechaFin: s.fechaFin.toISOString(),
     },
     pasajeros,
+    // M1: las reservas que se dieron de baja, para poder verificar quién ya no viaja
+    canceladas: s.reservas
+      .filter((r) => r.estado === ESTADO_RESERVA.CANCELADA)
+      .map((r) => ({
+        nroReserva: r.nroReserva,
+        titular: titular(r),
+        cantidadPasajeros: r.cantidadPasajeros,
+        reembolsado: redondear2(r.reembolsos.reduce((a, x) => a + x.montoReembolsado, 0)),
+      })),
   };
 }

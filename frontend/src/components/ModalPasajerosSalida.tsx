@@ -4,6 +4,7 @@ import Alerta from "./Alerta";
 import Boton from "./Boton";
 import EstadoListado from "./EstadoListado";
 import Modal from "./Modal";
+import { formatearMontoUsd } from "../services/clientePortalService";
 import { formatearFechaUtcCorta } from "../services/formato";
 import { descargarManifiestoPdf } from "../services/pdf";
 import { obtenerPasajerosSalida } from "../services/salidaService";
@@ -71,7 +72,7 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                 ) : error instanceof Error ? (
                     <EstadoListado estado="error" mensaje={error.message} />
                 ) : !data || data.pasajeros.length === 0 ? (
-                    <EstadoListado estado="vacio" mensaje="Esta salida todavía no tiene pasajeros confirmados." />
+                    <EstadoListado estado="vacio" mensaje="Esta salida no tiene pasajeros confirmados." />
                 ) : (
                     <>
                         {vencenAntes > 0 ? (
@@ -144,6 +145,27 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                         </div>
                     </>
                 )}
+
+                {data && data.canceladas.length > 0 ? (
+                    <div className="space-y-2">
+                        <h3 className="text-sm font-semibold text-texto">Reservas canceladas</h3>
+                        <ul className="divide-y divide-borde rounded-tarjeta border border-borde text-sm">
+                            {data.canceladas.map((r) => (
+                                <li key={r.nroReserva} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                                    <span className="min-w-0">
+                                        <span className="font-semibold text-texto">{r.titular}</span>
+                                        <span className="block text-xs text-texto-suave">
+                                            {r.nroReserva} · {r.cantidadPasajeros === 1 ? "1 pasajero" : `${r.cantidadPasajeros} pasajeros`}
+                                        </span>
+                                    </span>
+                                    <span className="shrink-0 text-texto-suave">
+                                        {r.reembolsado > 0 ? `Reintegro ${formatearMontoUsd(r.reembolsado)}` : "Sin reintegro"}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ) : null}
             </section>
         </Modal>
     );

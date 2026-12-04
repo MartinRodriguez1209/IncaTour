@@ -12,9 +12,21 @@ describe("armarNomina (punto 6)", () => {
     reservas: [
       {
         nroReserva: "RES-1",
+        estado: "CONFIRMADA",
+        cantidadPasajeros: 2,
+        reembolsos: [],
         cliente: { usuario: { nombre: "Ana", apellido: "Pérez", email: "ana@mail.com" } },
         pasajeros: [pasajero(2, "Zoe Díaz", "2030-01-01"), pasajero(1, "Bruno Ríos", "2026-12-12")],
         permisos: [{ idpasajero: 1, nroPermiso: "PER-9", estadoTramite: "EMITIDO" }],
+      },
+      {
+        nroReserva: "RES-2",
+        estado: "CANCELADA",
+        cantidadPasajeros: 3,
+        reembolsos: [{ montoReembolsado: 100.5 }, { montoReembolsado: 50 }],
+        cliente: { usuario: { nombre: "Luis", apellido: "Mora", email: "luis@mail.com" } },
+        pasajeros: [pasajero(3, "Carla Sosa", "2030-01-01")],
+        permisos: [],
       },
     ],
   };
@@ -29,5 +41,11 @@ describe("armarNomina (punto 6)", () => {
   it("marca el pasaporte que vence antes de que termine la salida", () => {
     const { pasajeros } = armarNomina(salida);
     expect(pasajeros.map((p) => p.pasaporteVenceAntes)).toEqual([true, false]);
+  });
+
+  it("las reservas canceladas no entran al manifiesto y se listan aparte con lo reintegrado", () => {
+    const { pasajeros, canceladas } = armarNomina(salida);
+    expect(pasajeros.some((p) => p.nroReserva === "RES-2")).toBe(false);
+    expect(canceladas).toEqual([{ nroReserva: "RES-2", titular: "Luis Mora", cantidadPasajeros: 3, reembolsado: 150.5 }]);
   });
 });
