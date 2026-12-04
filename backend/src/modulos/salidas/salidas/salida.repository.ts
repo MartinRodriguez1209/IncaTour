@@ -123,9 +123,12 @@ export class SalidaRepository {
         idsalida: true, nroSalida: true, estado: true, fechaInicio: true, fechaFin: true,
         paquete: { select: { nombrePaquete: true } },
         reservas: {
-          where: { estado: ESTADO_RESERVA.CONFIRMADA },
+          where: { estado: { in: [ESTADO_RESERVA.CONFIRMADA, ESTADO_RESERVA.CANCELADA] } },
           select: {
             nroReserva: true,
+            estado: true,
+            cantidadPasajeros: true,
+            reembolsos: { select: { montoReembolsado: true } },
             cliente: { select: { usuario: { select: { nombre: true, apellido: true, email: true } } } },
             pasajeros: { select: { pasajero: { select: { idpasajero: true, nombreCompleto: true, nroPasaporte: true, nacionalidad: true, fechaVencimientoPasaporte: true } } } },
             permisos: { select: { idpasajero: true, nroPermiso: true, estadoTramite: true } },

@@ -636,6 +636,7 @@ export type ImpactoCancelacionSalida = {
     paquete: string;
     fechaInicio: string;
     reservasAfectadas: number;
+    reservas: { nroReserva: string; titular: string; cantidadPasajeros: number; abonado: number }[];
     totalAReembolsar: number;
     permisosQuePasanAPerdido: number;
     recursosQueSeLiberan: RecursosLiberadosCancelacion;
@@ -1524,6 +1525,7 @@ export type PasajeroNomina = {
 export type NominaSalida = {
     salida: { idsalida: number; nroSalida: string; estado: string; paquete: string; fechaInicio: string; fechaFin: string };
     pasajeros: PasajeroNomina[];
+    canceladas: { nroReserva: string; titular: string; emailTitular: string; cantidadPasajeros: number; reembolsado: number }[];
 };
 
 export async function obtenerPasajerosSalida(idsalida: number): Promise<NominaSalida> {

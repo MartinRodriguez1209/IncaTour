@@ -27,6 +27,9 @@ export class CancelacionSalidaRepository {
           where: { estado: ESTADO_RESERVA.CONFIRMADA },
           select: {
             idreserva: true,
+            nroReserva: true,
+            cantidadPasajeros: true,
+            cliente: { select: { usuario: { select: { nombre: true, apellido: true } } } },
             pagos: { select: { monto: true } },
             permisos: { select: { estadoTramite: true } },
           },

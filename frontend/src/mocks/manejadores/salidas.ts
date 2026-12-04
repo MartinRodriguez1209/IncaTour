@@ -1353,6 +1353,7 @@ export const manejadoresSalidas = [
                 paquete: salida.paquete?.nombrePaquete ?? "",
                 fechaInicio: salida.fechaInicio,
                 reservasAfectadas: vendidos > 0 ? 1 : 0,
+                reservas: vendidos > 0 ? [{ nroReserva: "RES-MOCK", titular: "Cliente de prueba", cantidadPasajeros: vendidos, abonado: 0 }] : [],
                 totalAReembolsar: vendidos * 650,
                 permisosQuePasanAPerdido: salida.estado === "CERRADA" ? vendidos + salida.personalAsignado.length : 0,
                 recursosQueSeLiberan: {

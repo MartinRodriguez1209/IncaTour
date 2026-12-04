@@ -4,6 +4,7 @@ import Alerta from "./Alerta";
 import Boton from "./Boton";
 import EstadoListado from "./EstadoListado";
 import Modal from "./Modal";
+import { formatearMontoUsd } from "../services/clientePortalService";
 import { formatearFechaUtcCorta } from "../services/formato";
 import { descargarManifiestoPdf } from "../services/pdf";
 import { obtenerPasajerosSalida } from "../services/salidaService";
@@ -23,7 +24,7 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
         const q = normalizar(busqueda.trim());
         if (!data || !q) return data?.pasajeros ?? [];
         return data.pasajeros.filter((p) =>
-            [p.nombreCompleto, p.nroPasaporte, p.nroReserva, p.titular, p.nacionalidad].some((v) => normalizar(v).includes(q)),
+            [p.nombreCompleto, p.nroPasaporte, p.nroReserva, p.titular, p.emailTitular, p.nacionalidad].some((v) => normalizar(v).includes(q)),
         );
     }, [data, busqueda]);
 
@@ -71,7 +72,7 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                 ) : error instanceof Error ? (
                     <EstadoListado estado="error" mensaje={error.message} />
                 ) : !data || data.pasajeros.length === 0 ? (
-                    <EstadoListado estado="vacio" mensaje="Esta salida todavía no tiene pasajeros confirmados." />
+                    <EstadoListado estado="vacio" mensaje="Esta salida no tiene pasajeros confirmados." />
                 ) : (
                     <>
                         {vencenAntes > 0 ? (
@@ -91,7 +92,7 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                                 type="search"
                                 value={busqueda}
                                 onChange={(e) => setBusqueda(e.target.value)}
-                                placeholder="Nombre, pasaporte, reserva o titular"
+                                placeholder="Nombre, pasaporte, reserva, titular o email"
                                 className="w-full max-w-sm rounded-control border border-borde bg-white px-3 py-2 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                             />
                             <p className="text-sm text-texto-suave">
@@ -107,7 +108,7 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                                     <tr>
                                         <th className="px-3 py-2">Pasajero</th>
                                         <th className="px-3 py-2">Pasaporte</th>
-                                        <th className="px-3 py-2">Reserva</th>
+                                        <th className="px-3 py-2">Reserva y contacto</th>
                                         <th className="px-3 py-2">Permiso</th>
                                     </tr>
                                 </thead>
@@ -128,6 +129,9 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                                             <td className="px-3 py-2.5">
                                                 <p className="text-texto">{p.nroReserva}</p>
                                                 <p className="text-xs text-texto-suave">{p.titular}</p>
+                                                <a href={`mailto:${p.emailTitular}`} className="text-xs text-marca hover:underline">
+                                                    {p.emailTitular}
+                                                </a>
                                             </td>
                                             <td className="px-3 py-2.5 text-texto-suave">{p.nroPermiso ?? "Sin emitir"}</td>
                                         </tr>
@@ -144,6 +148,30 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                         </div>
                     </>
                 )}
+
+                {data && data.canceladas.length > 0 ? (
+                    <div className="space-y-2">
+                        <h3 className="text-sm font-semibold text-texto">Reservas canceladas</h3>
+                        <ul className="divide-y divide-borde rounded-tarjeta border border-borde text-sm">
+                            {data.canceladas.map((r) => (
+                                <li key={r.nroReserva} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                                    <span className="min-w-0">
+                                        <span className="font-semibold text-texto">{r.titular}</span>
+                                        <span className="block text-xs text-texto-suave">
+                                            {r.nroReserva} · {r.cantidadPasajeros === 1 ? "1 pasajero" : `${r.cantidadPasajeros} pasajeros`} ·{" "}
+                                            <a href={`mailto:${r.emailTitular}`} className="text-marca hover:underline">
+                                                {r.emailTitular}
+                                            </a>
+                                        </span>
+                                    </span>
+                                    <span className="shrink-0 text-texto-suave">
+                                        {r.reembolsado > 0 ? `Reintegro ${formatearMontoUsd(r.reembolsado)}` : "Sin reintegro"}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ) : null}
             </section>
         </Modal>
     );
