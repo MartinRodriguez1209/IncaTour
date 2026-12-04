@@ -303,6 +303,8 @@ function CatalogoCompraPage() {
     const [filtroDuracion, setFiltroDuracion] = useState("TODAS");
     const [fechaDesde, setFechaDesde] = useState("");
     const [fechaHasta, setFechaHasta] = useState("");
+    const [precioMinimo, setPrecioMinimo] = useState("");
+    const [precioMaximo, setPrecioMaximo] = useState("");
     const [soloConSalidas, setSoloConSalidas] = useState(false);
     const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
 
@@ -579,6 +581,8 @@ function CatalogoCompraPage() {
         filtroDuracion !== "TODAS" ||
         fechaDesde !== "" ||
         fechaHasta !== "" ||
+        precioMinimo !== "" ||
+        precioMaximo !== "" ||
         soloConSalidas;
 
     const hoyIsoLocal = (() => {
@@ -620,6 +624,13 @@ function CatalogoCompraPage() {
         }
         if (fechaDesde || fechaHasta) {
             if (!(p.salidasDisponibles ?? []).some(salidaEnRango)) return false;
+        }
+        // El mismo precio "desde" que muestra la tarjeta: la tarifa más baja del paquete
+        if (precioMinimo || precioMaximo) {
+            if (p.precios.length === 0) return false;
+            const desde = Math.min(...p.precios.map((t) => t.precio));
+            if (precioMinimo && desde < Number(precioMinimo)) return false;
+            if (precioMaximo && desde > Number(precioMaximo)) return false;
         }
         if (
             soloConSalidas &&
@@ -1652,6 +1663,28 @@ function CatalogoCompraPage() {
                                     className="rounded-control border border-borde bg-white px-2.5 py-1.5 text-xs font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
                             </label>
+                            <label className="grid gap-1 font-semibold text-texto-suave">
+                                Precio desde (USD)
+                                <input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={0}
+                                    value={precioMinimo}
+                                    onChange={(e) => setPrecioMinimo(e.target.value)}
+                                    className="w-28 rounded-control border border-borde bg-white px-2.5 py-1.5 text-xs font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                />
+                            </label>
+                            <label className="grid gap-1 font-semibold text-texto-suave">
+                                Precio hasta (USD)
+                                <input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={0}
+                                    value={precioMaximo}
+                                    onChange={(e) => setPrecioMaximo(e.target.value)}
+                                    className="w-28 rounded-control border border-borde bg-white px-2.5 py-1.5 text-xs font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                />
+                            </label>
                             {hayFiltrosActivos ? (
                                 <button
                                     type="button"
@@ -1661,6 +1694,8 @@ function CatalogoCompraPage() {
                                         setFiltroDuracion("TODAS");
                                         setFechaDesde("");
                                         setFechaHasta("");
+                                        setPrecioMinimo("");
+                                        setPrecioMaximo("");
                                         setSoloConSalidas(false);
                                     }}
                                     className="rounded-control px-3 py-1.5 font-semibold text-marca-oscura hover:underline"
