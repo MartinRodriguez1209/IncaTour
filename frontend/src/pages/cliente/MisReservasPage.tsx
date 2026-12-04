@@ -418,7 +418,7 @@ function MisReservasPage() {
                                                 </span>
                                                 {fila.estadoAlojamiento ? (
                                                     <p className="text-xs text-texto-suave">
-                                                        {textoAlojamiento(fila.estadoAlojamiento)}
+                                                        {textoAlojamiento(fila.estadoAlojamiento, fila.estado)}
                                                     </p>
                                                 ) : null}
                                             </div>

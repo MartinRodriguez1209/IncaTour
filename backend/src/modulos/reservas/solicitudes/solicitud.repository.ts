@@ -130,7 +130,8 @@ export class SolicitudRepository {
       const { salida } = solActual.reserva;
 
       // CAT-32: el hotel garantizado con bloqueo toma las plazas del grupo si las tiene libres en las noches de la salida.
-      // Van con plazasLibres 0: son de esta reserva, no vuelven a la venta, y si cancela la cantidad baja (CU-32)
+      // Suman a la cantidad del hotel en la salida, con plazasLibres null: son de esta reserva y no entran a la venta
+      // (con 0, la compra lo tomaba como hotel de bloqueo lleno y trababa la salida). Si cancela, la cantidad baja (CU-32)
       if (conBloqueo && salida) {
         const rangos = rangosDe(TIPO_SERVICIO.ALOJAMIENTO, salida, definicionEfectiva(salida));
         const plazas = solActual.cantidadPlazas;
@@ -139,11 +140,11 @@ export class SolicitudRepository {
             throw CustomError.badRequest(`El hotel no tiene ${plazas} plazas libres en las noches de la salida.`);
           }
           const sumadas = await tx.ocupacion.updateMany({
-            where: { idsalida: salida.idsalida, idservicio: servicioId, tipo: TIPO_SERVICIO.ALOJAMIENTO, plazasLibres: { not: null } },
+            where: { idsalida: salida.idsalida, idservicio: servicioId, tipo: TIPO_SERVICIO.ALOJAMIENTO },
             data: { cantidad: { increment: plazas } },
           });
           if (sumadas.count === 0) {
-            await ocupar(tx, { idsalida: salida.idsalida, idservicio: servicioId, tipo: TIPO_SERVICIO.ALOJAMIENTO, rangos, cantidad: plazas, plazasLibres: 0 });
+            await ocupar(tx, { idsalida: salida.idsalida, idservicio: servicioId, tipo: TIPO_SERVICIO.ALOJAMIENTO, rangos, cantidad: plazas, plazasLibres: null });
           }
         }
       }

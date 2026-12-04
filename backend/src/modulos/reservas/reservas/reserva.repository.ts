@@ -167,7 +167,7 @@ export class ReservaRepository {
       });
       
       if (ocupado) {
-        throw new Error(`El pasaporte ${ocupado.pasajero.nroPasaporte} ya tiene una reserva en esta salida.`);
+        throw CustomError.conflict(`El pasaporte ${ocupado.pasajero.nroPasaporte} ya tiene una reserva en esta salida.`);
       }
 
       // Ahora creamos la reserva conectando los IDs directamente

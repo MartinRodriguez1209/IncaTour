@@ -5,6 +5,8 @@ import { CrearTemporadaDto, ModificarTemporadaDto } from "./temporada.dto";
 const { repo } = vi.hoisted(() => ({
   repo: {
     findAll: vi.fn(),
+    // el lock real lo da la transacción; acá corre la función directo
+    enFila: vi.fn((fn: (tx: unknown) => unknown) => fn({})),
     findById: vi.fn(),
     existeNombre: vi.fn(),
     create: vi.fn(),
@@ -48,7 +50,7 @@ describe("TemporadaService", () => {
     it("crea la temporada si el nombre está libre", async () => {
       await new TemporadaService().crearTemporada(dto);
 
-      expect(repo.create).toHaveBeenCalledWith(dto);
+      expect(repo.create).toHaveBeenCalledWith(dto, {});
     });
 
     it("rechaza un nombre que ya usa otra temporada activa con 409 (CAT-15)", async () => {

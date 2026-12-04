@@ -74,7 +74,7 @@ export async function descargarComprobantePdf(comprobante: ComprobanteReserva) {
 
     seccion("Reserva", [
         ["Estado", etiquetaEstadoReserva(comprobante.estado)],
-        ...(comprobante.estadoAlojamiento ? [["Alojamiento", textoAlojamiento(comprobante.estadoAlojamiento)]] : []),
+        ...(comprobante.estadoAlojamiento ? [["Alojamiento", textoAlojamiento(comprobante.estadoAlojamiento, comprobante.estado)]] : []),
         ["Titular", `${comprobante.titular.nombre} ${comprobante.titular.apellido}`],
         ["Correo electrónico", comprobante.titular.email],
     ]);

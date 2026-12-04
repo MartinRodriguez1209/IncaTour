@@ -21,3 +21,10 @@ export const leerIdUrl = (valor: unknown, mensaje = "El ID proporcionado no es v
   }
   return id;
 };
+
+/** YYYY-MM-DD de un día que existe: new Date("2027-02-31") no falla, se corre al 3 de marzo */
+export const fechaIsoValida = (valor: unknown): valor is string => {
+  if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor.slice(0, 10))) return false;
+  const d = new Date(valor.slice(0, 10) + "T00:00:00Z");
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === valor.slice(0, 10) && d.getUTCFullYear() < 2200;
+};

@@ -91,6 +91,31 @@ function construirListaHistorial(
     return [...pendientes, ...locales, ...soloServidor];
 }
 
+/** Futura, anterior al inicio o anterior a la llegada de la etapa previa (servidor o cola sin enviar) */
+function validarHoraLlegada(
+    llegada: Date,
+    detalle: DetalleSalidaGuia | null | undefined,
+    pendientes: AvanceOffline[],
+    numeroOrden: number,
+): string | null {
+    if (Number.isNaN(llegada.getTime())) return "Revisá la fecha y la hora de llegada.";
+    if (llegada.getTime() > Date.now() + 60_000) return "La fecha y hora de llegada no puede ser futura.";
+    const inicioReal = detalle?.salida.fechaHoraInicioReal;
+    if (inicioReal) {
+        const inicio = new Date(inicioReal);
+        inicio.setSeconds(0, 0);
+        if (llegada < inicio) return "La fecha y hora de llegada es anterior al inicio de la salida.";
+    }
+    const previas = [
+        ...(detalle?.itinerario ?? [])
+            .filter((e) => e.numeroOrden === numeroOrden - 1 && e.estadoTramo === "COMPLETADO" && e.fechaHoraLlegada)
+            .map((e) => e.fechaHoraLlegada!),
+        ...pendientes.filter((p) => p.numeroOrden === numeroOrden - 1 && p.estadoTramo === "COMPLETADO").map((p) => p.fechaHoraLlegada),
+    ];
+    if (previas.some((f) => llegada < new Date(new Date(f).setSeconds(0, 0)))) return ;
+    return null;
+}
+
 export function VistaAvances({
     salidaActual,
     detalleSalida,
@@ -241,9 +266,21 @@ export function VistaAvances({
             return;
         }
 
-        // Construir ISO Date Time
-        const fechaHoraCombinada = `${datos.fechaLlegada}T${datos.horaLlegada}:00`;
-        const fechaHoraIso = new Date(fechaHoraCombinada).toISOString();
+        // Si no tocó la fecha ni la hora, es "ahora" exacto: la hora de la pantalla era la de cuando se abrió,
+        // y justo después de iniciar quedaba antes del inicio real
+        const llegada =
+            dirtyFields.fechaLlegada || dirtyFields.horaLlegada
+                ? new Date(`${datos.fechaLlegada}T${datos.horaLlegada}:00`)
+                : new Date();
+        const fechaHoraIso = llegada.toISOString();
+
+        // Las mismas reglas de hora que el back: sin señal, un avance que el back rechaza se pierde al sincronizar
+        // y arrastra a los que vienen detrás
+        const errorHora = validarHoraLlegada(llegada, detalleSalida, avancesPendientes, Number(datos.numeroOrden));
+        if (errorHora) {
+            setMensajeFeedback({ orden: siguienteOrdenAviso(), tipo: "error", texto: errorHora });
+            return;
+        }
 
         const etapaActual = etapasDisponibles.find(
             (e) => e.numeroOrden === Number(datos.numeroOrden),

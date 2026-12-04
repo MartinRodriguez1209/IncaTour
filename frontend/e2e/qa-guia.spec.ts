@@ -107,7 +107,7 @@ test("Sin conexión: avance + incidente en cola, recarga con cola pendiente y un
     const antesI = await incidentes();
     const ultima = num(`select coalesce("ultimaEtapaAlcanzada",0) from "Salida" where idsalida=${idsalida}`);
     await context.setOffline(true);
-    await cargarAvance(page, { ...hhmm(2 * 60 * 1000), estado: "DEMORADO" });
+    await cargarAvance(page, { ...hhmm(0), estado: "DEMORADO" });
     await expect(page.getByText(/Sin conexión: el avance se guardó/)).toBeVisible();
     await page.getByRole("button", { name: "Incidentes" }).first().click(); // navegación interna, sin recargar
     await page.locator("textarea").fill("Pasajero con mal de altura leve (offline)");
@@ -137,14 +137,23 @@ test("Sin conexión: avance + incidente en cola, recarga con cola pendiente y un
     expect(num(`select coalesce("ultimaEtapaAlcanzada",0) from "Salida" where idsalida=${idsalida}`)).toBe(ultima);
 });
 
-test("Sin conexión: un avance inválido en cola arrastra a los siguientes (se pierden los dos)", async ({ page, context }) => {
+test("Sin conexión: un avance inválido en cola no arrastra a los siguientes", async ({ page, context }) => {
     await entrar(page, "novedades");
     const ultima = num(`select coalesce("ultimaEtapaAlcanzada",0) from "Salida" where idsalida=${idsalida}`);
     await context.setOffline(true);
-    // la etapa siguiente con fecha de mañana (el formulario no lo impide) y la otra bien
-    const manana = hhmm(-24 * 60 * 60 * 1000);
-    await cargarAvance(page, manana);
-    await cargarAvance(page, hhmm(10 * 60 * 1000));
+    // El formulario ya no deja encolar una hora futura
+    await cargarAvance(page, hhmm(-24 * 60 * 60 * 1000));
+    await expect(page.getByText(/no puede ser futura/)).toBeVisible();
+    // Uno válido entra a la cola; adelante se mete uno inválido a mano (como si viniera de una versión anterior)
+    await cargarAvance(page, hhmm(0)); // vuelve la fecha a hoy: el campo quedó con la de mañana
+    await page.evaluate(({ id, etapa }) => {
+        const clave = `incatour.guia.avances_offline_${id}`;
+        const cola = JSON.parse(localStorage.getItem(clave) ?? "[]");
+        const futuro = new Date(Date.now() + 864e5).toISOString();
+        cola.unshift({ ...cola[0], idLocal: "qa-futuro", numeroOrden: etapa, fechaHoraLlegada: futuro });
+        cola[1].numeroOrden = etapa + 1;
+        localStorage.setItem(clave, JSON.stringify(cola));
+    }, { id: idsalida, etapa: ultima + 1 });
     const enCola = await page.evaluate((id) => JSON.parse(localStorage.getItem(`incatour.guia.avances_offline_${id}`) ?? "[]").length, idsalida);
     await context.setOffline(false);
     await page.reload();
@@ -215,7 +224,7 @@ test("Completar todas las etapas: la salida finaliza y el admin la ve igual", as
     await entrar(page, "novedades");
     const total = num(`select count(*) from "EtapaRuta" e join "Paquete" p on p.idcircuito=e.idcircuito join "Salida" s on s.idpaquete=p.idpaquete where s.idsalida=${idsalida}`);
     for (let i = 0; i < total && sql(`select estado from "Salida" where idsalida=${idsalida}`) === "EN_CURSO"; i++) {
-        await cargarAvance(page, hhmm((total - i) * 60 * 1000));
+        await cargarAvance(page); // sin tocar la hora: es "ahora", siempre después de lo cargado por los tests anteriores
         await page.waitForTimeout(800);
     }
     expect(sql(`select estado from "Salida" where idsalida=${idsalida}`)).toBe("FINALIZADA");

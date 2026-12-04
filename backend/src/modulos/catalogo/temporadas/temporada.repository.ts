@@ -1,4 +1,7 @@
+import { Prisma } from "@prisma/client";
 import { db } from "../../../config/postgresDatabase";
+
+type Cliente = Prisma.TransactionClient | typeof db;
 import { CrearTemporadaDto, ModificarTemporadaDto } from "./temporada.dto";
 
 export class TemporadaRepository {
@@ -15,7 +18,15 @@ export class TemporadaRepository {
     });
   }
 
-  async existeNombre(nombre: string, excluirId?: number) {
+  /** Doble clic: dos altas iguales pasaban los controles a la vez y se insertaban las dos. El lock las pone en fila */
+  async enFila<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>) {
+    return db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(4210)`;
+      return fn(tx);
+    });
+  }
+
+  async existeNombre(nombre: string, excluirId?: number, c: Cliente = db) {
     const where: any = {
       nombre,
       estado: "ACTIVO",
@@ -23,12 +34,12 @@ export class TemporadaRepository {
     if (excluirId) {
       where.idtemporada = { not: excluirId };
     }
-    const count = await db.temporada.count({ where });
+    const count = await c.temporada.count({ where });
     return count > 0;
   }
 
-  async create(data: CrearTemporadaDto) {
-    return db.temporada.create({
+  async create(data: CrearTemporadaDto, c: Cliente = db) {
+    return c.temporada.create({
       data: {
         nombre: data.nombre,
         fechaInicio: data.fechaInicio,
@@ -64,7 +75,7 @@ export class TemporadaRepository {
     return count > 0;
   }
 
-  async existeSolapamiento(fechaInicio: Date, fechaFin: Date, excluirId?: number): Promise<boolean> {
+  async existeSolapamiento(fechaInicio: Date, fechaFin: Date, excluirId?: number, c: Cliente = db): Promise<boolean> {
     const where: any = {
       estado: "ACTIVO",
       fechaInicio: { lte: fechaFin },
@@ -73,7 +84,7 @@ export class TemporadaRepository {
     if (excluirId) {
       where.idtemporada = { not: excluirId };
     }
-    const count = await db.temporada.count({ where });
+    const count = await c.temporada.count({ where });
     return count > 0;
   }
 

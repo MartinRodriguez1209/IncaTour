@@ -189,6 +189,10 @@ export class ReservaService {
       const reembolsado = await this.reembolsarSinFallar(
         pago.transaccionId!, precio.total, dto.idsalida, nroReserva, cliente.usuario.email, error
       );
+      // Un conflicto de negocio (la misma compra enviada dos veces, el pasaporte ya viaja) es 409, no un error del servidor
+      if (error instanceof CustomError && error.statusCode < 500 && reembolsado) {
+        throw CustomError.conflict(`${error.message} El cobro ${pago.transaccionId} fue anulado.`);
+      }
       throw CustomError.internalServerError(
         reembolsado
           ? `No pudimos registrar la reserva. El cobro ${pago.transaccionId} fue anulado; podés reintentar la compra.`

@@ -91,7 +91,7 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                                     Alojamiento
                                 </p>
                                 <p className="mt-1 text-xs font-bold text-navegacion">
-                                    {textoAlojamiento(detalleReserva.estadoAlojamiento)}
+                                    {textoAlojamiento(detalleReserva.estadoAlojamiento, detalleReserva.estado)}
                                 </p>
                             </div>
                             <div>

@@ -216,10 +216,10 @@ export class GestionReservaRepository {
           },
         });
       }
-      // CAT-32: el hotel de bloqueo que aceptó la solicitud recupera las plazas del grupo (uno a solicitud no tiene)
+      // CAT-32: el hotel de bloqueo que aceptó la solicitud recupera las plazas del grupo (uno a solicitud queda en 0)
       if (p.porSolicitudConfirmada && p.idalojamiento) {
         await tx.ocupacion.updateMany({
-          where: { idsalida: p.idsalida, idservicio: p.idalojamiento, tipo: TIPO_SERVICIO.ALOJAMIENTO, plazasLibres: { not: null } },
+          where: { idsalida: p.idsalida, idservicio: p.idalojamiento, tipo: TIPO_SERVICIO.ALOJAMIENTO, cantidad: { gte: p.cantidadPasajeros } },
           data: { cantidad: { decrement: p.cantidadPasajeros } },
         });
       }
