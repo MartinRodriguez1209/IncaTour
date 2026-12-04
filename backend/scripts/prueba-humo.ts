@@ -163,9 +163,16 @@ async function faseC() {
     const [primera, segunda] = opciones?.opcionesContacto ?? [];
     await paso("Rechazar solicitud (CU-34)", "POST", `/solicitudes/${solicitud.idsolicitud}/resolver`, { servicioId: primera?.servicioId, resolucion: "RECHAZADA", motivo: "Sin plazas" });
     const reintento = ((await paso("Solicitudes tras el rechazo", "GET", "/solicitudes")) ?? []).find((s: any) => s.nroSolicitud === `${solicitud.nroSolicitud}-R`);
-    const op2 = await paso("Opciones del reintento (CU-34)", "GET", `/solicitudes/${reintento?.idsolicitud}/opciones`);
-    if (op2?.opcionesContacto?.some((o: any) => o.servicioId === primera?.servicioId)) fallas.push("C El reintento vuelve a ofrecer el hotel rechazado");
-    if (segunda) await paso("Aceptar solicitud (CU-34)", "POST", `/solicitudes/${reintento?.idsolicitud}/resolver`, { servicioId: segunda.servicioId, resolucion: "ACEPTADA" });
+    if (segunda) {
+      const op2 = await paso("Opciones del reintento (CU-34)", "GET", `/solicitudes/${reintento?.idsolicitud}/opciones`);
+      if (op2?.opcionesContacto?.some((o: any) => o.servicioId === primera?.servicioId)) fallas.push("C El reintento vuelve a ofrecer el hotel rechazado");
+      await paso("Aceptar solicitud (CU-34)", "POST", `/solicitudes/${reintento?.idsolicitud}/resolver`, { servicioId: segunda.servicioId, resolucion: "ACEPTADA" });
+    } else if (reintento) {
+      // Solo se ofrecen hoteles a solicitud: con uno solo y ya rechazado, el reintento cae en FA2 (400), no en un 500
+      const r = await llamar("GET", `/solicitudes/${reintento.idsolicitud}/opciones`);
+      console.log(`${r.status === 400 ? "✓" : "✗"} ${r.status} Reintento sin más hoteles: FA2 (CU-34)`);
+      if (r.status !== 400) fallas.push(`C Reintento sin más hoteles → ${r.status} (esperado 400 FA2)`);
+    }
   } else avisos.push("C No hay solicitudes pendientes: no se probó el CU-34");
 
   // Confirmar salida (CU-40): recién después del corte. Se corre el corte para que la venta ya haya cerrado

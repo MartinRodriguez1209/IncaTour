@@ -161,6 +161,7 @@ export class GestionReservaRepository {
     cantidadPasajeros: number;
     permisosEmitidos: boolean;
     alojamientoPorStock: boolean;
+    porSolicitudConfirmada?: boolean; // CAT-32: si el hotel que aceptó es de bloqueo, recupera las plazas
     idalojamiento: number | null; // 12.2: el hotel de la reserva, que recupera las plazas
     salidaEnVenta: boolean;
   }) {
@@ -213,6 +214,13 @@ export class GestionReservaRepository {
             ...(reponerLugares && { stockLocal: { increment: p.cantidadPasajeros } }),
             ...(reponerPlazas && { stockLocalAlojamiento: { increment: p.cantidadPasajeros } }),
           },
+        });
+      }
+      // CAT-32: el hotel de bloqueo que aceptó la solicitud recupera las plazas del grupo (uno a solicitud no tiene)
+      if (p.porSolicitudConfirmada && p.idalojamiento) {
+        await tx.ocupacion.updateMany({
+          where: { idsalida: p.idsalida, idservicio: p.idalojamiento, tipo: TIPO_SERVICIO.ALOJAMIENTO, plazasLibres: { not: null } },
+          data: { cantidad: { decrement: p.cantidadPasajeros } },
         });
       }
       // B10: mientras se vende, las plazas vuelven a las libres del hotel de la reserva

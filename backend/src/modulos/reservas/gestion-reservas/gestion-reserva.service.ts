@@ -155,6 +155,7 @@ export class GestionReservaService {
       cantidadPasajeros: ev.reserva.cantidadPasajeros,
       permisosEmitidos: ev.permisosEmitidos,
       alojamientoPorStock: ev.alojamientoPorStock,
+      porSolicitudConfirmada: ev.reserva.solicitudes.some((s) => s.estado === ESTADO_SOLICITUD.CONFIRMADA),
       idalojamiento: ev.reserva.idalojamiento,
       salidaEnVenta: ev.salidaEnVenta,
     });

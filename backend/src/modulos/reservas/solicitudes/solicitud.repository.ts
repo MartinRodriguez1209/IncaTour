@@ -3,7 +3,7 @@ import { definicionEfectiva } from "../../../shared/definicionPaquete";
 import { CustomError } from "../../../error/CustomError";
 import { ESTADO_ALOJAMIENTO, ESTADO_RESERVA, ESTADO_SOLICITUD, MODALIDAD_BLOQUEO_PLAZAS, TIPO_SERVICIO } from "../../../shared/constantes";
 import { rangosDe } from "../../../shared/ocupacion";
-import { ocupar } from "../../../shared/ocupacion.repository";
+import { disponible, ocupar } from "../../../shared/ocupacion.repository";
 
 export class SolicitudRepository {
   
@@ -78,7 +78,7 @@ export class SolicitudRepository {
   }
 
   // CU-34: Registrar Aceptación (RES-01, RES-05)
-  async resolverComoAceptada(solicitudId: number, reservaId: number, servicioId: number) {
+  async resolverComoAceptada(solicitudId: number, reservaId: number, servicioId: number, conBloqueo = false) {
     return db.$transaction(async (tx) => {
       // RES-05: Validar dentro de la transacción que la solicitud existe
       const solActual = await tx.solicitud.findUnique({
@@ -127,9 +127,29 @@ export class SolicitudRepository {
         }
       });
 
+      const { salida } = solActual.reserva;
+
+      // CAT-32: el hotel garantizado con bloqueo toma las plazas del grupo si las tiene libres en las noches de la salida.
+      // Van con plazasLibres 0: son de esta reserva, no vuelven a la venta, y si cancela la cantidad baja (CU-32)
+      if (conBloqueo && salida) {
+        const rangos = rangosDe(TIPO_SERVICIO.ALOJAMIENTO, salida, definicionEfectiva(salida));
+        const plazas = solActual.cantidadPlazas;
+        if (rangos.length > 0) {
+          if ((await disponible(tx, servicioId, rangos)) < plazas) {
+            throw CustomError.badRequest(`El hotel no tiene ${plazas} plazas libres en las noches de la salida.`);
+          }
+          const sumadas = await tx.ocupacion.updateMany({
+            where: { idsalida: salida.idsalida, idservicio: servicioId, tipo: TIPO_SERVICIO.ALOJAMIENTO, plazasLibres: { not: null } },
+            data: { cantidad: { increment: plazas } },
+          });
+          if (sumadas.count === 0) {
+            await ocupar(tx, { idsalida: salida.idsalida, idservicio: servicioId, tipo: TIPO_SERVICIO.ALOJAMIENTO, rangos, cantidad: plazas, plazasLibres: 0 });
+          }
+        }
+      }
+
       // 4. Si aceptó otro hotel (tras un rechazo -R o salida sin hotel FA3), asociarlo a la salida en Ocupacion
       // para que figure en Confirmar salida (CU-40), el portal del guía (CU-48) y el historial del hotel.
-      const { salida } = solActual.reserva;
       if (salida) {
         const yaAsociado = await tx.ocupacion.count({
           where: { idsalida: salida.idsalida, idservicio: servicioId, tipo: TIPO_SERVICIO.ALOJAMIENTO },

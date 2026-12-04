@@ -27,7 +27,9 @@ test("B8: crear un hotel a solicitud sin plazas funciona y no envía capacidadDi
     await page.goto("/gestion/proveedores");
     const filaAlojamiento = page.locator("tbody tr", { hasText: /ALOJAMIENTO/i }).first();
     await expect(filaAlojamiento).toBeVisible({ timeout: 10_000 });
-    await filaAlojamiento.getByRole("link", { name: /Servicios/i }).click();
+    // Servicios quedó en el menú ⋯ de la fila
+    await filaAlojamiento.getByRole("button", { name: /Más acciones de/ }).click();
+    await page.getByRole("menuitem", { name: "Servicios" }).click();
     await page.waitForURL(/\/gestion\/proveedores\/\d+\/servicios/);
 
     // 3. Abrir el alta de servicio
