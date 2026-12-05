@@ -4,6 +4,7 @@ import { fechaCorta, hoyUTC } from "../../../shared/fechas";
 import { noAptos } from "../../../shared/aptitud";
 import { unaPorServicio } from "../../../shared/ocupacion";
 import { datosVenta } from "../../../shared/ventaAbierta";
+import { salidaRequierePermiso } from "../../../shared/definicionPaquete";
 import { PermisoEmitido, PermisoRechazado, TitularPermiso } from "../../../integraciones/autoridad/autoridad.interface";
 import { obtenerAutoridad } from "../autoridad.wiring";
 import { calcularDotacion } from "../salidas/salida.dotacion";
@@ -40,7 +41,9 @@ export class AsignacionService {
       salida: {
         idsalida, nroSalida: salida.nroSalida, fechaInicio: salida.fechaInicio, fechaFin: salida.fechaFin, estado: salida.estado,
         ultimoDiaVenta: venta.ultimoDiaVenta, ventaAbierta: venta.ventaAbierta,
+        requierePermiso: c.requierePermiso,
       },
+      requierePermiso: c.requierePermiso,
       puedeConfirmar: c.motivoNoConfirmable === null,
       motivoNoConfirmable: c.motivoNoConfirmable,
       pasajerosConfirmados: vendidos,
@@ -77,19 +80,40 @@ export class AsignacionService {
   // porteadoresALiberar: los que el admin elige quitar cuando sobran para lo vendido (decisión 5)
   async confirmarAsignacion(idsalida: number, personalIds?: number[], porteadoresALiberar?: number[]) {
     if (personalIds) await this.asignarPersonalFaltante(idsalida, personalIds);
-    const { salida, sobrantes, dotacion, motivoNoConfirmable, bloqueaPorRecursos, pendientes, faltantes } = await this.prepararConfirmacion(idsalida);
+    const { salida, requierePermiso, sobrantes, dotacion, motivoNoConfirmable, bloqueaPorRecursos, pendientes, faltantes } = await this.prepararConfirmacion(idsalida);
     if (motivoNoConfirmable) {
       // Los alojamientos pendientes y los faltantes son 409, con el detalle para el panel
       throw bloqueaPorRecursos ? CustomError.conflict(motivoNoConfirmable, { reservasSinAlojamiento: pendientes, faltantes }) : CustomError.badRequest(motivoNoConfirmable);
+    }
+
+    const quitados = porteadoresALiberar
+      ? elegirPorteadoresALiberar(salida, dotacion.porteadores, porteadoresALiberar)
+      : await this.sugerirPorteadoresALiberar(salida, dotacion.porteadores);
+
+    // Circuitos de acceso libre (sin permiso nominal): se cierra la venta, se liberan porteadores y plazas de hotel sobrantes
+    if (!requierePermiso) {
+      const salidaActualizada = await this.repository.confirmar({
+        salida,
+        permisos: [],
+        rechazados: [],
+        lugaresPorLiberar: 0,
+        porteadoresQuitados: quitados,
+        reservaDePasajero: new Map(),
+      });
+      return {
+        salida: salidaActualizada,
+        requierePermiso: false,
+        permisosEmitidos: 0,
+        porteadoresLiberados: quitados.length,
+        rechazados: [],
+        lugaresLiberados: 0,
+      };
     }
 
     // SAL-21 (RF-47): el pasajero vencido no va a la autoridad; queda rechazado y el resto sigue.
     // El personal vencido ya frenó la confirmación como no apto (12.3)
     // Los porteadores se asignaron por el máximo (decisión 5): los que sobran para los vendidos se desasignan,
     // no llevan permiso y su lugar se libera con los sobrantes. Quiénes, lo elige el admin
-    const quitados = porteadoresALiberar
-      ? elegirPorteadoresALiberar(salida, dotacion.porteadores, porteadoresALiberar)
-      : await this.sugerirPorteadoresALiberar(salida, dotacion.porteadores);
     const nominaCompleta = armarNomina(salida, salida.personalAsignado.filter((a) => !quitados.includes(a.idpersonal)).map((a) => a.personal));
     const vencidos = nominaCompleta.filter((t) => t.fechaVencimientoPasaporte <= salida.fechaFin);
     const nomina = nominaCompleta.filter((t) => !vencidos.includes(t));
@@ -141,6 +165,7 @@ export class AsignacionService {
 
     return {
       salida: salidaActualizada,
+      requierePermiso: true,
       permisosEmitidos: permisos.length,
       porteadoresLiberados: quitados.length,
       rechazados: rechazados.map((r) => ({
@@ -217,7 +242,10 @@ export class AsignacionService {
     if (!SALIDAS_NO_INICIADAS.includes(salida.estado) || salida.fechaInicio <= hoy) {
       throw CustomError.badRequest("No se puede confirmar una salida que ya inició o no está activa");
     }
-    if (!salida.idbloqueo) throw CustomError.badRequest("La salida no tiene un bloqueo de cupo ante la autoridad");
+    const requierePermiso = salidaRequierePermiso(salida);
+    if (requierePermiso && !salida.idbloqueo) {
+      throw CustomError.badRequest("La salida no tiene un bloqueo de cupo ante la autoridad");
+    }
 
     const vendidos = salida.reservas.reduce((total, r) => total + r.pasajeros.length, 0);
     const { circuito } = salida.paquete;
@@ -251,10 +279,10 @@ export class AsignacionService {
 
     // El cupo ante la autoridad se pidió por el máximo más el personal (decisión 5). CU-38 reemplaza uno por uno,
     // así que lo que sobra son los lugares de pasajeros sin vender
-    const bloqueoInicial = salida.tamanoMaximo + recursos.personal.length;
-    const sobrantes = Math.max(0, salida.tamanoMaximo - vendidos);
+    const bloqueoInicial = requierePermiso ? salida.tamanoMaximo + recursos.personal.length : 0;
+    const sobrantes = requierePermiso ? Math.max(0, salida.tamanoMaximo - vendidos) : 0;
 
-    return { salida, venta, vendidos, dotacion, recursos, faltantes, pendientes, motivoNoConfirmable, bloqueaPorRecursos, bloqueoInicial, sobrantes };
+    return { salida, requierePermiso, venta, vendidos, dotacion, recursos, faltantes, pendientes, motivoNoConfirmable, bloqueaPorRecursos, bloqueoInicial, sobrantes };
   }
 }
 

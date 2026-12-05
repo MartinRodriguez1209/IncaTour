@@ -2,7 +2,7 @@ import { CustomError } from "../../../error/CustomError";
 import { COBERTURA_MINIMA_STOCK, ESTADO, ESTADO_SALIDA, redondear2, SALIDAS_ACTIVAS, SALIDAS_NO_INICIADAS, TIPO_SERVICIO } from "../../../shared/constantes";
 import { codigoDia, diasDe, fechaCorta, hoyUTC } from "../../../shared/fechas";
 import { claveDia, rangosDe, unaPorServicio } from "../../../shared/ocupacion";
-import { armarDefinicionPaquete, DefinicionPaquete, tarifaDeSalida, tarifaVigente } from "../../../shared/definicionPaquete";
+import { armarDefinicionPaquete, DefinicionPaquete, salidaRequierePermiso, tarifaDeSalida, tarifaVigente } from "../../../shared/definicionPaquete";
 import { controlEquipo, FilaEquipo, reglasEquipo, tamanoQueAlcanza } from "../../../shared/equipo";
 import { motivoNoApto, noAptos } from "../../../shared/aptitud";
 import { corteDeVenta, datosVenta, motivoFechaInvalida } from "../../../shared/ventaAbierta";
@@ -46,8 +46,11 @@ export class SalidaService {
   async consultarOpcionesSalida(dto: CrearSalidaDto) {
     const p = await this.prepararSalida(dto);
     const { paquete, totalLugares } = p;
-    // Informativo: si la autoridad no responde, la consulta sigue y el cupo queda sin informar
-    const libres = await obtenerAutoridad().consultarDisponibilidad(dto.fechaInicio).catch(() => null);
+    const requierePermiso = paquete.circuito.requierePermiso ?? true;
+    // Informativo: si la autoridad no responde (o el circuito no requiere permiso), la consulta sigue y el cupo queda sin informar
+    const libres = requierePermiso
+      ? await obtenerAutoridad().consultarDisponibilidad(dto.fechaInicio).catch(() => null)
+      : null;
     const idtransporte = paquete.servicios.find((s) => s.servicio.transporte)?.idservicio ?? null;
     const personal = (rol: string) =>
       p.personal
@@ -56,6 +59,7 @@ export class SalidaService {
         .map((x) => ({ idpersonal: x.idpersonal, nombreCompleto: x.nombreCompleto, rol: x.rol, salidasEnElMes: x.salidasEnElMes }));
     return {
       paquete: { idpaquete: paquete.idpaquete, nombrePaquete: paquete.nombrePaquete, idtransporte, diasCierreVenta: paquete.diasCierreVenta },
+      requierePermiso,
       fechaFin: claveDia(p.fechaFin),
       // B9: si el tren no operara ese día, prepararSalida ya lo rechazó
       tren: p.tren && {
@@ -180,23 +184,28 @@ export class SalidaService {
       );
     }
 
-    // Paso 9: la autoridad va ANTES de la transacción, porque no se puede deshacer con un rollback.
+    // Paso 9: cuando el circuito exige permiso, la autoridad va ANTES de la transacción porque no se deshace con rollback.
     // Decisión 5: el cupo es por el máximo de pasajeros más el personal elegido (con los extras)
+    const requierePermiso = paquete.circuito.requierePermiso ?? true;
     const autoridad = obtenerAutoridad();
-    let bloqueo;
-    try {
-      bloqueo = await autoridad.solicitarBloqueoCupo(dto.fechaInicio, totalLugares);
-    } catch {
-      // FA2
-      throw CustomError.serviceUnavailable(
-        "No fue posible comunicarse con el servicio de la autoridad. Reintentá más tarde"
-      );
-    }
-    if (!bloqueo.aprobado) {
-      // FA1
-      throw CustomError.badRequest(
-        `No hay cupo suficiente: la salida necesita ${totalLugares} lugares y hay ${bloqueo.lugaresDisponibles} disponibles para esa fecha`
-      );
+    let idBloqueo: string | null = null;
+    if (requierePermiso) {
+      let bloqueo;
+      try {
+        bloqueo = await autoridad.solicitarBloqueoCupo(dto.fechaInicio, totalLugares);
+      } catch {
+        // FA2
+        throw CustomError.serviceUnavailable(
+          "No fue posible comunicarse con el servicio de la autoridad. Reintentá más tarde"
+        );
+      }
+      if (!bloqueo.aprobado) {
+        // FA1
+        throw CustomError.badRequest(
+          `No hay cupo suficiente: la salida necesita ${totalLugares} lugares y hay ${bloqueo.lugaresDisponibles} disponibles para esa fecha`
+        );
+      }
+      idBloqueo = bloqueo.idBloqueo;
     }
 
     try {
@@ -205,7 +214,7 @@ export class SalidaService {
         fechaInicio: dto.fechaInicio,
         fechaFin,
         tamanoMaximo: dto.tamanoMaximo,
-        idbloqueo: bloqueo.idBloqueo,
+        idbloqueo: idBloqueo,
         hoteles,
         idtransporte: dto.idtransporte,
         personalIds: dto.personalIds,
@@ -221,9 +230,11 @@ export class SalidaService {
       return { salida: resumen!, dotacion, totalLugares, advertencias };
     } catch (error) {
       // Compensación: la base falló después de bloquear, así que se devuelven los lugares
-      await autoridad
-        .liberarTotalidadCupos(bloqueo.idBloqueo)
-        .catch((e) => console.error(`Compensación fallida: el bloqueo ${bloqueo.idBloqueo} quedó tomado`, e));
+      if (idBloqueo) {
+        await autoridad
+          .liberarTotalidadCupos(idBloqueo)
+          .catch((e) => console.error(`Compensación fallida: el bloqueo ${idBloqueo} quedó tomado`, e));
+      }
       throw error;
     }
   }
@@ -391,8 +402,9 @@ export function resumirSalida(s: SalidaListada, ahora: Date, equipo: DatosEquipo
   const tarifa = tarifaDeSalida(salida, tarifas);
   const totalVendido = redondear2(reservas.reduce((t, r) => t + r.precioCongelado, 0));
   const cantidadPersonal = salida.personalAsignado.length;
+  const requierePermiso = salidaRequierePermiso(s);
   const emitidos = permisos.length + reservas.reduce((t, r) => t + r.permisos.length, 0);
-  const permisosFaltantes = Math.max(0, pasajerosConfirmados + cantidadPersonal - emitidos);
+  const permisosFaltantes = requierePermiso ? Math.max(0, pasajerosConfirmados + cantidadPersonal - emitidos) : 0;
   const guias = salida.personalAsignado.filter((a) => a.personal.rol === ROL_GUIA).map((a) => a.personal.nombreCompleto);
   const hoy = hoyUTC(ahora);
   const venta = datosVenta(salida, hoy); // B4
@@ -465,6 +477,7 @@ export function resumirSalida(s: SalidaListada, ahora: Date, equipo: DatosEquipo
     pasajerosConfirmados,
     cantidadPersonal,
     guias,
+    requierePermiso,
     permisosFaltantes,
     etapaEsperada,
     etapaInformada,

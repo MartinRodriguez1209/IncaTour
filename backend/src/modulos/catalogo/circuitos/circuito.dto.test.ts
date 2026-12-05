@@ -20,6 +20,14 @@ describe("CrearCircuitoDto", () => {
     expect(ModificarCircuitoDto.create({ horasPrimerAvance: 1.5 })[0]).toMatch("entre 1 y 72");
   });
 
+  it("requierePermiso es opcional y booleano al crear y al modificar", () => {
+    expect(CrearCircuitoDto.create(base)[1]?.requierePermiso).toBeUndefined();
+    expect(CrearCircuitoDto.create({ ...base, requierePermiso: false })[1]?.requierePermiso).toBe(false);
+    expect(CrearCircuitoDto.create({ ...base, requierePermiso: "no" })[0]).toBe("requierePermiso debe ser un valor booleano");
+    expect(ModificarCircuitoDto.create({ requierePermiso: false })).toEqual([undefined, expect.objectContaining({ requierePermiso: false })]);
+    expect(ModificarCircuitoDto.create({ requierePermiso: 0 })[0]).toBe("requierePermiso debe ser un valor booleano");
+  });
+
   it("normaliza la dificultad a Baja, Media o Alta sin importar mayúsculas", () => {
     expect(CrearCircuitoDto.create({ ...base, dificultad: "baja" })[1]?.dificultad).toBe("Baja");
     expect(CrearCircuitoDto.create({ ...base, dificultad: "MEDIA" })[1]?.dificultad).toBe("Media");

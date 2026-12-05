@@ -165,9 +165,11 @@ export function FormularioAsignarRecursos({
         equipo,
         reservasSinAlojamiento,
         faltantes,
+        requierePermiso,
         bloqueoInicial,
         lugaresSobrantes,
     } = datos;
+    const sinPermiso = requierePermiso === false;
 
     const hayPersonalNoApto = personal.some((p) => !p.apto);
     const equipoConFalta = equipo.filter((e) => e.falta > 0);
@@ -249,7 +251,9 @@ export function FormularioAsignarRecursos({
                     </span>
                 </div>
                 <p className="mt-1 text-sm text-texto-suave">
-                    Revisá que el personal, los hoteles, el transporte y el equipamiento estén en orden antes de emitir los permisos nominales y liberar lugares sobrantes.
+                    {sinPermiso
+                        ? "Revisá que el personal, los hoteles, el transporte y el equipamiento estén en orden antes de confirmar la salida."
+                        : "Revisá que el personal, los hoteles, el transporte y el equipamiento estén en orden antes de emitir los permisos nominales y liberar lugares sobrantes."}
                 </p>
             </header>
 
@@ -431,21 +435,26 @@ export function FormularioAsignarRecursos({
                         {salidaSinPersonal ? personalElegidoIds.length : personal.length}
                     </p>
                     <p className="text-texto-suave">
-                        Permisos a emitir:{" "}
-                        {pasajerosConfirmados +
-                            (salidaSinPersonal ? personalElegidoIds.length : personal.length) -
-                            (porteadoresSobrantes > 0 ? porteadoresElegidos.length : 0)}
+                        {sinPermiso
+                            ? "Circuito sin permisos nominales"
+                            : `Permisos a emitir: ${
+                                  pasajerosConfirmados +
+                                  (salidaSinPersonal ? personalElegidoIds.length : personal.length) -
+                                  (porteadoresSobrantes > 0 ? porteadoresElegidos.length : 0)
+                              }`}
                     </p>
                 </div>
                 <div className="rounded-control border border-borde bg-slate-50/70 p-3">
                     <span className="font-semibold uppercase tracking-wide text-texto-suave">
-                        Lugares sobrantes
+                        {sinPermiso ? "Autoridad del parque" : "Lugares sobrantes"}
                     </span>
                     <p className="mt-1 text-2xl font-extrabold text-navegacion">
-                        {lugaresSobrantes}
+                        {sinPermiso ? "Acceso libre" : lugaresSobrantes}
                     </p>
                     <p className="text-texto-suave">
-                        Bloqueo inicial: {bloqueoInicial} · se liberan al confirmar
+                        {sinPermiso
+                            ? "No requiere bloqueo de cupo ni permisos"
+                            : `Bloqueo inicial: ${bloqueoInicial} · se liberan al confirmar`}
                     </p>
                 </div>
             </div>
@@ -453,7 +462,7 @@ export function FormularioAsignarRecursos({
             {porteadoresSobrantes > 0 ? (
                 <Alerta tipo="informacion" titulo="Porteadores sobrantes para la venta final">
                     Tenés {porteadoresSobrantes}{" "}
-                    {porteadoresSobrantes === 1 ? "porteador" : "porteadores"} por encima del mínimo requerido para {pasajerosConfirmados} pasajeros. Elegí {porteadoresSobrantes === 1 ? "cuál se libera" : `cuáles ${porteadoresSobrantes} se liberan`}: al confirmar no se emite su permiso y quedan libres para otras salidas. Viene marcado quien tiene más salidas en el mes.
+                    {porteadoresSobrantes === 1 ? "porteador" : "porteadores"} por encima del mínimo requerido para {pasajerosConfirmados} pasajeros. Elegí {porteadoresSobrantes === 1 ? "cuál se libera" : `cuáles ${porteadoresSobrantes} se liberan`}: {sinPermiso ? "al confirmar quedan libres para otras salidas." : "al confirmar no se emite su permiso y quedan libres para otras salidas."} Viene marcado quien tiene más salidas en el mes.
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                         {personal
                             .filter((p) => p.rol === "Porteador")

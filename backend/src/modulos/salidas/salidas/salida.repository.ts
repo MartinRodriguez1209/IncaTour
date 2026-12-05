@@ -23,7 +23,7 @@ export interface DatosNuevaSalida {
   fechaInicio: Date;
   fechaFin: Date;
   tamanoMaximo: number;
-  idbloqueo: string;
+  idbloqueo: string | null;
   hoteles: HotelSalida[]; // B10: en el orden en que la compra los llena; los a solicitud, al final
   idtransporte: number; // B3
   personalIds: number[]; // B3: guías y porteadores
@@ -58,7 +58,7 @@ export class SalidaRepository {
             tarifas: { select: { monto: true, moneda: true, temporada: true } },
             circuito: {
               select: {
-                idcircuito: true, nombreCircuito: true, duracionDias: true, horasPrimerAvance: true, _count: { select: { etapas: true } },
+                idcircuito: true, nombreCircuito: true, duracionDias: true, horasPrimerAvance: true, requierePermiso: true, _count: { select: { etapas: true } },
                 // Para mostrar dónde está el grupo, no solo el número de etapa
                 etapas: { select: { numeroOrden: true, puntoInicio: true, puntoFin: true }, orderBy: { numeroOrden: "asc" } },
               },
@@ -120,8 +120,8 @@ export class SalidaRepository {
     return db.salida.findUnique({
       where: { idsalida },
       select: {
-        idsalida: true, nroSalida: true, estado: true, fechaInicio: true, fechaFin: true,
-        paquete: { select: { nombrePaquete: true } },
+        idsalida: true, nroSalida: true, estado: true, idbloqueo: true, definicionPaquete: true, fechaInicio: true, fechaFin: true,
+        paquete: { select: { nombrePaquete: true, circuito: { select: { requierePermiso: true } } } },
         reservas: {
           where: { estado: { in: [ESTADO_RESERVA.CONFIRMADA, ESTADO_RESERVA.CANCELADA] } },
           select: {

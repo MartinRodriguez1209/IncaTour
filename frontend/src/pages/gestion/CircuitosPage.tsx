@@ -399,6 +399,10 @@ function CircuitosPage() {
                                                           : "etapas cargadas"
                                                   }`
                                                 : "Sin etapas cargadas"}
+                                            {" · "}
+                                            {circuito.requierePermiso === false
+                                                ? "Sin permiso de autoridad"
+                                                : "Con permiso de autoridad"}
                                         </p>
                                     </div>
                                 ),

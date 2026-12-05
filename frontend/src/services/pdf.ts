@@ -277,7 +277,7 @@ export async function descargarManifiestoPdf(nomina: NominaSalida) {
             p.nacionalidad,
             `${formatearFechaUtcCorta(p.vencimientoPasaporte)}${p.pasaporteVenceAntes ? " (vence antes)" : ""}`,
             p.nroReserva,
-            p.nroPermiso ?? "Sin emitir",
+            p.nroPermiso ?? (s.requierePermiso === false ? "No requiere" : "Sin emitir"),
         ]),
         theme: "grid",
         margin: { left: MARGEN, right: MARGEN },

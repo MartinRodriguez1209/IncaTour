@@ -41,6 +41,7 @@ export type DefinicionPaquete = {
   diasDisponibles: string | null;
   diasMinimosReintegro: number | null;
   diasCierreVenta: number; // B4 (undefined en las fotos anteriores: rige Salida.diasCierreVenta)
+  requierePermiso?: boolean; // undefined en las fotos anteriores: rige el circuito o true
   tarifa?: TarifaSalida | null; // 12.5 (null o undefined en las fotos anteriores: rige el paquete vivo)
 };
 
@@ -56,6 +57,7 @@ export interface PaqueteParaDefinicion {
   diasDisponibles: string | null;
   diasMinimosReintegro: number | null;
   diasCierreVenta?: number;
+  circuito?: { requierePermiso?: boolean } | null;
   garantiasEstablecimiento?: {
     idservicio?: number;
     servicio?: { idservicio: number; nombreServicio: string; localidad: string; alojamiento?: { categoria: string } | null } | null;
@@ -99,6 +101,7 @@ export function armarDefinicionPaquete(p: PaqueteParaDefinicion, tarifa: TarifaS
     diasDisponibles: p.diasDisponibles,
     diasMinimosReintegro: p.diasMinimosReintegro,
     diasCierreVenta: p.diasCierreVenta ?? DIAS_CIERRE_VENTA_DEFECTO,
+    requierePermiso: p.circuito?.requierePermiso ?? true,
     tarifa,
   };
 }
@@ -106,6 +109,18 @@ export function armarDefinicionPaquete(p: PaqueteParaDefinicion, tarifa: TarifaS
 /** La definición que rige para una salida: su foto si existe; si no (salida anterior a CAT-05), el paquete vivo. */
 export function definicionEfectiva(salida: { definicionPaquete: unknown; paquete: PaqueteParaDefinicion }): DefinicionPaquete {
   return (salida.definicionPaquete as DefinicionPaquete | null) ?? armarDefinicionPaquete(salida.paquete);
+}
+
+/** Si la salida tramita bloqueo y permisos nominales ante la autoridad (según su foto congelada o su circuito). */
+export function salidaRequierePermiso(s: {
+  idbloqueo?: string | null;
+  definicionPaquete?: unknown;
+  paquete?: { circuito?: { requierePermiso?: boolean } | null } | null;
+}): boolean {
+  const def = s.definicionPaquete as DefinicionPaquete | null | undefined;
+  if (typeof def?.requierePermiso === "boolean") return def.requierePermiso;
+  if (s.idbloqueo) return true;
+  return s.paquete?.circuito?.requierePermiso ?? true;
 }
 
 /** CAT-29: texto de la garantía de alojamiento, sin inventar datos que la definición no tiene. */

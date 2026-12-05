@@ -534,4 +534,34 @@ describe("resumirSalida (CU-35, RF-50 y RF-61)", () => {
     const vencida = resumirSalida(listada({ estado: "EN_CURSO", fechaFin: new Date("2026-11-14"), ...conEquipo }), AHORA);
     expect(vencida.alertas).toContain("DEVOLUCION_PENDIENTE");
   });
+
+  it("en circuitos con requierePermiso=false crea la salida sin llamar a la autoridad y no marca PERMISOS_SIN_CONFIRMAR", async () => {
+    autoridad = actual.autoridad = new AutoridadMock();
+    const espiarBloqueo = vi.spyOn(autoridad, "solicitarBloqueoCupo");
+    repo.buscarPaquete.mockResolvedValue({ ...paquete, circuito: { ...paquete.circuito, requierePermiso: false } });
+    repo.buscarAlojamientos.mockResolvedValue([]);
+    mocksDeAlta();
+
+    await new SalidaService().crearSalida(dto());
+
+    expect(espiarBloqueo).not.toHaveBeenCalled();
+    expect(repo.crearSalida).toHaveBeenCalledWith(
+      expect.objectContaining({
+        idbloqueo: null,
+        definicionPaquete: expect.objectContaining({ requierePermiso: false }),
+      })
+    );
+
+    const proximaSinPermiso = resumirSalida(
+      listada({
+        idbloqueo: null,
+        fechaInicio: new Date("2026-11-18"),
+        definicionPaquete: { requierePermiso: false },
+        reservas: [{ precioCongelado: 500, _count: { pasajeros: 2 }, permisos: [], solicitudes: [] }],
+      }),
+      AHORA
+    );
+    expect(proximaSinPermiso).toMatchObject({ requierePermiso: false, permisosFaltantes: 0 });
+    expect(proximaSinPermiso.alertas).not.toContain("PERMISOS_SIN_CONFIRMAR");
+  });
 });
