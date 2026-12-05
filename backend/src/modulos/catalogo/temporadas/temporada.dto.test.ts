@@ -13,7 +13,7 @@ describe("CrearTemporadaDto", () => {
   });
 
   it.each([
-    [{ nombre: undefined }, "nombre es requerido y debe ser texto"],
+    [{ nombre: undefined }, "nombre es requerido."],
     [{ fechaInicio: undefined }, "fechaInicio es requerida"],
     [{ fechaInicio: "no-fecha" }, "fechaInicio no es una fecha válida"],
     [{ fechaFin: undefined }, "fechaFin es requerida"],

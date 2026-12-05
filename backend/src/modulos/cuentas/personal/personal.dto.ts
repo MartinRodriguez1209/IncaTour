@@ -1,3 +1,4 @@
+import { fechaIsoValida } from "../../../shared/validaciones";
 import { ESTADO, EMAIL_REGEX } from "../../../shared/constantes";
 // Un solo lugar para estos valores: evita errores por tildes o mayúsculas ("Guía" vs "Guia")
 export const ROL_GUIA = "Guía";
@@ -28,25 +29,26 @@ export class CrearPersonalDto {
     if (!nombre || typeof nombre !== "string") return ["El nombre es requerido"];
     nombre = nombre.trim();
     if (nombre.length === 0 || nombre.length > 64) return ["El nombre debe tener entre 1 y 64 caracteres"];
-    const regexLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/;
-    if (!regexLetras.test(nombre)) return ["El nombre solo puede contener letras y espacios"];
+    const regexLetras = /^[\p{L}\s'’-]+$/u;
+    if (!regexLetras.test(nombre)) return ["El nombre solo puede contener letras, espacios, apóstrofos y guiones"];
 
     // Consistencia estricta de Apellido
     if (!apellido || typeof apellido !== "string") return ["El apellido es requerido"];
     apellido = apellido.trim();
     if (apellido.length === 0 || apellido.length > 64) return ["El apellido debe tener entre 1 y 64 caracteres"];
-    if (!regexLetras.test(apellido)) return ["El apellido solo puede contener letras y espacios"];
+    if (!regexLetras.test(apellido)) return ["El apellido solo puede contener letras, espacios, apóstrofos y guiones"];
 
     if (!nroPasaporte || typeof nroPasaporte !== "string") return ["El número de pasaporte es requerido"];
     nroPasaporte = nroPasaporte.trim();
     if (!nroPasaporte) return ["El número de pasaporte es requerido"];
+    if (nroPasaporte.length > 20) return ["El número de pasaporte no puede superar los 20 caracteres"];
 
     if (!nacionalidad || typeof nacionalidad !== "string") return ["La nacionalidad es requerida"];
     nacionalidad = nacionalidad.trim();
 
     if (!fechaVencimientoPasaporte) return ["La fecha de vencimiento del pasaporte es requerida"];
     const fechaPasaporte = new Date(fechaVencimientoPasaporte);
-    if (isNaN(fechaPasaporte.getTime())) return ["La fecha proporcionada no es válida"];
+    if (!fechaIsoValida(fechaVencimientoPasaporte)) return ["La fecha proporcionada no es válida"];
 
     if (!rolOperativo || ![ROL_GUIA, ROL_PORTEADOR].includes(rolOperativo)) {
       return [`El rol operativo debe ser '${ROL_GUIA}' o '${ROL_PORTEADOR}'`];
@@ -73,6 +75,9 @@ export class CrearPersonalDto {
 
       if (typeof contrasenia !== "string") return ["La contraseña debe ser una cadena de texto"];
       if (contrasenia.length < 8) return ["La contraseña debe tener como mínimo 8 caracteres"];
+      // bcrypt solo mira los primeros 72 bytes: más largas, dos contraseñas distintas pasarían como la misma
+      if (!contrasenia.trim()) return ["La contraseña no puede ser solo espacios"];
+      if (Buffer.byteLength(contrasenia, "utf8") > 72) return ["La contraseña no puede superar los 72 caracteres"];
     } else {
       email = undefined;
       contrasenia = undefined;
@@ -86,7 +91,7 @@ export class CrearPersonalDto {
 
     if (!fechaHabilitacion) return ["La fecha de la habilitación es requerida para un guía"];
     const fechaHab = new Date(fechaHabilitacion);
-    if (isNaN(fechaHab.getTime())) return ["La fecha de habilitación no es válida"];
+    if (!fechaIsoValida(fechaHabilitacion)) return ["La fecha de habilitación no es válida"];
 
     return [
       undefined,
@@ -144,7 +149,7 @@ export class ModificarPersonalDto {
     if (rol !== undefined || rolOperativo !== undefined) return ["El rol no se puede modificar"];
     if (estado !== undefined) return ["El estado se cambia con la baja (CU-25)"];
 
-    const [e1, nombreCompleto] = texto(obj.nombreCompleto, "nombreCompleto", /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/);
+    const [e1, nombreCompleto] = texto(obj.nombreCompleto, "nombreCompleto", /^[\p{L}\s'’-]+$/u);
     if (e1) return [e1];
     const [e2, nroPasaporte] = texto(obj.nroPasaporte, "nroPasaporte");
     if (e2) return [e2];
@@ -170,13 +175,13 @@ const texto = (valor: unknown, campo: string, formato?: RegExp): [string | undef
   if (typeof valor !== "string" || valor.trim().length === 0 || valor.trim().length > 128) {
     return [`${campo} debe ser un texto de 1 a 128 caracteres`];
   }
-  if (formato && !formato.test(valor.trim())) return [`${campo} solo puede contener letras y espacios`];
+  if (formato && !formato.test(valor.trim())) return [`${campo} solo puede contener letras, espacios, apóstrofos y guiones`];
   return [undefined, valor.trim()];
 };
 
 const fecha = (valor: unknown, campo: string): [string | undefined, Date?] => {
   if (valor === undefined) return [undefined];
   const f = new Date(String(valor));
-  if (typeof valor !== "string" || isNaN(f.getTime())) return [`${campo} debe ser una fecha válida (AAAA-MM-DD)`];
+  if (!fechaIsoValida(valor)) return [`${campo} debe ser una fecha válida (AAAA-MM-DD)`];
   return [undefined, f];
 };

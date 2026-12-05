@@ -33,9 +33,13 @@ export class SalidaService {
   }
 
   private async listar(salidas: SalidaListada[]) {
-    const equipo = await this.repository.cargarEquipoDe(salidas);
+    const [equipo, cobrado] = await Promise.all([
+      this.repository.cargarEquipoDe(salidas),
+      this.repository.cobradoPorSalida(salidas.map((s) => s.idsalida)),
+    ]);
     const ahora = new Date();
-    return salidas.map((s) => resumirSalida(s, ahora, equipo));
+    // totalVendido es lo cobrado menos lo reembolsado (incluye lo retenido de canceladas sin reintegro), como Reportes
+    return salidas.map((s) => ({ ...resumirSalida(s, ahora, equipo), totalVendido: redondear2(cobrado.get(s.idsalida) ?? 0) }));
   }
 
   // CU-36 pasos 4 a 7: dotación, total de lugares y lo que se puede elegir (hotel, transporte, personal), con el equipo controlado

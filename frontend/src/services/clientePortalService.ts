@@ -14,7 +14,7 @@ import {
 // CU-27: Registrarse como cliente (POST /api/clientes)
 // ============================================================================
 
-const soloLetrasYEspaciosRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+const soloLetrasYEspaciosRegex = /^[\p{L}\s'’-]+$/u;
 
 export const esquemaRegistroCliente = z
     .object({
@@ -25,7 +25,7 @@ export const esquemaRegistroCliente = z
             .max(64, "El nombre debe tener entre 1 y 64 caracteres.")
             .regex(
                 soloLetrasYEspaciosRegex,
-                "El nombre solo puede contener letras y espacios.",
+                "El nombre solo puede contener letras, espacios, apóstrofos y guiones.",
             ),
         apellido: z
             .string()
@@ -34,7 +34,7 @@ export const esquemaRegistroCliente = z
             .max(64, "El apellido debe tener entre 1 y 64 caracteres.")
             .regex(
                 soloLetrasYEspaciosRegex,
-                "El apellido solo puede contener letras y espacios.",
+                "El apellido solo puede contener letras, espacios, apóstrofos y guiones.",
             ),
         email: z
             .string()
@@ -147,7 +147,7 @@ export const esquemaModificarCliente = z.object({
         .max(64, "El nombre debe tener entre 1 y 64 caracteres.")
         .regex(
             soloLetrasYEspaciosRegex,
-            "El nombre solo puede contener letras y espacios.",
+            "El nombre solo puede contener letras, espacios, apóstrofos y guiones.",
         ),
     apellido: z
         .string()
@@ -156,7 +156,7 @@ export const esquemaModificarCliente = z.object({
         .max(64, "El apellido debe tener entre 1 y 64 caracteres.")
         .regex(
             soloLetrasYEspaciosRegex,
-            "El apellido solo puede contener letras y espacios.",
+            "El apellido solo puede contener letras, espacios, apóstrofos y guiones.",
         ),
     email: z
         .string()

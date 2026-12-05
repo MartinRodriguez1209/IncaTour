@@ -138,10 +138,9 @@ export class ReservaRepository {
       for (const p of d.pasajeros) {
         const pasajeroDb = await tx.pasajero.upsert({
           where: { nroPasaporte: p.nroPasaporte.trim() },
-          update: { 
-            // FIX RES-20: Ahora sí actualizamos, porque el servicio ya validó
-            // que estos datos sean más recientes que los que teníamos.
-            nacionalidad: p.nacionalidad,
+          update: {
+            // RES-20: solo se renueva el vencimiento (el servicio ya validó que sea más nuevo). Nombre y nacionalidad
+            // no se tocan: el pasajero es compartido entre reservas y otro cliente no puede cambiarlos
             fechaVencimientoPasaporte: new Date(p.fechaVencimientoPasaporte)
           },
           create: {

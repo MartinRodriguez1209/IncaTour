@@ -142,13 +142,14 @@ export class SolicitudService {
       if (servicio.alojamiento.modalidadConfirmacion === MODALIDAD_BLOQUEO_PLAZAS && !paquete.establecimiento) {
         throw CustomError.badRequest("Solo se puede aceptar un hotel a solicitud: los de bloqueo de plazas se eligen al crear la salida.");
       }
-      const rechazadosIds = solicitud.reserva.solicitudes
-        .flatMap((s) => s.gestiones)
-        .filter((g) => g.resultado === "Rechazada")
-        .map((g) => g.idservicio);
-      if (rechazadosIds.includes(dto.servicioId)) {
-        throw CustomError.badRequest("El servicio ya fue rechazado anteriormente para esta reserva.");
-      }
+    }
+    // Un hotel que ya rechazó no se acepta ni se vuelve a rechazar (cada rechazo abría otra solicitud -R sin fin)
+    const rechazadosIds = solicitud.reserva.solicitudes
+      .flatMap((s) => s.gestiones)
+      .filter((g) => g.resultado === "Rechazada")
+      .map((g) => g.idservicio);
+    if (rechazadosIds.includes(dto.servicioId)) {
+      throw CustomError.badRequest("El servicio ya fue rechazado anteriormente para esta reserva.");
     }
 
     const reservaId = solicitud.idreserva;

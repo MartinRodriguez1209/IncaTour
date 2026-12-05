@@ -44,10 +44,10 @@ describe("CrearSalidaDto", () => {
     expect(dto?.fechaInicio.toISOString().slice(0, 10)).toBe("2026-11-15");
   });
 
-  it("tamanoMaximo entre 1 y 100", () => {
+  it("tamanoMaximo entre 1 y 40", () => {
     const conTamano = (tamanoMaximo: number) => CrearSalidaDto.create({ ...base, fechaInicio: "2026-11-15", tamanoMaximo })[0];
-    expect(conTamano(101)).toMatch("entre 1 y 100");
-    expect(conTamano(100)).toBeUndefined();
+    expect(conTamano(41)).toMatch("entre 1 y 40");
+    expect(conTamano(40)).toBeUndefined();
   });
 
   it("rechaza fechas que no empiezan con AAAA-MM-DD", () => {

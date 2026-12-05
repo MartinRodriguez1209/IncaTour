@@ -10,7 +10,7 @@ const { repo, actual } = vi.hoisted(() => ({
   // Repositorio falso: sin base de datos, controlamos qué devuelve y si falla
   repo: {
     buscarPaquete: vi.fn(), buscarAlojamientos: vi.fn(), crearSalida: vi.fn(), buscarTransportes: vi.fn(),
-    buscarPersonalLibre: vi.fn(), buscarPersonal: vi.fn(), cargarEquipoDe: vi.fn(),
+    buscarPersonalLibre: vi.fn(), buscarPersonal: vi.fn(), cargarEquipoDe: vi.fn(), cobradoPorSalida: vi.fn(),
   },
   actual: { autoridad: null as unknown },
 }));
@@ -60,6 +60,7 @@ const mocksDeAlta = () => {
   repo.buscarPersonalLibre.mockResolvedValue(PERSONAL);
   repo.buscarPersonal.mockResolvedValue(PERSONAL);
   repo.cargarEquipoDe.mockResolvedValue(equipoVacio);
+  repo.cobradoPorSalida.mockResolvedValue(new Map());
   repo.crearSalida.mockResolvedValue(creada);
 };
 

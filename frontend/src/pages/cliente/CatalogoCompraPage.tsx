@@ -44,6 +44,20 @@ type CompraGuardada = {
     pasajeros: PasajeroFormulario[];
 };
 
+/** "Desde": lo más barato que hoy se puede comprar (salidas a la venta con lugar); sin salidas, la tarifa más baja */
+function precioDesde(p: PaqueteCatalogoPublico): { precio: number; moneda: string } | null {
+    const aLaVenta = (p.salidasDisponibles ?? []).filter(
+        (s) => s.ventaAbierta !== false && s.stockLocal > 0 && s.precioPersona != null,
+    );
+    if (aLaVenta.length > 0) {
+        const s = aLaVenta.reduce((min, x) => (x.precioPersona! < min.precioPersona! ? x : min));
+        return { precio: s.precioPersona!, moneda: s.moneda ?? p.precios[0]?.moneda ?? "USD" };
+    }
+    if (p.precios.length === 0) return null;
+    const t = p.precios.reduce((min, x) => (x.precio < min.precio ? x : min));
+    return { precio: t.precio, moneda: t.moneda };
+}
+
 function leerCompraGuardada(): CompraGuardada | null {
     try {
         const crudo = sessionStorage.getItem(CLAVE_COMPRA_GUARDADA);
@@ -625,10 +639,10 @@ function CatalogoCompraPage() {
         if (fechaDesde || fechaHasta) {
             if (!(p.salidasDisponibles ?? []).some(salidaEnRango)) return false;
         }
-        // El mismo precio "desde" que muestra la tarjeta: la tarifa más baja del paquete
+        // El mismo precio "desde" que muestra la tarjeta
         if (precioMinimo || precioMaximo) {
-            if (p.precios.length === 0) return false;
-            const desde = Math.min(...p.precios.map((t) => t.precio));
+            const desde = precioDesde(p)?.precio;
+            if (desde === undefined) return false;
             if (precioMinimo && desde < Number(precioMinimo)) return false;
             if (precioMaximo && desde > Number(precioMaximo)) return false;
         }
@@ -1728,13 +1742,7 @@ function CatalogoCompraPage() {
                                 const urlPortada = resolverUrlImagenPaquete(
                                     galeria[0],
                                 );
-                                const tarifaMinima = paquete.precios.reduce(
-                                    (min, actual) =>
-                                        actual.precio < min.precio
-                                            ? actual
-                                            : min,
-                                    paquete.precios[0],
-                                );
+                                const tarifaMinima = precioDesde(paquete);
                                 const salidasConCupo = (
                                     paquete.salidasDisponibles ?? []
                                 )
@@ -1899,15 +1907,7 @@ function CatalogoCompraPage() {
                                 paqueteDetalle.circuito.dias +
                                 paqueteDetalle.nochesAlojamiento.previas +
                                 paqueteDetalle.nochesAlojamiento.posteriores;
-                            const tarifaMinimaDetalle =
-                                paqueteDetalle.precios &&
-                                paqueteDetalle.precios.length > 0
-                                    ? paqueteDetalle.precios.reduce(
-                                          (min, p) =>
-                                              p.precio < min.precio ? p : min,
-                                          paqueteDetalle.precios[0],
-                                      )
-                                    : null;
+                            const tarifaMinimaDetalle = precioDesde(paqueteDetalle);
 
                             return (
                                 <>

@@ -1,3 +1,4 @@
+import { fechaIsoValida } from "./validaciones";
 // CAT-13: validación de query params numéricos / de fecha (vacío = sin filtro)
 export const enteroOpcional = (valor: any, nombre: string): [string | undefined, (number | undefined)?] => {
   if (valor === undefined || valor === "") return [undefined, undefined];
@@ -8,7 +9,7 @@ export const enteroOpcional = (valor: any, nombre: string): [string | undefined,
 
 export const fechaOpcionalQuery = (valor: any, nombre: string): [string | undefined, (string | undefined)?] => {
   if (valor === undefined || valor === "") return [undefined, undefined];
-  if (typeof valor !== "string" || isNaN(new Date(valor).getTime())) {
+  if (!fechaIsoValida(valor)) {
     return [`${nombre} no es una fecha válida (usá YYYY-MM-DD).`];
   }
   return [undefined, valor];

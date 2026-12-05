@@ -93,8 +93,9 @@ export class ReservaService {
           // Si la fecha tipeada es vieja o igual, pisamos el request con la de la BD 
           // para no corromper el historial por errores de tipeo.
           p.fechaVencimientoPasaporte = guardado.fechaVencimientoPasaporte.toISOString();
-          p.nacionalidad = guardado.nacionalidad;
         }
+        // La nacionalidad no cambia nunca desde una compra: el pasajero es compartido y la pisaba en reservas ajenas
+        p.nacionalidad = guardado.nacionalidad;
         // Si fechaTipeada > guardado... lo dejamos intacto para que Prisma lo actualice (Renovación)
       }
 

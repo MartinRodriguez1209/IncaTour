@@ -1,3 +1,4 @@
+import { CustomError } from "../../../error/CustomError";
 import { Prisma } from "@prisma/client";
 import { db } from "../../../config/postgresDatabase";
 import { ESTADO_RESERVA, ESTADO_SALIDA } from "../../../shared/constantes";
@@ -136,6 +137,10 @@ export class GuiaRepository {
           where: { idsalida_claveCliente: { idsalida: p.idsalida, claveCliente: p.claveCliente } },
           include,
         });
+        // Misma clave con otro contenido no es un reenvío: se avisa en vez de descartar el nuevo en silencio
+        if (incidente.descripcion !== p.descripcion || incidente.nivelGravedad !== p.nivelGravedad || incidente.tipoIncidente !== p.tipoIncidente) {
+          throw CustomError.conflict("Ya hay otro incidente registrado con esta clave. Volvé a cargarlo.");
+        }
         return { incidente, nuevo: false };
       }
       throw e;
