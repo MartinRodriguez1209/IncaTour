@@ -1,6 +1,9 @@
 // Las fechas date-only (inicio de salida, vencimientos) se guardan a 00:00Z.
 // Para compararlas con "hoy" hay que usar el día calendario local a 00:00Z, no new Date().
 
+// El "día local" es el de Argentina aunque el servidor corra en otra zona (se puede pisar con TZ en el entorno)
+process.env.TZ ??= "America/Argentina/Buenos_Aires";
+
 // BE-01: hoy a las 00:00 UTC, tomando el día local
 export const hoyUTC = (ahora = new Date()) => {
   return new Date(Date.UTC(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()));
