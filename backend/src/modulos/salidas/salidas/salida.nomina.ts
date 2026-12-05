@@ -1,12 +1,15 @@
 import { ESTADO_RESERVA, redondear2 } from "../../../shared/constantes";
+import { salidaRequierePermiso } from "../../../shared/definicionPaquete";
 // Punto 6: quiénes viajan en una salida, para buscarlos y armar el manifiesto
 export type SalidaConNomina = {
   idsalida: number;
   nroSalida: string;
   estado: string;
+  idbloqueo?: string | null;
+  definicionPaquete?: unknown;
   fechaInicio: Date;
   fechaFin: Date;
-  paquete: { nombrePaquete: string };
+  paquete: { nombrePaquete: string; circuito?: { requierePermiso?: boolean } | null };
   reservas: {
     nroReserva: string;
     estado: string;
@@ -50,6 +53,7 @@ export function armarNomina(s: SalidaConNomina) {
       idsalida: s.idsalida,
       nroSalida: s.nroSalida,
       estado: s.estado,
+      requierePermiso: salidaRequierePermiso(s),
       paquete: s.paquete.nombrePaquete,
       fechaInicio: s.fechaInicio.toISOString(),
       fechaFin: s.fechaFin.toISOString(),

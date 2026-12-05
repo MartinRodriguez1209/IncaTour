@@ -285,6 +285,7 @@ model Circuito {
   minimoGuias           Int
   parametrosPorteadores String?
   horasPrimerAvance     Int         @default(12) // alerta SIN_AVANCES: horas desde el inicio sin el primer avance
+  requierePermiso       Boolean     @default(true) // false en circuitos de acceso libre (ej. Salkantay, Ausangate)
   estado                String      @default("ACTIVO")
   etapas                EtapaRuta[]
   paquetes              Paquete[]

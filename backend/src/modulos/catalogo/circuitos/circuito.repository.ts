@@ -64,6 +64,7 @@ export class CircuitoRepository {
         minimoGuias: data.minimoGuias,
         parametrosPorteadores: data.parametrosPorteadores ?? null,
         ...(data.horasPrimerAvance !== undefined && { horasPrimerAvance: data.horasPrimerAvance }),
+        ...(data.requierePermiso !== undefined && { requierePermiso: data.requierePermiso }),
         estado: "ACTIVO",
       },
       include: { etapas: true },
@@ -80,6 +81,7 @@ export class CircuitoRepository {
         ...(data.minimoGuias !== undefined && { minimoGuias: data.minimoGuias }),
         ...(data.parametrosPorteadores !== undefined && { parametrosPorteadores: data.parametrosPorteadores }),
         ...(data.horasPrimerAvance !== undefined && { horasPrimerAvance: data.horasPrimerAvance }),
+        ...(data.requierePermiso !== undefined && { requierePermiso: data.requierePermiso }),
       },
       include: { etapas: true },
     });

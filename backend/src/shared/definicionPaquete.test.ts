@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { armarDefinicionPaquete, definicionEfectiva, tarifaDeSalida, textoGarantia } from "./definicionPaquete";
+import { armarDefinicionPaquete, definicionEfectiva, salidaRequierePermiso, tarifaDeSalida, textoGarantia } from "./definicionPaquete";
 
 const paquete = {
   condiciones: "Sin reembolso a menos de 30 días",
@@ -40,8 +40,15 @@ describe("armarDefinicionPaquete (CAT-05)", () => {
       diasDisponibles: "L-M-X",
       diasMinimosReintegro: 15,
       diasCierreVenta: 2,
+      requierePermiso: true,
       tarifa: null,
     });
+  });
+
+  it("respeta requierePermiso congelado en la foto y usa fallback en salidas anteriores", () => {
+    expect(salidaRequierePermiso({ definicionPaquete: { requierePermiso: false }, paquete: { circuito: { requierePermiso: true } } })).toBe(false);
+    expect(salidaRequierePermiso({ idbloqueo: "BLQ-1", definicionPaquete: null })).toBe(true);
+    expect(salidaRequierePermiso({ idbloqueo: null, definicionPaquete: null, paquete: { circuito: { requierePermiso: false } } })).toBe(false);
   });
 
   it("sin garantía por establecimiento ni servicios: establecimiento null y servicios vacíos", () => {

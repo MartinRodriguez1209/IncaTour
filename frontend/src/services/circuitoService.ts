@@ -44,6 +44,7 @@ export const esquemaCircuito = z.object({
         .trim()
         .max(200, "Los parámetros no pueden superar los 200 caracteres.")
         .optional(),
+    requierePermiso: z.boolean(),
 });
 
 export type DatosCircuito = z.infer<typeof esquemaCircuito>;
@@ -72,6 +73,7 @@ export type Circuito = {
     minimoGuias: number;
     horasPrimerAvance: number;
     parametrosPorteadores?: string | null;
+    requierePermiso?: boolean;
     estado: "ACTIVO" | "INACTIVO";
     etapas?: EtapaCircuito[];
 };

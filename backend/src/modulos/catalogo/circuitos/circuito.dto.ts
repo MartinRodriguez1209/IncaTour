@@ -23,12 +23,13 @@ export class CrearCircuitoDto {
     public minimoGuias: number,
     public parametrosPorteadores?: string,
     public horasPrimerAvance?: number,
+    public requierePermiso?: boolean,
   ) {}
 
   public static create(obj: { [key: string]: any }): [string | undefined, CrearCircuitoDto?] {
     if (!obj || typeof obj !== "object") return ["El cuerpo de la petición es requerido"];
 
-    const { nombreCircuito, duracionDias, dificultad, minimoGuias, parametrosPorteadores, horasPrimerAvance } = obj;
+    const { nombreCircuito, duracionDias, dificultad, minimoGuias, parametrosPorteadores, horasPrimerAvance, requierePermiso } = obj;
 
     if (!nombreCircuito) return ["nombreCircuito es requerido"];
     if (typeof nombreCircuito !== "string") return ["nombreCircuito debe ser un texto"];
@@ -55,8 +56,11 @@ export class CrearCircuitoDto {
     }
     const errorHoras = errorHorasPrimerAvance(horasPrimerAvance);
     if (errorHoras) return [errorHoras];
+    if (requierePermiso !== undefined && typeof requierePermiso !== "boolean") {
+      return ["requierePermiso debe ser un valor booleano"];
+    }
 
-    return [undefined, new CrearCircuitoDto(nombreCircuito, duracionDias, dificultadNormalizada, minimoGuias, parametrosPorteadores, horasPrimerAvance)];
+    return [undefined, new CrearCircuitoDto(nombreCircuito, duracionDias, dificultadNormalizada, minimoGuias, parametrosPorteadores, horasPrimerAvance, requierePermiso)];
   }
 }
 
@@ -68,15 +72,16 @@ export class ModificarCircuitoDto {
     public minimoGuias?: number,
     public parametrosPorteadores?: string,
     public horasPrimerAvance?: number,
+    public requierePermiso?: boolean,
   ) {}
 
   public static create(obj: { [key: string]: any }): [string | undefined, ModificarCircuitoDto?] {
     if (!obj || typeof obj !== "object") return ["El cuerpo de la petición es requerido"];
 
-    let { nombreCircuito, duracionDias, dificultad, minimoGuias, parametrosPorteadores, horasPrimerAvance } = obj;
+    let { nombreCircuito, duracionDias, dificultad, minimoGuias, parametrosPorteadores, horasPrimerAvance, requierePermiso } = obj;
 
     // Al menos un campo debe venir
-    if (!nombreCircuito && duracionDias === undefined && !dificultad && minimoGuias === undefined && parametrosPorteadores === undefined && horasPrimerAvance === undefined) {
+    if (!nombreCircuito && duracionDias === undefined && !dificultad && minimoGuias === undefined && parametrosPorteadores === undefined && horasPrimerAvance === undefined && requierePermiso === undefined) {
       return ["Debe enviar al menos un campo para modificar"];
     }
 
@@ -109,8 +114,11 @@ export class ModificarCircuitoDto {
     }
     const errorHoras = errorHorasPrimerAvance(horasPrimerAvance);
     if (errorHoras) return [errorHoras];
+    if (requierePermiso !== undefined && typeof requierePermiso !== "boolean") {
+      return ["requierePermiso debe ser un valor booleano"];
+    }
 
-    return [undefined, new ModificarCircuitoDto(nombreCircuito, duracionDias, dificultad, minimoGuias, parametrosPorteadores, horasPrimerAvance)];
+    return [undefined, new ModificarCircuitoDto(nombreCircuito, duracionDias, dificultad, minimoGuias, parametrosPorteadores, horasPrimerAvance, requierePermiso)];
   }
 }
 

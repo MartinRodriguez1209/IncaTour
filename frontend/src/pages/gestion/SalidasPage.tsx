@@ -208,6 +208,7 @@ function SalidasPage() {
     const [resultadoAsignacion, setResultadoAsignacion] = useState<{
         idsalida: number;
         nroSalida: string;
+        requierePermiso?: boolean;
         permisosEmitidos: number;
         rechazados: PermisoRechazadoAsignacion[];
         lugaresLiberados: number;
@@ -580,6 +581,7 @@ function SalidasPage() {
                     setResultadoAsignacion({
                         idsalida,
                         nroSalida: resultado.salida?.nroSalida ?? nroSalida,
+                        requierePermiso: resultado.requierePermiso,
                         permisosEmitidos: resultado.permisosEmitidos,
                         rechazados: resultado.rechazados,
                         lugaresLiberados: resultado.lugaresLiberados,
@@ -683,6 +685,12 @@ function SalidasPage() {
             salidaParaAsignar.pasajerosConfirmados ??
             0;
         const totalNomina = pasajeros + cantPersonal;
+        const sinPermiso =
+            (datosAsignacion?.requierePermiso ??
+                salidaParaAsignar.requierePermiso) === false;
+        if (sinPermiso) {
+            return `¿Confirmás la salida ${salidaParaAsignar.nroSalida}? Viajarán ${pasajeros} pasajeros y ${cantPersonal} de personal (circuito sin permisos ante la autoridad) y la salida quedará Confirmada.`;
+        }
         return `¿Confirmás la salida ${salidaParaAsignar.nroSalida}? Se solicitará la emisión de ${totalNomina} permisos nominales ante la autoridad (${pasajeros} pasajeros y ${cantPersonal} de personal que viaja), se liberarán los lugares sobrantes del bloqueo y la salida quedará Confirmada.`;
     }, [salidaParaAsignar, payloadConfirmarAsignacion, datosAsignacion]);
 
@@ -1672,31 +1680,43 @@ function SalidasPage() {
                         <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-emerald-200/70 text-xs">
                             <div className="rounded bg-emerald-100/60 p-2.5">
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                                    Permisos emitidos
+                                    Permisos
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
-                                    {resultadoAsignacion.permisosEmitidos}{" "}
-                                    {resultadoAsignacion.permisosEmitidos === 1
-                                        ? "permiso nominal"
-                                        : "permisos nominales"}
+                                    {resultadoAsignacion.requierePermiso === false
+                                        ? "No requiere"
+                                        : `${resultadoAsignacion.permisosEmitidos} ${
+                                              resultadoAsignacion.permisosEmitidos === 1
+                                                  ? "permiso nominal"
+                                                  : "permisos nominales"
+                                          }`}
                                 </p>
                                 <p className="text-xs text-emerald-800 mt-0.5">
-                                    Emitidos ante la autoridad gubernamental
+                                    {resultadoAsignacion.requierePermiso === false
+                                        ? "Circuito de acceso libre"
+                                        : "Emitidos ante la autoridad gubernamental"}
                                 </p>
                             </div>
 
                             <div className="rounded bg-emerald-100/60 p-2.5">
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                                    Lugares liberados
+                                    {resultadoAsignacion.requierePermiso === false
+                                        ? "Bloqueo de cupo"
+                                        : "Lugares liberados"}
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
-                                    {resultadoAsignacion.lugaresLiberados}{" "}
-                                    {resultadoAsignacion.lugaresLiberados === 1
-                                        ? "lugar liberado"
-                                        : "lugares liberados"}
+                                    {resultadoAsignacion.requierePermiso === false
+                                        ? "Sin bloqueo"
+                                        : `${resultadoAsignacion.lugaresLiberados} ${
+                                              resultadoAsignacion.lugaresLiberados === 1
+                                                  ? "lugar liberado"
+                                                  : "lugares liberados"
+                                          }`}
                                 </p>
                                 <p className="text-xs text-emerald-800 mt-0.5">
-                                    Cupos sobrantes devueltos del bloqueo
+                                    {resultadoAsignacion.requierePermiso === false
+                                        ? "No interviene la autoridad del parque"
+                                        : "Cupos sobrantes devueltos del bloqueo"}
                                 </p>
                             </div>
 

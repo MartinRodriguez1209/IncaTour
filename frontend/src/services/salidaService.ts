@@ -99,6 +99,7 @@ export type SalidaApi = {
     pasajerosConfirmados: number;
     cantidadPersonal: number;
     guias: string[];
+    requierePermiso?: boolean;
     permisosFaltantes: number;
     etapaEsperada: number | null;
     etapaInformada: number | null;
@@ -229,6 +230,7 @@ export type OpcionesSalidaDto = {
         diasCierreVenta: number;
     };
     fechaFin: string;
+    requierePermiso?: boolean;
     tamanoMaximo: number;
     dotacion: DotacionOpciones;
     totalLugares: number;
@@ -363,6 +365,7 @@ export type PanelConfirmacion = {
     equipo: EquipoConfirmacionItem[];
     reservasSinAlojamiento: string[];
     faltantes: string[];
+    requierePermiso?: boolean;
     bloqueoInicial: number;
     lugaresSobrantes: number;
 };
@@ -398,6 +401,7 @@ export type PermisoRechazadoAsignacion = {
 
 export type DatosResultadoConfirmarAsignacion = {
     salida: { idsalida: number; nroSalida: string; estado: string };
+    requierePermiso?: boolean;
     permisosEmitidos: number;
     rechazados: PermisoRechazadoAsignacion[];
     lugaresLiberados: number;
@@ -411,6 +415,7 @@ type RespuestaConfirmarAsignacionApi = {
 
 export type ResultadoConfirmarAsignacion = {
     salida: { idsalida: number; nroSalida: string; estado: string };
+    requierePermiso?: boolean;
     permisosEmitidos: number;
     rechazados: PermisoRechazadoAsignacion[];
     lugaresLiberados: number;
@@ -897,6 +902,7 @@ export async function confirmarAsignacion(
 
     return {
         salida: respuesta.data.salida,
+        requierePermiso: respuesta.data.requierePermiso,
         permisosEmitidos: respuesta.data.permisosEmitidos,
         rechazados: respuesta.data.rechazados ?? [],
         lugaresLiberados: respuesta.data.lugaresLiberados,
@@ -1523,7 +1529,7 @@ export type PasajeroNomina = {
     estadoPermiso: string | null;
 };
 export type NominaSalida = {
-    salida: { idsalida: number; nroSalida: string; estado: string; paquete: string; fechaInicio: string; fechaFin: string };
+    salida: { idsalida: number; nroSalida: string; estado: string; requierePermiso?: boolean; paquete: string; fechaInicio: string; fechaFin: string };
     pasajeros: PasajeroNomina[];
     canceladas: { nroReserva: string; titular: string; emailTitular: string; cantidadPasajeros: number; reembolsado: number }[];
 };

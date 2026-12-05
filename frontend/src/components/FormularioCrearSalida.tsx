@@ -745,7 +745,11 @@ function FormularioCrearSalida({
                                 <span className="font-semibold uppercase tracking-wide text-texto-suave">
                                     Cupo autoridad del parque
                                 </span>
-                                {opciones.cupoAutoridad === null ? (
+                                {opciones.requierePermiso === false ? (
+                                    <p className="mt-1 font-semibold text-emerald-700">
+                                        No requiere permiso (acceso libre)
+                                    </p>
+                                ) : opciones.cupoAutoridad === null ? (
                                     <p className="mt-1 font-semibold text-amber-800">
                                         No verificado (se validará al confirmar)
                                     </p>

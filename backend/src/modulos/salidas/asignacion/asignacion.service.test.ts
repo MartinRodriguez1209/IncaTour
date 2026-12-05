@@ -29,7 +29,7 @@ const bus = { idservicio: 7, tipo: "TRANSPORTE", servicio: { nombreServicio: "Bu
 
 // Salida de 8 lugares con 4 del personal (asignado al crearla): bloqueo 12. Vendidos 3 → sobran 5.
 // Hoy es 01/11 y el corte de 25 días ya pasó: se puede confirmar
-const salida = (bloqueo: string, pasajeros = [pasajero(1), pasajero(2), pasajero(3)], extra: Record<string, unknown> = {}) => ({
+const salida = (bloqueo: string | null, pasajeros = [pasajero(1), pasajero(2), pasajero(3)], extra: Record<string, unknown> = {}) => ({
   idsalida: 2, nroSalida: "SAL-2026-002", estado: "PUBLICADA", idbloqueo: bloqueo, tamanoMaximo: 8, diasCierreVenta: 25,
   fechaInicio: INICIO, fechaFin: FIN, stockLocalAlojamiento: 5, definicionPaquete: null, personalAsignado: equipo, ocupaciones: [bus],
   paquete: { circuito: { minimoGuias: 2, parametrosPorteadores: "1 por cada 2 pasajeros" } },
@@ -288,5 +288,26 @@ describe("AsignacionService.confirmarAsignacion (CU-40)", () => {
     });
 
     await expect(new AsignacionService().confirmarAsignacion(2)).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it("en salidas sin permiso (requierePermiso=false) confirma sin idbloqueo ni llamadas a la autoridad y libera porteadores sobrantes", async () => {
+    const emitir = vi.spyOn(autoridad, "solicitarEmisionNominal");
+    const liberar = vi.spyOn(autoridad, "liberarLugaresSobrantes");
+    repo.buscarSalida.mockResolvedValue(
+      salida(null, undefined, {
+        definicionPaquete: { requierePermiso: false },
+        paquete: { circuito: { minimoGuias: 2, parametrosPorteadores: "1 por cada 2 pasajeros", requierePermiso: false } },
+      })
+    );
+    repo.confirmar.mockResolvedValue({ idsalida: 2, nroSalida: "SAL-2", estado: "CERRADA" });
+
+    const panel = await new AsignacionService().obtenerPanelAsignacion(2);
+    expect(panel).toMatchObject({ requierePermiso: false, puedeConfirmar: true, bloqueoInicial: 0, lugaresSobrantes: 0 });
+
+    const r = await new AsignacionService().confirmarAsignacion(2);
+    expect(emitir).not.toHaveBeenCalled();
+    expect(liberar).not.toHaveBeenCalled();
+    expect(r).toMatchObject({ requierePermiso: false, permisosEmitidos: 0, rechazados: [], lugaresLiberados: 0 });
+    expect(repo.confirmar).toHaveBeenCalledWith(expect.objectContaining({ permisos: [], rechazados: [], lugaresPorLiberar: 0 }));
   });
 });

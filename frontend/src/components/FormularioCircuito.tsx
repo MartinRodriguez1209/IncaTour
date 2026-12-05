@@ -40,6 +40,7 @@ function valoresPorDefecto(circuito?: Circuito | null): DatosCircuito {
         minimoGuias: circuito?.minimoGuias ?? 1,
         horasPrimerAvance: circuito?.horasPrimerAvance ?? 12,
         parametrosPorteadores: circuito?.parametrosPorteadores ?? "",
+        requierePermiso: circuito?.requierePermiso ?? true,
     };
 }
 
@@ -377,6 +378,22 @@ function FormularioCircuito({
                                     {errors.parametrosPorteadores.message}
                                 </span>
                             ) : null}
+                        </label>
+
+                        <label className="flex items-start gap-3 rounded-control border border-borde bg-fondo/40 p-3.5 text-sm text-texto md:col-span-2">
+                            <input
+                                type="checkbox"
+                                {...register("requierePermiso")}
+                                className="mt-0.5 h-4 w-4 rounded border-borde text-marca focus:ring-marca"
+                            />
+                            <span className="grid gap-0.5">
+                                <span className="font-semibold">
+                                    Requiere bloqueo de cupo y permiso nominal ante la autoridad
+                                </span>
+                                <span className="text-xs text-texto-suave">
+                                    Activo para rutas reguladas como el Camino Inca. Desmarcalo en senderos de acceso libre (ej. Salkantay, Ausangate o Lares).
+                                </span>
+                            </span>
                         </label>
                     </div>
                 ) : (

@@ -133,7 +133,9 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
                                                     {p.emailTitular}
                                                 </a>
                                             </td>
-                                            <td className="px-3 py-2.5 text-texto-suave">{p.nroPermiso ?? "Sin emitir"}</td>
+                                            <td className="px-3 py-2.5 text-texto-suave">
+                                                {p.nroPermiso ?? (data.salida.requierePermiso === false ? "No requiere" : "Sin emitir")}
+                                            </td>
                                         </tr>
                                     ))}
                                     {visibles.length === 0 ? (
