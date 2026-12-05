@@ -112,7 +112,7 @@ function validarHoraLlegada(
             .map((e) => e.fechaHoraLlegada!),
         ...pendientes.filter((p) => p.numeroOrden === numeroOrden - 1 && p.estadoTramo === "COMPLETADO").map((p) => p.fechaHoraLlegada),
     ];
-    if (previas.some((f) => llegada < new Date(new Date(f).setSeconds(0, 0)))) return ;
+    if (previas.some((f) => llegada < new Date(new Date(f).setSeconds(0, 0)))) return "La fecha y hora de llegada es anterior a la de la etapa previa.";
     return null;
 }
 
