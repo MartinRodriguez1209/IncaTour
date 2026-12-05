@@ -18,6 +18,15 @@ export interface INotificador {
     motivo: string | null
   ): Promise<boolean>;
 
+  // Baja individual de un pasajero manteniendo confirmada la reserva grupal
+  enviarEmailBajaPasajero(
+    email: string,
+    nroReserva: string,
+    nombrePasajero: string,
+    montoAReintegrar: number,
+    motivo: string | null
+  ): Promise<boolean>;
+
   // CU-37: aviso al titular cuando la empresa cancela la salida (motivo, reintegro y salidas alternativas)
   enviarEmailCancelacionSalida(
     email: string,

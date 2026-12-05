@@ -462,6 +462,78 @@ export async function confirmarCancelacionReserva(params: {
 }
 
 // ============================================================================
+// Baja individual de un pasajero en reserva grupal
+// ============================================================================
+
+export type ResumenBajaPasajero = {
+    idreserva: number;
+    nroReserva: string;
+    pasajero: {
+        idpasajero: number;
+        nombreCompleto: string;
+        nroPasaporte: string;
+    };
+    cantidadPasajerosActual: number;
+    cantidadPasajerosRestantes: number;
+    importePasajero: number;
+    montoAReintegrar: number;
+    nuevoPrecioCongelado: number;
+    condicionAplicada: string;
+    permisoEmitido: boolean;
+    lugarVuelveALaVenta: boolean;
+    advertencia: string | null;
+};
+
+export type ResultadoBajaPasajero = {
+    idreserva: number;
+    nroReserva: string;
+    estado: EstadoReservaCliente;
+    pasajeroDadoDeBaja: {
+        idpasajero: number;
+        nombreCompleto: string;
+        nroPasaporte: string;
+    };
+    cantidadPasajerosRestantes: number;
+    nuevoPrecioCongelado: number;
+    lugarVuelveALaVenta: boolean;
+    reembolso: {
+        idreembolso: number;
+        montoReembolsado: number;
+        motivo: string;
+        condicionAplicada: string | null;
+        fechaReembolso: string;
+        nota: string;
+    };
+};
+
+export async function consultarLiquidacionBajaPasajero(
+    idreserva: number,
+    idpasajero: number,
+): Promise<ResumenBajaPasajero> {
+    const res = await solicitarApi<{ data: ResumenBajaPasajero }>(
+        `/reservas/${idreserva}/pasajeros/${idpasajero}/cancelacion`,
+    );
+    return res.data;
+}
+
+export async function confirmarBajaPasajero(params: {
+    idreserva: number;
+    idpasajero: number;
+    motivo?: string;
+}): Promise<{ mensaje: string; data: ResultadoBajaPasajero }> {
+    const motivoLimpio = params.motivo?.trim();
+    return solicitarApi<{ mensaje: string; data: ResultadoBajaPasajero }>(
+        `/reservas/${params.idreserva}/pasajeros/${params.idpasajero}/cancelar`,
+        {
+            method: "POST",
+            body: JSON.stringify(
+                motivoLimpio ? { motivo: motivoLimpio } : {},
+            ),
+        },
+    );
+}
+
+// ============================================================================
 // CU-47: Publicar reseña (GET /api/resenias/historial-reservas y POST /api/resenias)
 // ============================================================================
 
@@ -549,6 +621,8 @@ export const clavesPortalCliente = {
         ["cliente-detalle-reserva", idreserva] as const,
     liquidacionCancelacion: (idreserva: number | null) =>
         ["cliente-liquidacion-cancelacion", idreserva] as const,
+    liquidacionBajaPasajero: (idreserva: number | null, idpasajero: number | null) =>
+        ["cliente-liquidacion-baja-pasajero", idreserva, idpasajero] as const,
     historialResenias: ["cliente-historial-resenias"] as const,
 };
 
@@ -629,6 +703,54 @@ export function useConfirmarCancelacionReserva() {
             });
             queryClient.invalidateQueries({
                 queryKey: ["solicitudes"],
+            });
+            queryClient.invalidateQueries({
+                queryKey: ["reportes"],
+            });
+        },
+    });
+}
+
+export function useLiquidacionBajaPasajero(
+    idreserva: number | null,
+    idpasajero: number | null,
+) {
+    return useQuery({
+        queryKey: clavesPortalCliente.liquidacionBajaPasajero(idreserva, idpasajero),
+        queryFn: () => consultarLiquidacionBajaPasajero(idreserva!, idpasajero!),
+        enabled: idreserva !== null && idreserva > 0 && idpasajero !== null && idpasajero > 0,
+        retry: false,
+    });
+}
+
+export function useConfirmarBajaPasajero() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: confirmarBajaPasajero,
+        onSuccess: (_res, variables) => {
+            queryClient.invalidateQueries({
+                queryKey: ["cliente-mis-reservas"],
+            });
+            queryClient.invalidateQueries({
+                queryKey: clavesPortalCliente.detalleReserva(variables.idreserva),
+            });
+            queryClient.invalidateQueries({
+                queryKey: ["reservas-gestion"],
+            });
+            queryClient.invalidateQueries({
+                queryKey: ["salidas"],
+            });
+            queryClient.invalidateQueries({
+                queryKey: ["pasajeros-salida"],
+            });
+            queryClient.invalidateQueries({
+                queryKey: clavesCatalogoCompra.catalogo,
+            });
+            queryClient.invalidateQueries({
+                queryKey: ["solicitudes"],
+            });
+            queryClient.invalidateQueries({
+                queryKey: ["reportes"],
             });
         },
     });

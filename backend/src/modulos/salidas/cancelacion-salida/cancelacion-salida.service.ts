@@ -37,7 +37,7 @@ export class CancelacionSalidaService {
         nroReserva: r.nroReserva,
         titular: `${r.cliente.usuario.nombre} ${r.cliente.usuario.apellido}`,
         cantidadPasajeros: r.cantidadPasajeros,
-        abonado: redondear2(r.pagos.reduce((a, p) => a + p.monto, 0)),
+        abonado: this.saldoReserva(r),
       })),
       totalAReembolsar: this.totalAbonado(salida),
       permisosQuePasanAPerdido: permisosEmitidos,
@@ -147,7 +147,14 @@ export class CancelacionSalidaService {
     return salida;
   }
 
+  private saldoReserva(r: SalidaParaCancelar["reservas"][number]) {
+    const pagado = r.pagos.reduce((a, p) => a + p.monto, 0);
+    const yaReintegrado = (r.reembolsos ?? []).reduce((a, x) => a + x.montoReembolsado, 0);
+    const neto = redondear2(Math.max(0, pagado - yaReintegrado));
+    return r.precioCongelado != null ? Math.min(r.precioCongelado, neto) : neto;
+  }
+
   private totalAbonado(salida: SalidaParaCancelar) {
-    return redondear2(salida.reservas.reduce((acc, r) => acc + r.pagos.reduce((a, p) => a + p.monto, 0), 0));
+    return redondear2(salida.reservas.reduce((acc, r) => acc + this.saldoReserva(r), 0));
   }
 }

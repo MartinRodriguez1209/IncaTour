@@ -48,4 +48,19 @@ describe("NotificadorSmtp", () => {
     expect(html).toContain("ACCIDENTE");
     expect(html).toContain("Caída en tramo rocoso");
   });
+
+  it("arma el mail de constancia de baja individual de pasajero", async () => {
+    await notificador.enviarEmailBajaPasajero("ana@x.com", "RES-2", "Pedro Gómez", 250, "Viaje laboral");
+
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "ana@x.com",
+        subject: "Constancia de baja de pasajero en la reserva RES-2",
+      })
+    );
+    const { html } = sendMail.mock.calls.at(-1)![0];
+    expect(html).toContain("Pedro Gómez");
+    expect(html).toContain("$250.00");
+    expect(html).toContain("Viaje laboral");
+  });
 });

@@ -52,7 +52,11 @@ export class ReporteRepository {
         reserva: {
           select: {
             nroReserva: true,
+            cantidadPasajeros: true,
+            precioCongelado: true,
+            precioPaquetePorPersona: true,
             pagos: { select: { monto: true, estadoTransaccion: true } },
+            reembolsos: { select: { idreembolso: true, motivo: true } },
             salida: paqueteDeSalida,
           },
         },

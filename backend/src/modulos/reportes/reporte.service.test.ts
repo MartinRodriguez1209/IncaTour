@@ -79,6 +79,32 @@ describe("ReporteService", () => {
     expect(r.porOrigen).toEqual(expect.arrayContaining([expect.objectContaining({ nombre: "Administrador", cantidad: 1 })]));
   });
 
+  it("cancelaciones: en una baja individual toma el importe de ese pasajero y no el pago de todo el grupo", async () => {
+    repo.reembolsosDelPeriodo.mockResolvedValue([
+      {
+        idreembolso: 1,
+        montoReembolsado: 500,
+        motivo: "Baja de pasajero Ana Gómez (BB222222): Lesión",
+        condicionAplicada: "100%",
+        fechaReembolso: new Date("2026-03-01"),
+        usuario: { rol: "CLIENTE" },
+        reserva: {
+          nroReserva: "RES-GRUPO",
+          cantidadPasajeros: 2,
+          precioCongelado: 1000,
+          precioPaquetePorPersona: 500,
+          pagos: [pago(1500)],
+          reembolsos: [{ idreembolso: 1, motivo: "Baja de pasajero Ana Gómez (BB222222): Lesión" }],
+          salida: { nroSalida: "SAL", fechaInicio: new Date(), paquete: { nombrePaquete: "Clásico" } },
+        },
+      },
+    ]);
+
+    const r = await new ReporteService().cancelaciones(filtros);
+
+    expect(r.resumen).toEqual({ cancelaciones: 1, sinReintegro: 0, abonado: 500, reintegrado: 500, retenido: 0 });
+  });
+
   it("solicitudes: historial con reintentos y tasa de aceptación por hotel", async () => {
     const gestion = (idservicio: number, resultado: string, motivoRechazo: string | null) => ({
       idservicio, resultado, motivoRechazo, fechaRespuesta: new Date("2026-03-02"),

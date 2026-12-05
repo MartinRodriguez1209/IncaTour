@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { X } from "lucide-react";
+import Alerta from "./Alerta";
 import Boton from "./Boton";
 import EstadoListado from "./EstadoListado";
 import Modal from "./Modal";
+import ModalBajaPasajero from "./ModalBajaPasajero";
 import {
     estilosEstadoReserva,
     etiquetaEstadoReserva,
@@ -24,12 +27,23 @@ type Props = {
 
 /** Detalle completo de una reserva (CU-31: GET /api/reservas/:idreserva). Lo usan el cliente y el administrador. */
 function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
+    const [pasajeroEnBaja, setPasajeroEnBaja] = useState<{
+        idpasajero: number;
+        nombreCompleto: string;
+    } | null>(null);
+    const [avisoBaja, setAvisoBaja] = useState<string | null>(null);
+
     const {
         data: detalleReserva,
         isLoading: cargandoDetalle,
         isError: errorDetalle,
         error: objErrorDetalle,
     } = useDetalleMiReserva(idreserva);
+
+    const admiteBajaIndividual =
+        Boolean(detalleReserva) &&
+        reservaAdmiteCancelacion(detalleReserva!) &&
+        detalleReserva!.pasajeros.length > 1;
 
     return (
         <Modal onCerrar={onCerrar} etiquetaId="modal-detalle-reserva-titulo" tamano="lg" className="p-6">
@@ -70,6 +84,10 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                     />
                 ) : (
                     <>
+                        {avisoBaja ? (
+                            <Alerta tipo="exito">{avisoBaja}</Alerta>
+                        ) : null}
+
                         {/* RESUMEN GENERAL */}
                         <div className="grid gap-3 rounded-control border border-borde bg-fondo/50 p-4 sm:grid-cols-5">
                             <div>
@@ -250,7 +268,7 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                                                 key={
                                                     pasajero.idpasajero
                                                 }
-                                                className="flex items-center justify-between rounded border border-borde bg-fondo/30 p-2.5"
+                                                className="flex flex-wrap items-center justify-between gap-2 rounded border border-borde bg-fondo/30 p-2.5"
                                             >
                                                 <div>
                                                     <p className="font-bold text-navegacion">
@@ -271,12 +289,28 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                                                         }
                                                     </p>
                                                 </div>
-                                                <div className="text-right">
+                                                <div className="flex items-center gap-2">
                                                     <span className="rounded-full bg-marca-suave px-2 py-0.5 text-xs font-bold text-marca-oscura">
                                                         {permiso
-                                                            ? `${permiso.estadoTramite} (${permiso.nroPermiso})`
+                                                            ? `${permiso.estadoTramite}${permiso.nroPermiso ? ` (${permiso.nroPermiso})` : ""}`
                                                             : "No emitido"}
                                                     </span>
+                                                    {admiteBajaIndividual ? (
+                                                        <button
+                                                            type="button"
+                                                            aria-label={`Dar de baja a ${pasajero.nombreCompleto}`}
+                                                            onClick={() => {
+                                                                setAvisoBaja(null);
+                                                                setPasajeroEnBaja({
+                                                                    idpasajero: pasajero.idpasajero,
+                                                                    nombreCompleto: pasajero.nombreCompleto,
+                                                                });
+                                                            }}
+                                                            className="cursor-pointer rounded-control border border-peligro/30 bg-white px-2.5 py-1 text-xs font-semibold text-peligro transition hover:bg-peligro/10"
+                                                        >
+                                                            Dar de baja
+                                                        </button>
+                                                    ) : null}
                                                 </div>
                                             </div>
                                         );
@@ -386,6 +420,19 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                     Entendido
                 </Boton>
             </div>
+
+            {pasajeroEnBaja ? (
+                <ModalBajaPasajero
+                    idreserva={idreserva}
+                    idpasajero={pasajeroEnBaja.idpasajero}
+                    nombrePasajero={pasajeroEnBaja.nombreCompleto}
+                    onCerrar={() => setPasajeroEnBaja(null)}
+                    onExito={(mensaje) => {
+                        setPasajeroEnBaja(null);
+                        setAvisoBaja(mensaje);
+                    }}
+                />
+            ) : null}
         </Modal>
     );
 }
