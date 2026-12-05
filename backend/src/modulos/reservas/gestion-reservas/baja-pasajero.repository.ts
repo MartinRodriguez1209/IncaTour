@@ -122,10 +122,11 @@ export class BajaPasajeroRepository {
           },
         });
       }
-      // CAT-32: el hotel de bloqueo que aceptó la solicitud recupera la plaza del pasajero dado de baja
+      // CAT-32: el hotel de bloqueo que aceptó la solicitud recupera la plaza del pasajero dado de baja.
+      // Esas plazas se guardan con plazasLibres null (ver resolverComoAceptada); uno a solicitud queda en 0 y no se toca
       if (p.porSolicitudConfirmada && p.idalojamiento) {
         await tx.ocupacion.updateMany({
-          where: { idsalida: p.idsalida, idservicio: p.idalojamiento, tipo: TIPO_SERVICIO.ALOJAMIENTO, plazasLibres: { not: null } },
+          where: { idsalida: p.idsalida, idservicio: p.idalojamiento, tipo: TIPO_SERVICIO.ALOJAMIENTO, cantidad: { gte: 1 } },
           data: { cantidad: { decrement: 1 } },
         });
       }
