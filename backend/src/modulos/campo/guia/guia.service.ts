@@ -156,6 +156,10 @@ export class GuiaService {
     }
 
     if (dto.fechaHoraLlegada > new Date()) throw CustomError.badRequest("La fecha y hora de llegada no puede ser futura");
+    // Un COMPLETADO o un DEMORADO no puede quedar antes del último aviso de la misma etapa
+    if (ultimoDeLaEtapa?.fechaHoraLlegada && dto.fechaHoraLlegada < alMinuto(ultimoDeLaEtapa.fechaHoraLlegada)) {
+      throw CustomError.badRequest(`La llegada no puede ser anterior al último aviso de la etapa ${dto.numeroOrden}`);
+    }
     if (dto.fechaHoraLlegada < inicioAlMinuto(s)) {
       throw CustomError.badRequest("La fecha y hora de llegada es anterior al inicio de la salida");
     }

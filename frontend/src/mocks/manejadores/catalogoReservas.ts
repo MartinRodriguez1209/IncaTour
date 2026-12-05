@@ -408,7 +408,7 @@ export const manejadoresCatalogoReservas = [
         const email = body.email?.trim().toLowerCase() ?? "";
         const contrasenia = body.contrasenia ?? "";
 
-        const letrasRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+        const letrasRegex = /^[\p{L}\s'’-]+$/u;
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!email || !emailRegex.test(email)) {
@@ -425,13 +425,13 @@ export const manejadoresCatalogoReservas = [
         }
         if (!nombre || nombre.length > 64 || !letrasRegex.test(nombre)) {
             return HttpResponse.json(
-                { error: "El nombre solo puede contener letras y espacios" },
+                { error: "El nombre solo puede contener letras, espacios, apóstrofos y guiones" },
                 { status: 400 },
             );
         }
         if (!apellido || apellido.length > 64 || !letrasRegex.test(apellido)) {
             return HttpResponse.json(
-                { error: "El apellido solo puede contener letras y espacios" },
+                { error: "El apellido solo puede contener letras, espacios, apóstrofos y guiones" },
                 { status: 400 },
             );
         }
@@ -578,7 +578,7 @@ export const manejadoresCatalogoReservas = [
             );
         }
 
-        const letrasRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+        const letrasRegex = /^[\p{L}\s'’-]+$/u;
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (nombre !== undefined) {
@@ -590,7 +590,7 @@ export const manejadoresCatalogoReservas = [
             }
             if (!letrasRegex.test(nombre)) {
                 return HttpResponse.json(
-                    { error: "El nombre solo puede contener letras y espacios" },
+                    { error: "El nombre solo puede contener letras, espacios, apóstrofos y guiones" },
                     { status: 400 },
                 );
             }
@@ -606,7 +606,7 @@ export const manejadoresCatalogoReservas = [
             if (!letrasRegex.test(apellido)) {
                 return HttpResponse.json(
                     {
-                        error: "El apellido solo puede contener letras y espacios",
+                        error: "El apellido solo puede contener letras, espacios, apóstrofos y guiones",
                     },
                     { status: 400 },
                 );

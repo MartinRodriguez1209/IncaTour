@@ -7,7 +7,7 @@ export const rolesPersonal = ["Guía", "Porteador"] as const;
 export type RolPersonal = (typeof rolesPersonal)[number];
 export type EstadoPersonal = "ACTIVO" | "INACTIVO";
 
-const regexSoloLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/;
+const regexSoloLetras = /^[\p{L}\s'’-]+$/u;
 
 export function esFechaFuturaOVigente(valor: string): boolean {
     const partes = valor.slice(0, 10).split("-").map(Number);
@@ -26,13 +26,13 @@ export const esquemaCrearPersonal = z
             .trim()
             .min(1, "El nombre es obligatorio.")
             .max(64, "El nombre debe tener entre 1 y 64 caracteres.")
-            .regex(regexSoloLetras, "El nombre solo puede contener letras y espacios."),
+            .regex(regexSoloLetras, "El nombre solo puede contener letras, espacios, apóstrofos y guiones."),
         apellido: z
             .string()
             .trim()
             .min(1, "El apellido es obligatorio.")
             .max(64, "El apellido debe tener entre 1 y 64 caracteres.")
-            .regex(regexSoloLetras, "El apellido solo puede contener letras y espacios."),
+            .regex(regexSoloLetras, "El apellido solo puede contener letras, espacios, apóstrofos y guiones."),
         email: z.string().trim().optional(),
         contrasenia: z.string().optional(),
         nroPasaporte: z.string().trim().min(1, "El número de pasaporte es obligatorio.").max(40),
@@ -115,7 +115,7 @@ export const esquemaModificarPersonal = z.object({
         .trim()
         .min(1, "El nombre completo es obligatorio.")
         .max(128, "El nombre completo debe tener entre 1 y 128 caracteres.")
-        .regex(regexSoloLetras, "El nombre completo solo puede contener letras y espacios."),
+        .regex(regexSoloLetras, "El nombre completo solo puede contener letras, espacios, apóstrofos y guiones."),
     nroPasaporte: z.string().trim().min(1, "El número de pasaporte es obligatorio.").max(40),
     nacionalidad: z.string().trim().min(1, "La nacionalidad es obligatoria.").max(64),
     fechaVencimientoPasaporte: z

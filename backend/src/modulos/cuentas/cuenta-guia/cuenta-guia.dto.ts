@@ -1,3 +1,4 @@
+import { fechaIsoValida } from "../../../shared/validaciones";
 import { ESTADO } from "../../../shared/constantes";
 
 // Hoy solo los guías tienen cuenta de acceso (los porteadores no, CU-23): el único rol de cuenta es GUIA.
@@ -57,11 +58,14 @@ export class CrearCuentaGuiaDto {
 
     if (!contrasenia || typeof contrasenia !== "string") return ["La contraseña es requerida"];
     if (contrasenia.length < 8) return ["La contraseña debe tener como mínimo 8 caracteres"];
+    // bcrypt solo mira los primeros 72 bytes: más largas, dos contraseñas distintas pasarían como la misma
+    if (!contrasenia.trim()) return ["La contraseña no puede ser solo espacios"];
+    if (Buffer.byteLength(contrasenia, "utf8") > 72) return ["La contraseña no puede superar los 72 caracteres"];
 
     let fechaHab: Date | undefined;
     if (fechaHabilitacion !== undefined && fechaHabilitacion !== null) {
       fechaHab = new Date(fechaHabilitacion);
-      if (isNaN(fechaHab.getTime())) return ["La fecha de habilitación no es válida"];
+      if (!fechaIsoValida(fechaHabilitacion)) return ["La fecha de habilitación no es válida"];
     }
 
     if (nroHabilitacion !== undefined && nroHabilitacion !== null) {
@@ -104,19 +108,19 @@ export class ModificarCuentaGuiaDto {
       return ["No se envió ningún dato para modificar la cuenta de guía"];
     }
 
-    const regexLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/;
+    const regexLetras = /^[\p{L}\s'’-]+$/u;
     if (nombre !== undefined) {
       if (typeof nombre !== "string") return ["El nombre debe ser una cadena de texto"];
       nombre = nombre.trim();
       if (nombre.length === 0 || nombre.length > 64) return ["El nombre debe tener entre 1 y 64 caracteres"];
-      if (!regexLetras.test(nombre)) return ["El nombre solo puede contener letras y espacios"];
+      if (!regexLetras.test(nombre)) return ["El nombre solo puede contener letras, espacios, apóstrofos y guiones"];
     }
 
     if (apellido !== undefined) {
       if (typeof apellido !== "string") return ["El apellido debe ser una cadena de texto"];
       apellido = apellido.trim();
       if (apellido.length === 0 || apellido.length > 64) return ["El apellido debe tener entre 1 y 64 caracteres"];
-      if (!regexLetras.test(apellido)) return ["El apellido solo puede contener letras y espacios"];
+      if (!regexLetras.test(apellido)) return ["El apellido solo puede contener letras, espacios, apóstrofos y guiones"];
     }
 
     if (email !== undefined) {
@@ -129,12 +133,15 @@ export class ModificarCuentaGuiaDto {
     if (contrasenia !== undefined) {
       if (typeof contrasenia !== "string") return ["La contraseña debe ser una cadena de texto"];
       if (contrasenia.length < 8) return ["La contraseña debe tener como mínimo 8 caracteres"];
+      // bcrypt solo mira los primeros 72 bytes: más largas, dos contraseñas distintas pasarían como la misma
+      if (!contrasenia.trim()) return ["La contraseña no puede ser solo espacios"];
+      if (Buffer.byteLength(contrasenia, "utf8") > 72) return ["La contraseña no puede superar los 72 caracteres"];
     }
 
     let fechaHab: Date | undefined;
     if (fechaHabilitacion !== undefined && fechaHabilitacion !== null) {
       fechaHab = new Date(fechaHabilitacion);
-      if (isNaN(fechaHab.getTime())) return ["La fecha de habilitación no es válida"];
+      if (!fechaIsoValida(fechaHabilitacion)) return ["La fecha de habilitación no es válida"];
     }
 
     // CTA-13: igual que el alta, un número vacío no pisa el que ya estaba

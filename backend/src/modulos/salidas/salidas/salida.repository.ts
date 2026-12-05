@@ -180,6 +180,24 @@ export class SalidaRepository {
   }
 
   /** A2b: el equipo de las salidas que todavía no empezaron, en una sola consulta (listado y alta). */
+  /** Lo cobrado y no devuelto de cada salida (todas sus reservas), igual que el neto de Reportes */
+  async cobradoPorSalida(ids: number[]) {
+    const reservas = await db.reserva.findMany({
+      where: { idsalida: { in: ids } },
+      select: {
+        idsalida: true,
+        pagos: { where: { estadoTransaccion: "APROBADA" }, select: { monto: true } },
+        reembolsos: { select: { montoReembolsado: true } },
+      },
+    });
+    const cobrado = new Map<number, number>();
+    for (const r of reservas) {
+      const neto = r.pagos.reduce((t, p) => t + p.monto, 0) - r.reembolsos.reduce((t, x) => t + x.montoReembolsado, 0);
+      cobrado.set(r.idsalida, (cobrado.get(r.idsalida) ?? 0) + neto);
+    }
+    return cobrado;
+  }
+
   async cargarEquipoDe(salidas: { estado: string; fechaInicio: Date; fechaFin: Date; definicionPaquete: unknown }[]) {
     const activas = salidas.filter((s) => SALIDAS_NO_INICIADAS.includes(s.estado));
     const ids = [...new Set(activas.flatMap((s) => reglasEquipo(s.definicionPaquete as DefinicionPaquete | null).map((r) => r.idservicio)))];

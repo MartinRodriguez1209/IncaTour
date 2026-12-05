@@ -31,8 +31,8 @@ export class CrearCircuitoDto {
 
     const { nombreCircuito, duracionDias, dificultad, minimoGuias, parametrosPorteadores, horasPrimerAvance, requierePermiso } = obj;
 
-    if (!nombreCircuito) return ["nombreCircuito es requerido"];
-    if (typeof nombreCircuito !== "string") return ["nombreCircuito debe ser un texto"];
+    const [errNombre, nombreLimpio] = textoRequerido(nombreCircuito, "nombreCircuito", 120);
+    if (errNombre) return [errNombre];
 
     if (duracionDias == null) return ["duracionDias es requerido"];
     if (typeof duracionDias !== "number" || !Number.isInteger(duracionDias) || duracionDias <= 0 || duracionDias > TOPES.duracionDias) {
@@ -51,8 +51,8 @@ export class CrearCircuitoDto {
       return [`minimoGuias debe ser un número entero entre 1 y ${TOPES.minimoGuias}`];
     }
 
-    if (parametrosPorteadores != null && typeof parametrosPorteadores !== "string") {
-      return ["parametrosPorteadores debe ser un texto (ej. '1 por cada 2 pasajeros')"];
+    if (parametrosPorteadores != null && !reglaPorteadoresValida(parametrosPorteadores)) {
+      return ["parametrosPorteadores tiene que decir cuántos porteadores por cada cuántos pasajeros (ej. '1 por cada 2 pasajeros'), con números mayores a 0"];
     }
     const errorHoras = errorHorasPrimerAvance(horasPrimerAvance);
     if (errorHoras) return [errorHoras];
@@ -60,7 +60,7 @@ export class CrearCircuitoDto {
       return ["requierePermiso debe ser un valor booleano"];
     }
 
-    return [undefined, new CrearCircuitoDto(nombreCircuito, duracionDias, dificultadNormalizada, minimoGuias, parametrosPorteadores, horasPrimerAvance, requierePermiso)];
+    return [undefined, new CrearCircuitoDto(nombreLimpio!, duracionDias, dificultadNormalizada, minimoGuias, parametrosPorteadores, horasPrimerAvance, requierePermiso)];
   }
 }
 
@@ -87,7 +87,7 @@ export class ModificarCircuitoDto {
 
     // CAT-20: un texto que viene no puede estar vacío ni ser de otro tipo
     if (nombreCircuito !== undefined) {
-      const [error, limpio] = textoRequerido(nombreCircuito, "nombreCircuito", 255);
+      const [error, limpio] = textoRequerido(nombreCircuito, "nombreCircuito", 120);
       if (error) return [error];
       nombreCircuito = limpio;
     }
@@ -109,8 +109,8 @@ export class ModificarCircuitoDto {
       return [`minimoGuias debe ser un número entero entre 1 y ${TOPES.minimoGuias}`];
     }
 
-    if (parametrosPorteadores != null && typeof parametrosPorteadores !== "string") {
-      return ["parametrosPorteadores debe ser un texto (ej. '1 por cada 2 pasajeros')"];
+    if (parametrosPorteadores != null && !reglaPorteadoresValida(parametrosPorteadores)) {
+      return ["parametrosPorteadores tiene que decir cuántos porteadores por cada cuántos pasajeros (ej. '1 por cada 2 pasajeros'), con números mayores a 0"];
     }
     const errorHoras = errorHorasPrimerAvance(horasPrimerAvance);
     if (errorHoras) return [errorHoras];
@@ -135,4 +135,11 @@ export class FiltrosCircuitoDto {
     if (error) return [error];
     return [undefined, new FiltrosCircuitoDto(duracionDias, query.dificultad, query.estado)];
   }
+}
+
+// La misma lectura que calcularDotacion ("N por cada M", "N porteador cada M" o "N cada M"), con N y M mayores a 0:
+// con M = 0 la dotación sería infinita
+function reglaPorteadoresValida(valor: unknown) {
+  const regla = typeof valor === "string" ? valor.match(/(\d+)\D*?\bcada\s*(\d+)/i) : null;
+  return !!regla && Number(regla[1]) > 0 && Number(regla[2]) > 0;
 }

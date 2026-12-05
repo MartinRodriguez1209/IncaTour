@@ -998,7 +998,7 @@ function SalidasPage() {
                                 / pax
                                 {fila.totalVendido ? (
                                     <span className="block">
-                                        {formatearMonto(fila.totalVendido, fila.precioPorPasajero.moneda)} vendidos
+                                        {formatearMonto(fila.totalVendido, fila.precioPorPasajero.moneda)} cobrado
                                     </span>
                                 ) : null}
                             </p>

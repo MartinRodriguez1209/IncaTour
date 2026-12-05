@@ -1,3 +1,4 @@
+import { fechaIsoValida } from "../../../shared/validaciones";
 import { TOPES } from "../../../shared/constantes";
 export class ConsultarSalidasDto {
   private constructor(
@@ -48,7 +49,7 @@ const aEntero = (valor: unknown, campo: string): [string | undefined, number?] =
 const aFecha = (valor: unknown, campo: string): [string | undefined, Date?] => {
   if (valor === undefined) return [undefined];
   const fecha = new Date(String(valor));
-  if (typeof valor !== "string" || isNaN(fecha.getTime())) {
+  if (!fechaIsoValida(valor)) {
     return [`${campo} debe ser una fecha válida (AAAA-MM-DD)`];
   }
   return [undefined, fecha];
@@ -72,14 +73,14 @@ export class CrearSalidaDto {
     if (!idpaquete) return ["idpaquete es requerido y debe ser un entero positivo"];
 
     const tamanoMaximo = entero(obj.tamanoMaximo);
-    if (!tamanoMaximo || tamanoMaximo > TOPES.tamanoSalida) return [`tamanoMaximo es requerido y debe ser un entero entre 1 y ${TOPES.tamanoSalida}`];
+    if (!tamanoMaximo || tamanoMaximo > TOPES.tamanoSalida) return [`tamanoMaximo es requerido y debe ser un entero entre 1 y ${TOPES.tamanoSalida}: con porteadores y guías, ningún transporte lleva grupos más grandes.`];
 
     // Solo cuenta el día calendario (el cupo de la autoridad es por día UTC): se descarta la hora y la zona
     const fechaInicio =
       typeof obj.fechaInicio === "string" && /^\d{4}-\d{2}-\d{2}/.test(obj.fechaInicio)
         ? new Date(obj.fechaInicio.slice(0, 10))
         : new Date(NaN);
-    if (isNaN(fechaInicio.getTime())) {
+    if (!fechaIsoValida(obj.fechaInicio)) {
       return ["fechaInicio es requerida y debe ser una fecha válida (AAAA-MM-DD)"];
     }
 

@@ -35,8 +35,8 @@ describe("CrearCircuitoDto", () => {
   });
 
   it.each([
-    [{ nombreCircuito: undefined }, "nombreCircuito es requerido"],
-    [{ nombreCircuito: 5 }, "nombreCircuito debe ser un texto"],
+    [{ nombreCircuito: undefined }, "nombreCircuito es requerido."],
+    [{ nombreCircuito: 5 }, "nombreCircuito es requerido."],
     [{ duracionDias: undefined }, "duracionDias es requerido"],
     [{ duracionDias: 0 }, "duracionDias debe ser un número entero entre 1 y 30"],
     [{ duracionDias: 2.5 }, "duracionDias debe ser un número entero entre 1 y 30"],
