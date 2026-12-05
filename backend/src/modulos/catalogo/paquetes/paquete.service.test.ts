@@ -23,7 +23,7 @@ const precios = [{ idtemporada: 1, monto: 800, moneda: "USD" }];
 const porCategoria = {
   idcircuito: 1, nombrePaquete: "Inca Clásico", tipoGarantia: "POR_CATEGORIA",
   localidadGarantizada: "Cusco", categoriaGarantizada: "3 estrellas", tipoHabitacionGarantizada: "Doble",
-  idtransporte: 11, matrizPrecios: precios,
+  idtransporte: 11, matrizPrecios: precios, nochesPrevias: 1,
 };
 const crear = (obj: Record<string, unknown> = {}) => CrearPaqueteDto.create({ ...porCategoria, ...obj })[1]!;
 const porEstablecimiento = (obj: Record<string, unknown> = {}) =>
@@ -108,7 +108,7 @@ describe("PaqueteService", () => {
         crear({ idtren: 12, equipo: [{ idservicio: 7, cantidad: 1, cadaPasajeros: 2 }], diasCierreVenta: 3 })
       );
 
-      expect(p).toMatchObject({ nroPaquete: "PKG-0007", estado: "ACTIVO", nochesPrevias: 0, nochesPosteriores: 0 });
+      expect(p).toMatchObject({ nroPaquete: "PKG-0007", estado: "ACTIVO", nochesPrevias: 1, nochesPosteriores: 0 });
       expect(repo.guardar).toHaveBeenCalledWith(
         expect.objectContaining({ idcircuito: 1, tipoGarantia: "POR_CATEGORIA", localidadGarantizada: "Cusco", diasCierreVenta: 3 }),
         precios,

@@ -107,7 +107,7 @@ const esquemaParametrosSalida = z.object({
         .number({ message: "Ingresá el tamaño del grupo de pasajeros" })
         .int("El tamaño debe ser un número entero")
         .positive("El tamaño del grupo debe ser mayor a 0")
-        .max(100, "El grupo no puede superar los 100 pasajeros"),
+        .max(39, "El grupo no puede superar los 39 pasajeros: con porteadores y guías, ningún transporte lleva más"),
 });
 
 type ValoresParametros = z.infer<typeof esquemaParametrosSalida>;
@@ -665,7 +665,7 @@ function FormularioCrearSalida({
                                     id={`${idForm}-tamano`}
                                     type="number"
                                     min={1}
-                                    max={100}
+                                    max={39}
                                     {...register("tamanoMaximo", { valueAsNumber: true })}
                                     disabled={cargandoOpciones || creando}
                                     className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"

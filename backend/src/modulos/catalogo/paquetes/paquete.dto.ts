@@ -58,6 +58,7 @@ const SALE_DESDE = "localidadGarantizada (Sale desde) es obligatoria.";
 export const SIN_ALOJAMIENTO = "SIN_ALOJAMIENTO";
 const TIPOS_GARANTIA = ["POR_ESTABLECIMIENTO", "POR_CATEGORIA", SIN_ALOJAMIENTO];
 const SIN_ALOJAMIENTO_CON_NOCHES = "Sin alojamiento solo se puede usar con 0 noches de hotel.";
+export const HOTEL_SIN_NOCHES = "Con 0 noches de hotel, la garantía tiene que ser Sin alojamiento: un hotel garantizado nunca se usaría.";
 
 /** Solo informativo: lo que carga el porteador por pasajero y el costo del excedente (null borra el dato). */
 export type EquipajePorteador = { kgPorteador?: number | null; costoKgExcedentePorteador?: number | null };
@@ -109,9 +110,11 @@ export class CrearPaqueteDto {
       return ["idcircuito es requerido y debe ser un número entero mayor a 0."];
     }
 
-    if (!nombrePaquete || typeof nombrePaquete !== "string") {
-      return ["nombrePaquete es requerido."];
-    }
+    const [errNombre, nombreLimpio] = textoRequerido(nombrePaquete, "nombrePaquete", 120);
+    if (errNombre) return [errNombre];
+    // CAT-20: los días se validan igual en el alta que al modificar
+    const [errDias, diasLimpios] = normalizarDias(diasDisponibles);
+    if (errDias) return [errDias];
 
     if (!tipoGarantia || typeof tipoGarantia !== "string") {
       return ["tipoGarantia es requerido ('POR_ESTABLECIMIENTO', 'POR_CATEGORIA' o 'SIN_ALOJAMIENTO')."];
@@ -152,6 +155,7 @@ export class CrearPaqueteDto {
       return [`nochesPosteriores debe ser un número entero entre 0 y ${TOPES.noches}.`];
     }
     if (tipoGarantia === SIN_ALOJAMIENTO && (nochesPrevias ?? 0) + (nochesPosteriores ?? 0) > 0) return [SIN_ALOJAMIENTO_CON_NOCHES];
+    if (tipoGarantia !== SIN_ALOJAMIENTO && (nochesPrevias ?? 0) + (nochesPosteriores ?? 0) === 0) return [HOTEL_SIN_NOCHES];
 
     // RES-06: plazo de reintegro (opcional; sin plazo, el reintegro es siempre del 100%)
     if (diasMinimosReintegro != null && (typeof diasMinimosReintegro !== "number" || !Number.isInteger(diasMinimosReintegro) || diasMinimosReintegro < 0 || diasMinimosReintegro > TOPES.diasMinimosReintegro)) {
@@ -174,8 +178,8 @@ export class CrearPaqueteDto {
       }
       const monto = p.monto ?? p.precioPersona;
       p.monto = monto;
-      if (monto == null || typeof monto !== "number" || monto <= 0 || monto > TOPES.montoTarifa) {
-        return [`matrizPrecios[${i}]: monto debe ser mayor a 0 y no superar ${TOPES.montoTarifa}.`];
+      if (monto == null || typeof monto !== "number" || monto < 1 || monto > TOPES.montoTarifa) {
+        return [`matrizPrecios[${i}]: monto debe ser de al menos 1 y no superar ${TOPES.montoTarifa}.`];
       }
       // RES-16: hay una sola moneda; si no viene se asume USD
       p.moneda = p.moneda ?? "USD";
@@ -193,14 +197,14 @@ export class CrearPaqueteDto {
     if (errorPorteador) return [errorPorteador];
 
     return [undefined, Object.assign(new CrearPaqueteDto(
-      idcircuito, nombrePaquete, tipoGarantia,
+      idcircuito, nombreLimpio!, tipoGarantia,
       matrizPrecios as PrecioTemporada[],
       condiciones,
       tipoGarantia === "POR_ESTABLECIMIENTO" ? idservicioGarantizado : undefined,
       localidadGarantizada.trim(), categoriaGarantizada,
       tipoHabitacionGarantizada,
       nochesPrevias ?? 0, nochesPosteriores ?? 0,
-      diasDisponibles,
+      diasLimpios,
       servicios,
       diasMinimosReintegro ?? null,
       diasCierreVenta,
@@ -254,7 +258,7 @@ export class ModificarPaqueteDto {
 
     // CAT-20: los textos que vienen no pueden estar vacíos ni ser de otro tipo (null borra los criterios de garantía)
     if (nombrePaquete !== undefined) {
-      const [error, limpio] = textoRequerido(nombrePaquete, "nombrePaquete", 255);
+      const [error, limpio] = textoRequerido(nombrePaquete, "nombrePaquete", 120);
       if (error) return [error];
       nombrePaquete = limpio;
     }
@@ -323,8 +327,8 @@ export class ModificarPaqueteDto {
         }
         const monto = p.monto ?? p.precioPersona;
         p.monto = monto;
-        if (monto == null || typeof monto !== "number" || monto <= 0 || monto > TOPES.montoTarifa) {
-          return [`matrizPrecios[${i}]: monto debe ser mayor a 0 y no superar ${TOPES.montoTarifa}.`];
+        if (monto == null || typeof monto !== "number" || monto < 1 || monto > TOPES.montoTarifa) {
+          return [`matrizPrecios[${i}]: monto debe ser de al menos 1 y no superar ${TOPES.montoTarifa}.`];
         }
         p.moneda = p.moneda ?? "USD";
         if (p.moneda !== "USD") return [`matrizPrecios[${i}]: la moneda tiene que ser USD.`];
@@ -364,4 +368,14 @@ export class FiltrosPaqueteDto {
     if (error) return [error];
     return [undefined, new FiltrosPaqueteDto(idcircuito, query.estado, query.nombrePaquete)];
   }
+}
+
+/** CAT-20: días como los arma el front ("L-M-X"): códigos L, M, X, J, V, S o D, sin repetir. null o ausente: todos */
+function normalizarDias(valor: unknown): [string | undefined, string | undefined] {
+  if (valor == null) return [undefined, undefined];
+  const dias = typeof valor === "string" ? valor.trim().toUpperCase().split(/[-,\s]+/).filter(Boolean) : [];
+  if (dias.length === 0 || dias.some((d) => !"LMXJVSD".includes(d) || d.length !== 1) || new Set(dias).size !== dias.length) {
+    return ['diasDisponibles debe ser una lista de días (L, M, X, J, V, S, D), por ejemplo "L-M-X".', undefined];
+  }
+  return [undefined, dias.join("-")];
 }

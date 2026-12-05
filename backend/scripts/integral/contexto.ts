@@ -169,8 +169,11 @@ export function crearContexto(p: {
       const idtransporte = o.idtransporte ?? (await f.transporte(localidad)).idservicio;
       const temporadas = await db.temporada.findMany({ where: { estado: "ACTIVO" } });
       const pq = await ctx.preparar("Crear paquete", "POST", "/paquetes", {
-        idcircuito, nombrePaquete: `Int ${unico()}`, condiciones: "Integral", tipoGarantia: "POR_CATEGORIA",
-        localidadGarantizada: localidad, categoriaGarantizada: "3 Estrellas", tipoHabitacionGarantizada: "Doble",
+        idcircuito, nombrePaquete: `Int ${unico()}`, condiciones: "Integral",
+        // Con 0 y 0 noches la única garantía válida es sin alojamiento
+        ...((o.nochesPrevias ?? 1) + (o.nochesPosteriores ?? 1) === 0
+          ? { tipoGarantia: "SIN_ALOJAMIENTO", localidadGarantizada: localidad }
+          : { tipoGarantia: "POR_CATEGORIA", localidadGarantizada: localidad, categoriaGarantizada: "3 Estrellas", tipoHabitacionGarantizada: "Doble" }),
         // A1: el hotel se ocupa solo en estas noches; con 0 y 0 no ocuparía nada
         nochesPrevias: o.nochesPrevias ?? 1, nochesPosteriores: o.nochesPosteriores ?? 1,
         matrizPrecios: temporadas.map((t) => ({ idtemporada: t.idtemporada, monto: o.monto ?? 500, moneda: "USD" })),

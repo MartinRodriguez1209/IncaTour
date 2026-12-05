@@ -16,6 +16,7 @@ export class FiltrosCatalogoDto {
     if (e2) return [e2];
     const [e3, fechaHasta] = fechaOpcionalQuery(query.fechaHasta ?? query.fechaFin, "fechaHasta");
     if (e3) return [e3];
+    if (fechaDesde && fechaHasta && fechaDesde > fechaHasta) return ["fechaDesde no puede ser posterior a fechaHasta."];
     return [undefined, new FiltrosCatalogoDto(query.dificultad, duracionDias, fechaDesde, fechaHasta)];
   }
 }

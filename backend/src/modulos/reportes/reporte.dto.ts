@@ -1,3 +1,4 @@
+import { fechaIsoValida } from "../../shared/validaciones";
 const MS_DIA = 24 * 60 * 60 * 1000;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -8,7 +9,7 @@ export class FiltrosReporteDto {
   public static create(query: { [key: string]: any }): [string | undefined, FiltrosReporteDto?] {
     const { desde, hasta } = query;
     for (const [nombre, valor] of [["desde", desde], ["hasta", hasta]]) {
-      if (valor !== undefined && (!FECHA.test(valor) || isNaN(new Date(valor).getTime()))) {
+      if (valor !== undefined && !fechaIsoValida(valor)) {
         return [`${nombre} no es una fecha válida (usá YYYY-MM-DD).`];
       }
     }

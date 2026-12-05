@@ -203,10 +203,12 @@ export async function qaAdmin(ctx: Ctx) {
       await ctx.esperar("QA comprar 2 en una salida de 1 → 400", "POST", "/reservas", f.compra(uno.salida.idsalida, { n: 2 }), cli.token, [400, 409]);
       await ctx.esperar("QA comprar 0 pasajeros → 400", "POST", "/reservas", f.compra(uno.salida.idsalida, { pasajeros: [] }), cli.token, 400);
     }
-    // Tamaño 100 (tope del DTO): el transporte más grande que se puede cargar es de 60 asientos
-    const cien = await f.cuerpoSalida(pq.idpaquete, proximo(), 100, { idtransporte: (await f.transporte(pq.localidad, 60)).idservicio });
-    const r = await llamar("POST", "/salidas", cien);
-    ok("QA salida de 100 pasajeros (tope permitido) se puede crear con algún transporte", r.status === 201, `${r.status} ${JSON.stringify(r.body)}`);
+    // Tope 39: con porteadores y guías, el transporte más grande (60 asientos) alcanza; 40 ya no pasa el DTO
+    const cuarenta = await f.cuerpoSalida(pq.idpaquete, proximo(), 39, { idtransporte: (await f.transporte(pq.localidad, 60)).idservicio });
+    const r = await llamar("POST", "/salidas", cuarenta);
+    ok("QA salida de 39 pasajeros (tope permitido) se puede crear con algún transporte", r.status === 201, `${r.status} ${JSON.stringify(r.body)}`);
+    const r41 = await llamar("POST", "/salidas", { ...cuarenta, tamanoMaximo: 40 });
+    ok("QA salida de 40 pasajeros → 400 con el motivo", r41.status === 400 && /transporte/.test(JSON.stringify(r41.body)), `${r41.status} ${JSON.stringify(r41.body)}`);
   });
 
   await ctx.escenario("QA misma persona en dos salidas a la vez (en paralelo)", async () => {

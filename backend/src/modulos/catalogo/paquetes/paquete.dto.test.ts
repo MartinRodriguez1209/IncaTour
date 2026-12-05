@@ -11,6 +11,7 @@ const base = {
   tipoHabitacionGarantizada: "Doble",
   idtransporte: 11,
   matrizPrecios: precios,
+  nochesPrevias: 1,
 };
 const error = (cambio: Record<string, unknown>) => CrearPaqueteDto.create({ ...base, ...cambio })[0];
 
@@ -26,7 +27,7 @@ describe("CrearPaqueteDto", () => {
     const [err, dto] = CrearPaqueteDto.create(base);
 
     expect(err).toBeUndefined();
-    expect(dto).toMatchObject({ nochesPrevias: 0, nochesPosteriores: 0, servicios: { idtransporte: 11, idtren: null, equipo: [] } });
+    expect(dto).toMatchObject({ nochesPrevias: 1, nochesPosteriores: 0, servicios: { idtransporte: 11, idtren: null, equipo: [] } });
     expect(dto?.diasCierreVenta).toBeUndefined(); // la base pone 2
   });
 
@@ -97,7 +98,7 @@ describe("CrearPaqueteDto", () => {
       [[], "La matriz de precios es obligatoria y debe contener al menos una tarifa."],
       [[{ monto: 1, moneda: "USD" }], "matrizPrecios[0]: idtemporada debe ser un número entero mayor a 0."],
       [[{ idtemporada: 1.5, monto: 1, moneda: "USD" }], "matrizPrecios[0]: idtemporada debe ser un número entero mayor a 0."],
-      [[{ idtemporada: 1, monto: 0, moneda: "USD" }], "matrizPrecios[0]: monto debe ser mayor a 0 y no superar 10000000."],
+      [[{ idtemporada: 1, monto: 0, moneda: "USD" }], "matrizPrecios[0]: monto debe ser de al menos 1 y no superar 10000000."],
       [[{ idtemporada: 1, monto: 10, moneda: "PEN" }], "matrizPrecios[0]: la moneda tiene que ser USD."],
       [[...precios, { idtemporada: 1, monto: 900, moneda: "USD" }], "matrizPrecios[1]: la temporada 1 está duplicada."],
     ])("rechaza %o", (matrizPrecios, mensaje) => {

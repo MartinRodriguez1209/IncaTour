@@ -43,7 +43,7 @@ describe("CU-27: CrearClienteDto", () => {
       nombre: "Lucas 123",
       apellido: "Gomez",
     });
-    expect(err1).toBe("El nombre solo puede contener letras y espacios");
+    expect(err1).toBe("El nombre solo puede contener letras, espacios, apóstrofos y guiones");
 
     const [err2] = CrearClienteDto.create({
       email: "lucas@incatour.com",
@@ -51,7 +51,7 @@ describe("CU-27: CrearClienteDto", () => {
       nombre: "Lucas",
       apellido: "Gomez$$",
     });
-    expect(err2).toBe("El apellido solo puede contener letras y espacios");
+    expect(err2).toBe("El apellido solo puede contener letras, espacios, apóstrofos y guiones");
   });
 });
 

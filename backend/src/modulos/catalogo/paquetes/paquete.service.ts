@@ -4,7 +4,7 @@ import { db } from "../../../config/postgresDatabase";
 import { TIPO_SERVICIO, TipoServicio, tipoDeServicio } from "../../../shared/constantes";
 import { claveDia } from "../../../shared/ocupacion";
 import { diasHabilitados, fechaMinimaInicio } from "../../../shared/ventaAbierta";
-import { CrearPaqueteDto, ModificarPaqueteDto, ServiciosPaquete, SIN_ALOJAMIENTO } from "./paquete.dto";
+import { CrearPaqueteDto, HOTEL_SIN_NOCHES, ModificarPaqueteDto, ServiciosPaquete, SIN_ALOJAMIENTO } from "./paquete.dto";
 import { FiltrosPaquete, PaqueteDetalle, PaqueteRepository, ReemplazoServicios } from "./paquete.repository";
 
 type ConServicios = { servicios: { servicio: Parameters<typeof tipoDeServicio>[0] }[] };
@@ -168,6 +168,12 @@ export class PaqueteService {
     ) {
       throw CustomError.badRequest("Sin alojamiento solo se puede usar con 0 noches de hotel.");
     }
+    if (
+      tipoGarantiaFinal !== SIN_ALOJAMIENTO &&
+      (dto.nochesPrevias ?? paquete.nochesPrevias) + (dto.nochesPosteriores ?? paquete.nochesPosteriores) === 0
+    ) {
+      throw CustomError.badRequest(HOTEL_SIN_NOCHES);
+    }
 
     // CAT-08/CAT-14: por categoría se valida el estado final (RF-06) y no puede quedar un hotel garantizado
     if (tipoGarantiaFinal === "POR_CATEGORIA") {
@@ -204,6 +210,8 @@ export class PaqueteService {
     if (dto.localidadGarantizada !== undefined) dataUpdate.localidadGarantizada = dto.localidadGarantizada;
     if (dto.categoriaGarantizada !== undefined) dataUpdate.categoriaGarantizada = dto.categoriaGarantizada;
     if (dto.tipoHabitacionGarantizada !== undefined) dataUpdate.tipoHabitacionGarantizada = dto.tipoHabitacionGarantizada;
+    // Sin alojamiento no deja categoría ni habitación colgando de la garantía anterior
+    if (dto.tipoGarantia === SIN_ALOJAMIENTO) Object.assign(dataUpdate, { categoriaGarantizada: null, tipoHabitacionGarantizada: null });
     if (dto.nochesPrevias !== undefined) dataUpdate.nochesPrevias = dto.nochesPrevias;
     if (dto.nochesPosteriores !== undefined) dataUpdate.nochesPosteriores = dto.nochesPosteriores;
     if (dto.diasDisponibles !== undefined) dataUpdate.diasDisponibles = dto.diasDisponibles;

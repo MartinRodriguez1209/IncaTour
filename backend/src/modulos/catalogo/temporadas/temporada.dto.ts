@@ -1,3 +1,4 @@
+import { fechaIsoValida } from "../../../shared/validaciones";
 import { textoRequerido } from "../../../shared/validaciones";
 
 export class CrearTemporadaDto {
@@ -10,24 +11,24 @@ export class CrearTemporadaDto {
   public static create(obj: { [key: string]: any }): [string | undefined, CrearTemporadaDto?] {
     if (!obj || typeof obj !== "object") return ["El cuerpo de la petición es requerido"];
 
-    const nombre = obj.nombre ?? obj.nombreTemporada;
+    const [errNombre, nombre] = textoRequerido(obj.nombre ?? obj.nombreTemporada, "nombre", 120);
     const { fechaInicio, fechaFin } = obj;
 
-    if (!nombre || typeof nombre !== "string") return ["nombre es requerido y debe ser texto"];
+    if (errNombre) return [errNombre];
     
     if (!fechaInicio) return ["fechaInicio es requerida"];
     const parsedInicio = new Date(fechaInicio);
-    if (isNaN(parsedInicio.getTime())) return ["fechaInicio no es una fecha válida"];
+    if (!fechaIsoValida(fechaInicio)) return ["fechaInicio no es una fecha válida"];
 
     if (!fechaFin) return ["fechaFin es requerida"];
     const parsedFin = new Date(fechaFin);
-    if (isNaN(parsedFin.getTime())) return ["fechaFin no es una fecha válida"];
+    if (!fechaIsoValida(fechaFin)) return ["fechaFin no es una fecha válida"];
 
     if (parsedInicio >= parsedFin) {
       return ["fechaInicio debe ser anterior a fechaFin"];
     }
 
-    return [undefined, new CrearTemporadaDto(nombre, parsedInicio, parsedFin)];
+    return [undefined, new CrearTemporadaDto(nombre!, parsedInicio, parsedFin)];
   }
 }
 
@@ -50,7 +51,7 @@ export class ModificarTemporadaDto {
 
     // CAT-20: si viene el nombre, no puede estar vacío ni ser de otro tipo
     if (nombre !== undefined) {
-      const [error, limpio] = textoRequerido(nombre, "nombre", 255);
+      const [error, limpio] = textoRequerido(nombre, "nombre", 120);
       if (error) return [error];
       nombre = limpio;
     }
@@ -58,13 +59,13 @@ export class ModificarTemporadaDto {
     let parsedInicio: Date | undefined;
     if (fechaInicio) {
       parsedInicio = new Date(fechaInicio);
-      if (isNaN(parsedInicio.getTime())) return ["fechaInicio no es una fecha válida"];
+      if (!fechaIsoValida(fechaInicio)) return ["fechaInicio no es una fecha válida"];
     }
 
     let parsedFin: Date | undefined;
     if (fechaFin) {
       parsedFin = new Date(fechaFin);
-      if (isNaN(parsedFin.getTime())) return ["fechaFin no es una fecha válida"];
+      if (!fechaIsoValida(fechaFin)) return ["fechaFin no es una fecha válida"];
     }
 
     // Si mandan las dos fechas, validar que inicio < fin
