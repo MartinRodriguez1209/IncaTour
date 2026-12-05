@@ -41,7 +41,7 @@ export class CrearPersonalDto {
     if (!nroPasaporte || typeof nroPasaporte !== "string") return ["El número de pasaporte es requerido"];
     nroPasaporte = nroPasaporte.trim();
     if (!nroPasaporte) return ["El número de pasaporte es requerido"];
-    if (nroPasaporte.length > 20) return ["El número de pasaporte no puede superar los 20 caracteres"];
+    if (nroPasaporte.length > 40) return ["El número de pasaporte no puede superar los 40 caracteres"];
 
     if (!nacionalidad || typeof nacionalidad !== "string") return ["La nacionalidad es requerida"];
     nacionalidad = nacionalidad.trim();

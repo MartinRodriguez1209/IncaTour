@@ -1684,7 +1684,7 @@ function CatalogoCompraPage() {
                                     inputMode="numeric"
                                     min={0}
                                     value={precioMinimo}
-                                    onChange={(e) => setPrecioMinimo(e.target.value)}
+                                    onChange={(e) => setPrecioMinimo(e.target.value.replace("-", ""))}
                                     className="w-28 rounded-control border border-borde bg-white px-2.5 py-1.5 text-xs font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
                             </label>
@@ -1695,10 +1695,15 @@ function CatalogoCompraPage() {
                                     inputMode="numeric"
                                     min={0}
                                     value={precioMaximo}
-                                    onChange={(e) => setPrecioMaximo(e.target.value)}
+                                    onChange={(e) => setPrecioMaximo(e.target.value.replace("-", ""))}
                                     className="w-28 rounded-control border border-borde bg-white px-2.5 py-1.5 text-xs font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
                             </label>
+                            {fechaDesde && fechaHasta && fechaDesde > fechaHasta ? (
+                                <p role="alert" className="self-center font-semibold text-peligro">La fecha desde es posterior a la fecha hasta.</p>
+                            ) : precioMinimo && precioMaximo && Number(precioMinimo) > Number(precioMaximo) ? (
+                                <p role="alert" className="self-center font-semibold text-peligro">El precio desde es mayor que el precio hasta.</p>
+                            ) : null}
                             {hayFiltrosActivos ? (
                                 <button
                                     type="button"

@@ -38,6 +38,9 @@ export class EstablecerSecuenciaDto {
       if (!e.puntoFin || typeof e.puntoFin !== "string") {
         return [`La etapa en el índice ${i} requiere un 'puntoFin' de texto.`];
       }
+      if (e.puntoInicio.trim().toLowerCase() === e.puntoFin.trim().toLowerCase()) {
+        return [`La etapa en el índice ${i} empieza y termina en el mismo punto.`];
+      }
 
       etapasValidadas.push(
         new EtapaIndividualDto(

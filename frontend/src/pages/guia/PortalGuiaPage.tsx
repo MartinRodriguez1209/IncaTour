@@ -286,7 +286,11 @@ export default function PortalGuiaPage() {
             <DialogoConfirmacion
                 abierto={modalSalirAbierto}
                 titulo="¿Deseas salir del portal?"
-                descripcion="Al confirmar, cerrarás tu sesión operativa de guía en IncaTour."
+                descripcion={
+                    pendientesDeEnvio > 0
+                        ? `Tenés ${pendientesDeEnvio === 1 ? "1 registro" : `${pendientesDeEnvio} registros`} sin enviar. Quedan guardados en este dispositivo y se envían cuando vuelvas a entrar con tu cuenta y haya señal.`
+                        : "Al confirmar, cerrarás tu sesión operativa de guía en IncaTour."
+                }
                 textoConfirmar="Sí, salir"
                 textoCancelar="Cancelar"
                 onConfirmar={confirmarCerrarSesion}

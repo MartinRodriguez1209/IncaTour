@@ -87,7 +87,7 @@ export async function catalogoCuentas(ctx: Ctx) {
     const antes = await db.paquete.count();
     await esperar("Crear paquete con circuito inactivo → 404", "POST", "/paquetes", {
       idcircuito: inactivo, nombrePaquete: `Int ${unico()}`, tipoGarantia: "POR_CATEGORIA", localidadGarantizada: "X", categoriaGarantizada: "3 Estrellas",
-      tipoHabitacionGarantizada: "Doble", idtransporte: 1, matrizPrecios: await matriz(),
+      tipoHabitacionGarantizada: "Doble", idtransporte: 1, matrizPrecios: await matriz(), nochesPrevias: 1,
     }, admin, 404);
     controlar("No se creó el paquete", (await db.paquete.count()) === antes);
   });
@@ -98,7 +98,7 @@ export async function catalogoCuentas(ctx: Ctx) {
     const antes = await db.paquete.count();
     await esperar("POR_ESTABLECIMIENTO con hotel A_SOLICITUD → 400", "POST", "/paquetes", {
       idcircuito: await f.circuito(), nombrePaquete: `Int ${unico()}`, tipoGarantia: "POR_ESTABLECIMIENTO", idservicioGarantizado: hotel.idservicio,
-      localidadGarantizada: loc, idtransporte: (await f.transporte(loc)).idservicio, matrizPrecios: await matriz(),
+      localidadGarantizada: loc, idtransporte: (await f.transporte(loc)).idservicio, matrizPrecios: await matriz(), nochesPrevias: 1,
     }, admin, 400);
     controlar("No se creó el paquete", (await db.paquete.count()) === antes);
   });
@@ -166,7 +166,7 @@ export async function catalogoCuentas(ctx: Ctx) {
     const hotel = await f.hotel(locHotel);
     await preparar("Paquete con hotel garantizado", "POST", "/paquetes", {
       idcircuito: await f.circuito(), nombrePaquete: `Int ${unico()}`, tipoGarantia: "POR_ESTABLECIMIENTO", idservicioGarantizado: hotel.idservicio,
-      localidadGarantizada: locHotel, idtransporte: (await f.transporte(locHotel)).idservicio, matrizPrecios: await matriz(),
+      localidadGarantizada: locHotel, idtransporte: (await f.transporte(locHotel)).idservicio, matrizPrecios: await matriz(), nochesPrevias: 1,
     });
     await esperar("Baja de proveedor con hotel garantizado → 400", "PATCH", `/proveedores/${hotel.idproveedor}/baja`, undefined, admin, 400);
     controlar("Proveedor y servicio siguen ACTIVOS", (await estadoDe("proveedor", { idproveedor: hotel.idproveedor })) === "ACTIVO" && (await estadoDe("servicioBase", { idservicio: hotel.idservicio })) === "ACTIVO");

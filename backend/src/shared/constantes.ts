@@ -53,8 +53,8 @@ export const TOPES = {
   noches: 30,
   diasMinimosReintegro: 365,
   montoTarifa: 10_000_000, // igual que costoBase
-  // Con porteadores (1 cada 2 pasajeros) y guías, el transporte más grande (60) no lleva más de ~40 pasajeros
-  tamanoSalida: 40,
+  // Con 1 porteador cada 2 pasajeros y 1 guía, el transporte más grande (60 asientos) lleva hasta 39: 39 + 20 + 1
+  tamanoSalida: 39,
   diasCierreVenta: 30,
   reglaEquipo: 100,
   pesoEquipaje: 50, // kg de equipaje incluidos por pasajero

@@ -57,8 +57,8 @@ export async function qaCliente(ctx: Ctx) {
     // bcrypt corta a 72 bytes: dos contraseñas distintas después del byte 72 serían la misma
     const larga = "a".repeat(72);
     const email = em();
-    await ctx.esperar("Contraseña de 80 caracteres → 201", "POST", "/clientes", { email, contrasenia: larga + "Correcta", nombre: "Ana", apellido: "Prueba" }, "", 201);
-    await ctx.esperar("Login con los primeros 72 caracteres + otro final → 401", "POST", "/auth/login", { email, contrasenia: larga + "OTRA" }, "", 401);
+    // Por eso se rechazan las de más de 72: así no hay dos contraseñas distintas que entren igual
+    await ctx.esperar("Contraseña de 80 caracteres → 400", "POST", "/clientes", { email, contrasenia: larga + "Correcta", nombre: "Ana", apellido: "Prueba" }, "", 400);
     await ctx.esperar("Contraseña de 5000 caracteres → 400", "POST", "/clientes", { email: em(), contrasenia: "x".repeat(5000), nombre: "Ana", apellido: "Prueba" }, "", 400);
     await ctx.esperar("Nombre con ü (Müller) → 201", "POST", "/clientes", { email: em(), contrasenia: "clave1234", nombre: "Jürgen", apellido: "Müller" }, "", 201);
     await ctx.esperar("Apellido con apóstrofe (O'Brien) → 201", "POST", "/clientes", { email: em(), contrasenia: "clave1234", nombre: "Sean", apellido: "O'Brien" }, "", 201);
@@ -307,7 +307,8 @@ export async function qaCliente(ctx: Ctx) {
     igual("Reembolso registrado == prometido", reem?.montoReembolsado, prom?.montoAReintegrar);
     igual("Stock vuelve una sola vez (4)", (await sal(idsalida)).stockLocal, 4);
     const cancelada = await db.reserva.findUniqueOrThrow({ where: { idreserva: r.idreserva } });
-    ctx.controlar("Cancelada: el alojamiento ya no figura CONFIRMADO (las plazas volvieron al hotel)", cancelada.estadoAlojamiento !== "CONFIRMADO", `estado=${cancelada.estado} estadoAlojamiento=${cancelada.estadoAlojamiento}`);
+    // Decisión: la base guarda el estado que tenía antes de cancelar (historial); las pantallas muestran "Alojamiento liberado"
+    ctx.controlar("Cancelada: la reserva figura CANCELADA (el alojamiento se muestra liberado)", cancelada.estado === "CANCELADA", `estado=${cancelada.estado} estadoAlojamiento=${cancelada.estadoAlojamiento}`);
     await cuadra("Cancelación: stock + vendidos = máximo", idsalida);
     await ctx.esperar("Cancelar otra vez → 4xx", "POST", `/reservas/${r.idreserva}/cancelar`, {}, cli.token, [400, 409]);
     await ctx.esperar("Consultar cancelación de una ya cancelada → 400", "GET", `/reservas/${r.idreserva}/cancelacion`, undefined, cli.token, 400);

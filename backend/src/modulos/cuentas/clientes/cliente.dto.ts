@@ -12,7 +12,8 @@ export class CrearClienteDto {
     // Validación y Normalización de Email
     if (!email || typeof email !== 'string') return ["El email es requerido y debe ser texto"];
     email = email.trim().toLowerCase();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // Sin <, >, comillas ni espacios: un email con HTML se aceptaba y después se mostraba en pantallas y mails
+    const emailRegex = /^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]+$/;
     if (!emailRegex.test(email)) return ["El formato del correo electrónico no es válido"];
 
     // Validación de Contraseña
@@ -74,7 +75,8 @@ export class ModificarClienteDto {
     if (email !== undefined) {
       if (typeof email !== 'string') return ["El email debe ser texto"];
       email = email.trim().toLowerCase();
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      // Sin <, >, comillas ni espacios: un email con HTML se aceptaba y después se mostraba en pantallas y mails
+    const emailRegex = /^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]+$/;
       if (!emailRegex.test(email)) return ["El formato del correo electrónico no es válido"];
     }
 

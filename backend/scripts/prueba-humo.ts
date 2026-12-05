@@ -93,8 +93,8 @@ async function faseC() {
   const provTransporte = await paso("Alta proveedor de transporte (CU-15)", "POST", "/proveedores", { tipoProveedor: "TRANSPORTE", razonSocial: `Humo Bus ${t}`, localidad: "Cusco", datosContacto: "bus@test.com", canalComunicacion: "Email" });
   const transportePaquete = await paso("Registrar transporte (CU-19)", "POST", `/proveedores/${idDe(provTransporte, "idproveedor")}/servicios`, { tipo: "TRANSPORTE", nombreServicio: `Bus ${t}`, localidad: "Cusco", costoBase: 300, capacidadVehiculo: 30 });
   const paquete = await paso("Crear paquete (CU-11)", "POST", "/paquetes", {
-    idcircuito, nombrePaquete: `Humo ${t}`, condiciones: "Prueba", tipoGarantia: "POR_CATEGORIA", idtransporte: idDe(transportePaquete, "idservicio"),
-    localidadGarantizada: "Cusco", categoriaGarantizada: "3 Estrellas", tipoHabitacionGarantizada: "Doble",
+    idcircuito, nombrePaquete: `Humo ${t}`, condiciones: "Prueba", tipoGarantia: "SIN_ALOJAMIENTO", idtransporte: idDe(transportePaquete, "idservicio"),
+    localidadGarantizada: "Cusco",
     nochesPrevias: 0, nochesPosteriores: 0, matrizPrecios: [{ idtemporada: idDe(temporada, "idtemporada"), monto: 700, moneda: "USD" }],
   });
   await paso("Modificar paquete (CU-12)", "PUT", `/paquetes/${idDe(paquete, "idpaquete")}`, { condiciones: "Prueba de humo" });

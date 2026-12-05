@@ -188,8 +188,7 @@ export async function salidas(ctx: Ctx) {
     const localidad = `Loc ${ctx.unico()}`;
     const temporadas = await db.temporada.findMany({ where: { estado: "ACTIVO" } });
     const pq = await ctx.preparar("Paquete con equipo", "POST", "/paquetes", {
-      idcircuito: await f.circuito(), nombrePaquete: `Int ${ctx.unico()}`, tipoGarantia: "POR_CATEGORIA", localidadGarantizada: localidad,
-      categoriaGarantizada: "3 Estrellas", tipoHabitacionGarantizada: "Doble", nochesPrevias: 0, nochesPosteriores: 0,
+      idcircuito: await f.circuito(), nombrePaquete: `Int ${ctx.unico()}`, tipoGarantia: "SIN_ALOJAMIENTO", localidadGarantizada: localidad, nochesPrevias: 0, nochesPosteriores: 0,
       idtransporte: (await f.transporte(localidad)).idservicio, equipo: [{ idservicio: carpas.idservicio, cantidad: 1, cadaPasajeros: 2 }],
       matrizPrecios: temporadas.map((t) => ({ idtemporada: t.idtemporada, monto: 500, moneda: "USD" })),
     });
@@ -215,8 +214,7 @@ export async function salidas(ctx: Ctx) {
     const localidad = `Loc ${ctx.unico()}`;
     const temporadas = await db.temporada.findMany({ where: { estado: "ACTIVO" } });
     const pq = await ctx.preparar("Paquete con equipo", "POST", "/paquetes", {
-      idcircuito: await f.circuito(), nombrePaquete: `Int ${ctx.unico()}`, tipoGarantia: "POR_CATEGORIA", localidadGarantizada: localidad,
-      categoriaGarantizada: "3 Estrellas", tipoHabitacionGarantizada: "Doble", nochesPrevias: 0, nochesPosteriores: 0,
+      idcircuito: await f.circuito(), nombrePaquete: `Int ${ctx.unico()}`, tipoGarantia: "SIN_ALOJAMIENTO", localidadGarantizada: localidad, nochesPrevias: 0, nochesPosteriores: 0,
       idtransporte: (await f.transporte(localidad)).idservicio, equipo: [{ idservicio: carpas.idservicio, cantidad: 1, cadaPasajeros: 2 }],
       matrizPrecios: temporadas.map((t) => ({ idtemporada: t.idtemporada, monto: 500, moneda: "USD" })),
     });
@@ -245,8 +243,7 @@ export async function salidas(ctx: Ctx) {
     const localidad = `Loc ${ctx.unico()}`;
     const temporadas = await db.temporada.findMany({ where: { estado: "ACTIVO" } });
     const pq = await ctx.preparar("Paquete con equipo", "POST", "/paquetes", {
-      idcircuito: await f.circuito(), nombrePaquete: `Int ${ctx.unico()}`, tipoGarantia: "POR_CATEGORIA", localidadGarantizada: localidad,
-      categoriaGarantizada: "3 Estrellas", tipoHabitacionGarantizada: "Doble", nochesPrevias: 0, nochesPosteriores: 0,
+      idcircuito: await f.circuito(), nombrePaquete: `Int ${ctx.unico()}`, tipoGarantia: "SIN_ALOJAMIENTO", localidadGarantizada: localidad, nochesPrevias: 0, nochesPosteriores: 0,
       idtransporte: (await f.transporte(localidad)).idservicio, equipo: [{ idservicio: carpas.idservicio, cantidad: 1, cadaPasajeros: 2 }],
       matrizPrecios: temporadas.map((t) => ({ idtemporada: t.idtemporada, monto: 500, moneda: "USD" })),
     });
