@@ -111,7 +111,7 @@ export class ReservaRepository {
       throw CustomError.badRequest(
         `Quedan ${stockLocal + cantidad} lugares, pero no en un mismo hotel: en una reserva entran hasta ${maximo} pasajeros. Para más, hacé reservas separadas.`
       );
-    });
+    }, { maxWait: 15000, timeout: 30000 });
   }
 
   // Compensación: si el pago falla o no se puede confirmar, los cupos y las plazas del hotel vuelven a la venta
@@ -122,7 +122,7 @@ export class ReservaRepository {
         data: { stockLocal: { increment: cantidad }, ...(hotel?.porStock && { stockLocalAlojamiento: { increment: cantidad } }) },
       });
       if (hotel?.porStock) await devolverPlazas(tx, idsalida, hotel.idservicio, cantidad);
-    });
+    }, { maxWait: 10000, timeout: 15000 });
   }
 
  // Se ejecuta SOLO con el pago ya aprobado. Todo o nada.
@@ -211,7 +211,7 @@ export class ReservaRepository {
       // B4: el equipo se recalcula sobre el total vendido, con esta reserva incluida
       await recalcularEquipo(tx, d.idsalida);
       return reserva;
-    });
+    }, { maxWait: 15000, timeout: 60000 });
   }
 
   // RES-02: pago aprobado sin reserva y sin reembolso; se consulta en RegistroAuditoria con accion REEMBOLSO_PENDIENTE

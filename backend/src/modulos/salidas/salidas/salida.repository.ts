@@ -165,7 +165,7 @@ export class SalidaRepository {
         }),
       },
       ...(porEstablecimiento && { idservicio: { in: paquete.garantiasEstablecimiento.map((g) => g.idservicio) } }),
-      ...(!porEstablecimiento && paquete.localidadGarantizada && { localidad: paquete.localidadGarantizada }),
+      ...(!porEstablecimiento && paquete.localidadGarantizada && { localidad: { equals: paquete.localidadGarantizada, mode: "insensitive" } }),
     };
     const hoteles = await db.servicioBase.findMany({
       where,

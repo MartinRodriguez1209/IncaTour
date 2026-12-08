@@ -294,8 +294,8 @@ export class PaqueteService {
       );
     }
 
-    // B2: el hotel garantizado está en la ciudad de "Sale desde"
-    if (servicio.localidad !== saleDesde) {
+    // B2: el hotel garantizado está en la ciudad de "Sale desde" (sin distinguir mayúsculas/espacios)
+    if (servicio.localidad.trim().toLowerCase() !== saleDesde.trim().toLowerCase()) {
       throw CustomError.badRequest(`El hotel garantizado está en ${servicio.localidad} y el paquete sale desde ${saleDesde}.`);
     }
   }

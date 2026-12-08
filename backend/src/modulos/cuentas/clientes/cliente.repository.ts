@@ -35,38 +35,35 @@ export class ClienteRepository {
   }
 
   async createWithUser(data: CrearClienteDto, contraseniaHasheada: string, nroCliente: string) {
-    return db.$transaction(async (tx) => {
-      // 1. Crear el usuario (ahora con nombre y apellido)
-      const usuario = await tx.usuario.create({
-        data: {
-          nombre: data.nombre,
-          apellido: data.apellido,
-          email: data.email,
-          contrasenia: contraseniaHasheada,
-          rol: "CLIENTE",
-          estado: "ACTIVO"
-        }
-      });
-
-      // 2. Crear el cliente (solo datos administrativos de negocio)
-      const cliente = await tx.cliente.create({
-        data: {
-          idusuario: usuario.idusuario,
-          nroCliente: nroCliente,
-          estado: "ACTIVO"
-        }
-      });
-
-      return { 
-        idcliente: cliente.idcliente,
-        idusuario: usuario.idusuario,
-        nroCliente: cliente.nroCliente,
-        nombre: usuario.nombre,
-        apellido: usuario.apellido,
-        email: usuario.email,
-        estado: cliente.estado
-      };
+    // Escritura anidada atómica en una sola sentencia: evita transacciones interactivas innecesarias
+    const usuario = await db.usuario.create({
+      data: {
+        nombre: data.nombre,
+        apellido: data.apellido,
+        email: data.email,
+        contrasenia: contraseniaHasheada,
+        rol: "CLIENTE",
+        estado: "ACTIVO",
+        cliente: {
+          create: {
+            nroCliente,
+            estado: "ACTIVO",
+          },
+        },
+      },
+      include: { cliente: true },
     });
+
+    const cliente = usuario.cliente!;
+    return {
+      idcliente: cliente.idcliente,
+      idusuario: usuario.idusuario,
+      nroCliente: cliente.nroCliente,
+      nombre: usuario.nombre,
+      apellido: usuario.apellido,
+      email: usuario.email,
+      estado: cliente.estado,
+    };
   }
 
   // Busca al cliente usando el email de su tabla Usuario

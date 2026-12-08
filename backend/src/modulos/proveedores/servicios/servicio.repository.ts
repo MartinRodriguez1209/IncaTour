@@ -1,5 +1,5 @@
 import { db } from "../../../config/postgresDatabase";
-import { ESTADO, ESTADO_RESERVA, ESTADO_SOLICITUD, SALIDAS_ACTIVAS, TipoServicio } from "../../../shared/constantes";
+import { ESTADO, ESTADO_RESERVA, ESTADO_SALIDA, ESTADO_SOLICITUD, SALIDAS_ACTIVAS, TipoServicio } from "../../../shared/constantes";
 import { hoyUTC } from "../../../shared/fechas";
 import { bloquearServicio, ocupacionesDe } from "../../../shared/ocupacion.repository";
 import { aColumnas, CrearServicioDto } from "./servicio.dto";
@@ -103,17 +103,31 @@ export class ServicioRepository {
     });
   }
 
-  // CAT-33: mayor cantidad de pasajeros confirmados entre las salidas activas donde el transporte está asignado
-  async maxPasajerosConfirmadosEnSalidasActivas(idservicio: number): Promise<number> {
-    const filas = await db.reserva.groupBy({
-      by: ["idsalida"],
+  // CAT-33 / 12.4: mayor cantidad de lugares necesarios (pasajeros + personal) en salidas activas donde el transporte está asignado
+  async maxLugaresNecesariosEnSalidasActivas(idservicio: number): Promise<number> {
+    const salidas = await db.salida.findMany({
       where: {
-        estado: ESTADO_RESERVA.CONFIRMADA,
-        salida: { estado: { in: SALIDAS_ACTIVAS }, ocupaciones: { some: { idservicio } } },
+        estado: { in: SALIDAS_ACTIVAS },
+        ocupaciones: { some: { idservicio } },
       },
-      _sum: { cantidadPasajeros: true },
+      select: {
+        estado: true,
+        tamanoMaximo: true,
+        _count: { select: { personalAsignado: true } },
+        reservas: {
+          where: { estado: ESTADO_RESERVA.CONFIRMADA },
+          select: { cantidadPasajeros: true },
+        },
+      },
     });
-    return Math.max(0, ...filas.map((f) => f._sum.cantidadPasajeros ?? 0));
+    return Math.max(
+      0,
+      ...salidas.map((s) => {
+        const vendidos = s.reservas.reduce((acc, r) => acc + r.cantidadPasajeros, 0);
+        const pasajeros = s.estado === ESTADO_SALIDA.PUBLICADA ? s.tamanoMaximo : vendidos;
+        return pasajeros + s._count.personalAsignado;
+      })
+    );
   }
 
   async updateEstado(id: number, estado: string) {

@@ -128,9 +128,9 @@ export class SolicitudService {
     // Garantía por establecimiento: tiene que ser ese hotel; por categoría/localidad, se comparan los criterios
     const cumple = paquete.establecimiento
       ? servicio.idservicio === paquete.establecimiento.idservicio
-      : servicio.localidad === paquete.localidadGarantizada &&
-        servicio.alojamiento.categoria === paquete.categoriaGarantizada &&
-        servicio.alojamiento.tipoHabitacion === paquete.tipoHabitacionGarantizada;
+      : servicio.localidad.trim().toLowerCase() === (paquete.localidadGarantizada ?? "").trim().toLowerCase() &&
+        servicio.alojamiento.categoria.trim().toLowerCase() === (paquete.categoriaGarantizada ?? "").trim().toLowerCase() &&
+        servicio.alojamiento.tipoHabitacion.trim().toLowerCase() === (paquete.tipoHabitacionGarantizada ?? "").trim().toLowerCase();
     if (!cumple) {
       throw CustomError.badRequest(
         "El servicio no cumple con los criterios de localidad, categoría o tipo de habitación garantizados."

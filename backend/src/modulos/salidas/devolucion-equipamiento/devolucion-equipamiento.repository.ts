@@ -2,7 +2,7 @@ import { db } from "../../../config/postgresDatabase";
 import { CustomError } from "../../../error/CustomError";
 import { TIPO_SERVICIO } from "../../../shared/constantes";
 import { hoyUTC } from "../../../shared/fechas";
-import { disponibles } from "../../../shared/ocupacion.repository";
+import { bloquearServicio, disponibles } from "../../../shared/ocupacion.repository";
 import { ItemDevolucion } from "./devolucion-equipamiento.dto";
 
 export interface DatosRegistroDevolucion {
@@ -67,16 +67,24 @@ export class DevolucionEquipamientoRepository {
         throw CustomError.badRequest("La devolución de equipamiento para esta salida ya fue registrada.");
       }
 
-      // A1: lo que vuelve en buen estado queda libre solo por fecha. Lo dañado o extraviado baja el total
+      // A1: lo que vuelve en buen estado queda libre solo por fecha. Lo dañado o extraviado baja el total sin dejarlo negativo
       const totalesActualizados = [];
-      for (const item of datos.items) {
-        if (item.cantidadDaniada > 0) {
-          const equipo = await tx.servicioEquipamiento.update({
-            where: { idservicio: item.idservicio },
-            data: { cantidadTotal: { decrement: item.cantidadDaniada } },
-          });
-          totalesActualizados.push({ idservicio: item.idservicio, nuevoTotal: equipo.cantidadTotal });
-        }
+      const itemsOrdenados = [...datos.items]
+        .filter((item) => item.cantidadDaniada > 0)
+        .sort((a, b) => a.idservicio - b.idservicio);
+      for (const item of itemsOrdenados) {
+        await bloquearServicio(tx, item.idservicio);
+        const actual = await tx.servicioEquipamiento.findUnique({
+          where: { idservicio: item.idservicio },
+          select: { cantidadTotal: true },
+        });
+        if (!actual) continue;
+        const nuevoTotal = Math.max(0, actual.cantidadTotal - item.cantidadDaniada);
+        const equipo = await tx.servicioEquipamiento.update({
+          where: { idservicio: item.idservicio },
+          data: { cantidadTotal: nuevoTotal },
+        });
+        totalesActualizados.push({ idservicio: item.idservicio, nuevoTotal: equipo.cantidadTotal });
       }
 
       // Registro de auditoría con snapshot completo de la devolución (CU-41 / RF-56)

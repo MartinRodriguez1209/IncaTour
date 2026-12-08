@@ -7,7 +7,7 @@ const { repo } = vi.hoisted(() => ({
   repo: {
     findById: vi.fn(), contarSolicitudesPendientes: vi.fn(), contarSalidasActivas: vi.fn(),
     contarGarantiasDePaquetesActivos: vi.fn(), contarPaquetesActivosQueLoIncluyen: vi.fn(), updateEstado: vi.fn(),
-    existeNombre: vi.fn(), maxPasajerosConfirmadosEnSalidasActivas: vi.fn(), updateEnSitio: vi.fn(), ocupacionesDesdeHoy: vi.fn(),
+    existeNombre: vi.fn(), maxLugaresNecesariosEnSalidasActivas: vi.fn(), updateEnSitio: vi.fn(), ocupacionesDesdeHoy: vi.fn(),
     historialOcupacion: vi.fn(),
   },
 }));
@@ -41,7 +41,7 @@ describe("ServicioService.modificarServicio (CU-20, CAT-31/32/33)", () => {
     repo.existeNombre.mockResolvedValue(false);
     repo.contarSalidasActivas.mockResolvedValue(1);
     repo.contarGarantiasDePaquetesActivos.mockResolvedValue(0);
-    repo.maxPasajerosConfirmadosEnSalidasActivas.mockResolvedValue(30);
+    repo.maxLugaresNecesariosEnSalidasActivas.mockResolvedValue(30);
     repo.updateEnSitio.mockImplementation(async (_id: number, _t: string, _b: object, _e: object, controlarTotal?: (o: unknown) => void) => {
       controlarTotal?.(await repo.ocupacionesDesdeHoy());
       return repo.findById.mock.results[0]!.value;
@@ -58,14 +58,14 @@ describe("ServicioService.modificarServicio (CU-20, CAT-31/32/33)", () => {
     expect(r).not.toHaveProperty("versionado");
   });
 
-  it("CAT-33: rechaza bajar la capacidad del vehículo por debajo de los pasajeros confirmados", async () => {
+  it("CAT-33 / 12.4: rechaza bajar la capacidad del vehículo por debajo de los lugares necesarios (pasajeros + personal)", async () => {
     repo.findById.mockResolvedValue(transporte);
 
     await expect(new ServicioService().modificarServicio(5, dto({ capacidadVehiculo: 20 }))).rejects.toMatchObject({ statusCode: 400 });
     expect(repo.updateEnSitio).not.toHaveBeenCalled();
   });
 
-  it("CAT-33: acepta una capacidad igual a los pasajeros confirmados", async () => {
+  it("CAT-33 / 12.4: acepta una capacidad igual a los lugares necesarios de la salida activa", async () => {
     repo.findById.mockResolvedValue(transporte);
 
     await new ServicioService().modificarServicio(5, dto({ capacidadVehiculo: 30 }));

@@ -74,7 +74,7 @@ function InicioGestionPage() {
         .filter(
             (s) =>
                 (s.estado === "PUBLICADA" || s.estado === "CERRADA") &&
-                s.fechaInicio.slice(0, 10) > hoy,
+                s.fechaInicio.slice(0, 10) >= hoy,
         )
         .sort((a, b) => a.fechaInicio.localeCompare(b.fechaInicio));
     const enCurso = salidas.filter((s) => s.estado === "EN_CURSO").length;
