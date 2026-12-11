@@ -1,6 +1,6 @@
 /**
  * Caja blanca de CU-32 (cancelar reserva). Cada caso recorre un camino del grafo de control:
- * el diseño, la complejidad ciclomática y la cobertura están en docs/pruebas/caja-blanca-cancelacion.md.
+ * el diseño, la complejidad ciclomática y la cobertura están en docs/pruebas/pruebas.md.
  * Corre con: npm run test:caja-blanca
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -107,6 +107,11 @@ describe("evaluarCancelacion (a través de solicitarCancelacion)", () => {
   it("E10 salida cerrada sin permisos: los lugares no vuelven", async () => {
     expect(await evaluar(reserva({ salida: { idsalida: 7, estado: "CERRADA", fechaInicio: dias(30) } }))).toMatchObject({ lugaresVuelvenALaVenta: false });
   });
+  it("E11 con bajas previas: reintegra el saldo neto, con tope en el precio de los que siguen", async () => {
+    // pagó 1000, ya se le devolvieron 300 por una baja (saldo 700) y los pasajeros que quedan valen 500
+    const r = await evaluar(reserva({ reembolsos: [{ montoReembolsado: 300 }], precioCongelado: 500 }));
+    expect(r).toMatchObject({ importeAbonado: 500, montoAReintegrar: 500 });
+  });
 });
 
 describe("confirmarCancelacion: V(G) = 4", () => {
@@ -153,7 +158,7 @@ describe("confirmarCancelacion: V(G) = 4", () => {
     const espia = preparar({ idreembolso: 1, montoReembolsado: 1000 });
     vi.mocked(GestionReservaRepository.prototype.findParaCancelacion).mockResolvedValue(reserva({ solicitudes: [{ estado: "CONFIRMADA" }] }) as never);
     await new GestionReservaService().confirmarCancelacion(1, { motivo: "Viaje" }, cliente);
-    expect(espia).toHaveBeenCalledWith(expect.objectContaining({ alojamientoPorStock: false }));
+    expect(espia).toHaveBeenCalledWith(expect.objectContaining({ alojamientoPorStock: false, porSolicitudConfirmada: true }));
   });
   it("C8 sin hotel asignado (paquete sin noches) no hay plazas que devolver", async () => {
     const espia = preparar({ idreembolso: 1, montoReembolsado: 1000 });
@@ -229,6 +234,17 @@ describe("cancelarReserva (repositorio): decide stock, plazas, permisos y solici
   it("P9 salida cerrada con alojamiento por solicitud: no toca la ocupación del hotel", async () => {
     tx.$queryRaw.mockResolvedValue([{ estado: "CERRADA" }]);
     await repository.cancelarReserva(datos({ salidaEnVenta: false }));
+    expect(tx.ocupacion.updateMany).not.toHaveBeenCalled();
+  });
+  it("P10 solicitud aceptada por un hotel garantizado: le devuelve las plazas del grupo (CAT-32)", async () => {
+    await repository.cancelarReserva(datos({ porSolicitudConfirmada: true }));
+    expect(tx.ocupacion.updateMany).toHaveBeenCalledWith({
+      where: { idsalida: 7, idservicio: 4, tipo: "ALOJAMIENTO", cantidad: { gte: 2 } },
+      data: { cantidad: { decrement: 2 } },
+    });
+  });
+  it("P11 solicitud aceptada pero sin hotel en la reserva: no toca la ocupación", async () => {
+    await repository.cancelarReserva(datos({ porSolicitudConfirmada: true, idalojamiento: null }));
     expect(tx.ocupacion.updateMany).not.toHaveBeenCalled();
   });
 });

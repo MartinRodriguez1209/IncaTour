@@ -1,6 +1,6 @@
 /**
  * Prueba de caja negra de la pantalla de compra (CU-30): se usa como la usaría un cliente, sin mirar el código.
- * Casos por partición de equivalencia (PE) y valores límite (VL). Diseño y resultados: docs/pruebas/caja-negra-compra.md
+ * Casos por partición de equivalencia (PE) y valores límite (VL). Diseño y resultados: docs/pruebas/pruebas.md
  * Los casos válidos compran de verdad: consumen lugares de la salida de la base de demo.
  */
 import { expect, test, type Page } from "@playwright/test";

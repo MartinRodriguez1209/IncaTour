@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// Corre contra la app real: back sobre la base de demo y front con VITE_USE_MOCKS=false (ver docs/pruebas/caja-negra-compra.md)
+// Corre contra la app real: back sobre la base de demo y front con VITE_USE_MOCKS=false (ver docs/pruebas/pruebas.md)
 export default defineConfig({
     testDir: "./e2e",
     workers: 1,
