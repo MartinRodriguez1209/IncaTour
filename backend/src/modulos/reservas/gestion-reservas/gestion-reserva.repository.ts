@@ -235,6 +235,6 @@ export class GestionReservaRepository {
       }
 
       return reembolso;
-    });
+    }, { maxWait: 10000, timeout: 15000 });
   }
 }

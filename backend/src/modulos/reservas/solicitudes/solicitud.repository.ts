@@ -57,7 +57,7 @@ export class SolicitudRepository {
     return db.servicioBase.findMany({
       where: {
         estado: "ACTIVO",
-        localidad: localidad,
+        localidad: { equals: localidad, mode: "insensitive" },
         idservicio: {
           notIn: serviciosRechazadosIds
         },

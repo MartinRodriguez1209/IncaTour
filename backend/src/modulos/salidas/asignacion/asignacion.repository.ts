@@ -103,7 +103,7 @@ export class AsignacionRepository {
         throw CustomError.conflict("Parte del personal elegido se asignó a otra salida en esas fechas. Volvé a cargar las opciones");
       }
       await tx.asignacionPersonal.createMany({ data: ids.map((idpersonal) => ({ idsalida, idpersonal })) });
-    });
+    }, { maxWait: 10000, timeout: 15000 });
   }
 
   /**
@@ -173,7 +173,7 @@ export class AsignacionRepository {
         data: { estado: ESTADO_SALIDA.CERRADA, stockLocal: 0, stockLocalAlojamiento: 0, lugaresPorLiberar: p.lugaresPorLiberar },
         select: { idsalida: true, nroSalida: true, estado: true },
       });
-    });
+    }, { maxWait: 10000, timeout: 20000 });
   }
 
   // SAL-09: se "toma" la cantidad pendiente antes de llamar a la autoridad; dos reintentos en paralelo nunca liberan dos veces

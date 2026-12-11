@@ -322,5 +322,17 @@ describe("SolicitudService", () => {
       });
       expect(repo.resolverComoAceptada).not.toHaveBeenCalled();
     });
+
+    it("acepta criterios de localidad, categoría y habitación sin distinguir mayúsculas ni espacios", async () => {
+      repo.buscarServicio.mockResolvedValue({
+        ...hotel(40),
+        localidad: " cusco ",
+        alojamiento: { categoria: "3 ESTRELLAS", tipoHabitacion: "doble", modalidadConfirmacion: "A_SOLICITUD" },
+      });
+      repo.contarPendientesPorSalida.mockResolvedValue(0);
+
+      const r = await new SolicitudService().procesarResolucion(5, dto({ servicioId: 40, resolucion: "ACEPTADA" }));
+      expect(r.mensaje).toBe("Solicitud Confirmada exitosamente.");
+    });
   });
 });

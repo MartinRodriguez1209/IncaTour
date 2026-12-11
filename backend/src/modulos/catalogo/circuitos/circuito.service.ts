@@ -39,18 +39,19 @@ export class CircuitoService {
       throw CustomError.badRequest("No se puede modificar un circuito que no está activo.");
     }
 
-    // RF-03: Bloquear atributos estructurales (duración y dotación) si hay paquetes activos o salidas
+    // RF-03: Bloquear atributos estructurales (duración, dotación y permiso de acceso) si hay paquetes activos o salidas
     const cambiaEstructura =
       (dto.duracionDias !== undefined && dto.duracionDias !== circuito.duracionDias) ||
       (dto.minimoGuias !== undefined && dto.minimoGuias !== circuito.minimoGuias) ||
-      (dto.parametrosPorteadores !== undefined && dto.parametrosPorteadores !== circuito.parametrosPorteadores);
+      (dto.parametrosPorteadores !== undefined && dto.parametrosPorteadores !== circuito.parametrosPorteadores) ||
+      (dto.requierePermiso !== undefined && dto.requierePermiso !== circuito.requierePermiso);
 
     if (cambiaEstructura) {
       const tienePaquetes = await this.repository.tienePaquetesActivos(id);
       const tieneSalidas = await this.repository.tieneSalidas(id);
       if (tienePaquetes || tieneSalidas) {
         throw CustomError.badRequest(
-          "No se pueden modificar los atributos estructurales del circuito (duración o dotación) porque está en uso por paquetes activos o salidas."
+          "No se pueden modificar los atributos estructurales del circuito (duración, dotación o permiso de acceso) porque está en uso por paquetes activos o salidas."
         );
       }
     }

@@ -133,6 +133,11 @@ describe("PaqueteService", () => {
       expect(repo.guardar).not.toHaveBeenCalled();
     });
 
+    it("B2: compara la localidad de Sale desde sin distinguir mayúsculas ni espacios", async () => {
+      await new PaqueteService().registrarNuevoPaquete(porEstablecimiento({ localidadGarantizada: " cusco " }));
+      expect(repo.guardar).toHaveBeenCalled();
+    });
+
     it("CAT-23: si el número ya lo tomó otro alta, reintenta con el siguiente", async () => {
       repo.contarPaquetes.mockResolvedValue(3);
       repo.guardar

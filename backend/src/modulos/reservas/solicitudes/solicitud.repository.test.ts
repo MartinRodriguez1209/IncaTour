@@ -27,11 +27,16 @@ describe("SolicitudRepository", () => {
     db.ocupacion.createMany.mockResolvedValue({ count: 1 });
   });
 
-  it("CU-34: los hoteles alternativos son solo a solicitud (el que acepta entra sin plazas fijas)", async () => {
+  it("CU-34: los hoteles alternativos son solo a solicitud y comparan localidad sin distinguir mayúsculas", async () => {
     db.servicioBase.findMany.mockResolvedValue([]);
     await repo.buscarServiciosCompatiblesExcluyendoRechazados("Doble", "3 Estrellas", "Cusco", [7]);
     expect(db.servicioBase.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: expect.objectContaining({ alojamiento: expect.objectContaining({ modalidadConfirmacion: { not: "BLOQUEO_PLAZAS" } }) }) })
+      expect.objectContaining({
+        where: expect.objectContaining({
+          localidad: { equals: "Cusco", mode: "insensitive" },
+          alojamiento: expect.objectContaining({ modalidadConfirmacion: { not: "BLOQUEO_PLAZAS" } }),
+        }),
+      })
     );
   });
 

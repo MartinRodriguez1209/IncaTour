@@ -103,6 +103,19 @@ describe("CircuitoService", () => {
       expect(repo.update).not.toHaveBeenCalled();
     });
 
+    it("rechaza cambiar requierePermiso si el circuito tiene paquetes activos o salidas (RF-03)", async () => {
+      repo.findById.mockResolvedValue({ ...circuito(), requierePermiso: true });
+      repo.tienePaquetesActivos.mockResolvedValue(true);
+
+      await expect(
+        new CircuitoService().modificarCircuito(1, ModificarCircuitoDto.create({ requierePermiso: false })[1]!)
+      ).rejects.toMatchObject({
+        statusCode: 400,
+        message: expect.stringContaining("atributos estructurales"),
+      });
+      expect(repo.update).not.toHaveBeenCalled();
+    });
+
     it("permite cambiar dificultad aunque tenga salidas asociadas (no es estructural)", async () => {
       repo.tieneSalidas.mockResolvedValue(true);
 

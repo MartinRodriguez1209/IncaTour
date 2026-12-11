@@ -149,12 +149,12 @@ export class ServicioService {
       throw CustomError.badRequest("Un alojamiento con bloqueo de plazas necesita la capacidad (capacidadDisponible).");
     }
 
-    // 3. CAT-31/32: se edita en el lugar; lo que ya está en salidas activas no puede quedar inconsistente
+    // 3. CAT-31/32/33: se edita en el lugar; lo que ya está en salidas activas no puede quedar inconsistente (regla 12.4: pasajeros + personal)
     if (tipo === TIPO_SERVICIO.TRANSPORTE && especifico.capacidadVehiculo !== undefined) {
-      const pasajeros = await this.repository.maxPasajerosConfirmadosEnSalidasActivas(id);
-      if (especifico.capacidadVehiculo < pasajeros) {
+      const lugaresNecesarios = await this.repository.maxLugaresNecesariosEnSalidasActivas(id);
+      if (especifico.capacidadVehiculo < lugaresNecesarios) {
         throw CustomError.badRequest(
-          `La nueva capacidad (${especifico.capacidadVehiculo}) es inferior a los pasajeros confirmados de una salida activa (${pasajeros}).`
+          `La nueva capacidad (${especifico.capacidadVehiculo}) es inferior a los lugares necesarios (pasajeros y personal) de una salida activa (${lugaresNecesarios}).`
         );
       }
     }
