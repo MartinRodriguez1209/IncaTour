@@ -13,6 +13,7 @@ const { repo, pasarela, notificador } = vi.hoisted(() => ({
     confirmarReserva: vi.fn(),
     registrarReembolsoPendiente: vi.fn(),
     buscarPasajerosPorPasaporte: vi.fn(),
+    existeNroReserva: vi.fn(),
   },
   pasarela: { procesarPago: vi.fn(), reembolsar: vi.fn() },
   notificador: { enviarEmailConfirmacion: vi.fn(), enviarEmailRechazo: vi.fn() },
@@ -77,6 +78,7 @@ describe("ReservaService.crearReserva (CU-30)", () => {
     repo.obtenerClientePorUsuario.mockResolvedValue({ idcliente: 3, estado: "ACTIVO", usuario: { email: "ana@mail.com" } });
     repo.obtenerSalidaParaCompra.mockResolvedValue(salida());
     repo.buscarPasajerosPorPasaporte.mockResolvedValue([]);
+    repo.existeNroReserva.mockResolvedValue(false);
     repo.reservarCupos.mockResolvedValue({ hotel: HOTEL });
     repo.liberarCupos.mockResolvedValue(undefined);
     repo.confirmarReserva.mockImplementation(async (d) => ({
@@ -100,6 +102,24 @@ describe("ReservaService.crearReserva (CU-30)", () => {
       expect(r.nroReserva).toMatch(/^RES-\d{4}[2-9A-HJ-NP-Z]{3}$/);
       expect(repo.liberarCupos).not.toHaveBeenCalled();
       expect(notificador.enviarEmailConfirmacion).toHaveBeenCalledWith("ana@mail.com", r.nroReserva, 1600, "USD");
+    });
+
+    it("si el localizador generado ya existe, elige otro antes de cobrar", async () => {
+      repo.existeNroReserva.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+      const r = await new ReservaService().crearReserva(crearDto(), 1);
+
+      expect(repo.existeNroReserva).toHaveBeenCalledTimes(2);
+      const [ocupado, libre] = repo.existeNroReserva.mock.calls.map((c) => c[0]);
+      expect(r.nroReserva).toBe(libre);
+      expect(pasarela.procesarPago).toHaveBeenCalledWith(expect.objectContaining({ referenciaReserva: libre }));
+      expect(libre).not.toBe(ocupado);
+    });
+
+    it("si no encuentra un localizador libre, no cobra ni reserva cupos", async () => {
+      repo.existeNroReserva.mockResolvedValue(true);
+      await expect(new ReservaService().crearReserva(crearDto(), 1)).rejects.toMatchObject({ statusCode: 503 });
+      expect(repo.reservarCupos).not.toHaveBeenCalled();
+      expect(pasarela.procesarPago).not.toHaveBeenCalled();
     });
 
     it("el cliente sale del usuario autenticado, no del body", async () => {

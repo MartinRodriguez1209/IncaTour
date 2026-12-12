@@ -50,6 +50,10 @@ export class ReservaRepository {
     });
   }
 
+  async existeNroReserva(nroReserva: string) {
+    return (await db.reserva.count({ where: { nroReserva } })) > 0;
+  }
+
   async obtenerSalidaParaCompra(idsalida: number) {
     return db.salida.findUnique({
       where: { idsalida },

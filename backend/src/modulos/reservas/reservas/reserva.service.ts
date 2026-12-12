@@ -125,7 +125,7 @@ export class ReservaService {
 
     // 4. El precio lo calcula el servidor
     const precio = this.calcularPrecio(salida, dto);
-    const nroReserva = generarCodigoReserva();
+    const nroReserva = await this.nroReservaLibre();
 
     // 5. Reservar cupos y el hotel del grupo (atómico, 12.2). Si no alcanzan, se corta sin cobrar.
     const cupos = await this.repository.reservarCupos(dto.idsalida, cantidad);
@@ -245,6 +245,15 @@ export class ReservaService {
   }
 
   // La compensación nunca debe tapar el error original
+  // El localizador es único y corto: se elige uno libre ANTES de cobrar, porque un choque al guardar llegaría con el pago hecho
+  private async nroReservaLibre() {
+    for (let intento = 0; intento < 5; intento++) {
+      const nro = generarCodigoReserva();
+      if (!(await this.repository.existeNroReserva(nro))) return nro;
+    }
+    throw CustomError.serviceUnavailable("No se pudo generar el número de reserva. Reintentá la compra.");
+  }
+
   private async liberarSinFallar(idsalida: number, cantidad: number, hotel: HotelReserva | null) {
     try {
       await this.repository.liberarCupos(idsalida, cantidad, hotel);

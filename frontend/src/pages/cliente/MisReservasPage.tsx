@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Modal from "../../components/Modal";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -101,26 +101,28 @@ function MisReservasPage() {
 
     const hoy = useMemo(() => new Date().toLocaleDateString("en-CA"), []);
 
-    const contadoresViaje = useMemo(() => {
-        let proximos = 0;
-        let pasados = 0;
-        for (const r of reservas) {
-            if (r.salida.fechaFin.slice(0, 10) >= hoy) proximos += 1;
-            else pasados += 1;
-        }
-        return { todos: reservas.length, proximos, pasados };
-    }, [reservas, hoy]);
+    // Un viaje próximo es uno que sigue en pie: una reserva cancelada de un viaje futuro solo aparece en "Todos"
+    const esProximo = useCallback(
+        (r: ReservaClienteResumen) => r.salida.fechaFin.slice(0, 10) >= hoy && r.estado !== "CANCELADA",
+        [hoy],
+    );
+    const esPasado = useCallback((r: ReservaClienteResumen) => r.salida.fechaFin.slice(0, 10) < hoy, [hoy]);
+
+    const contadoresViaje = useMemo(
+        () => ({ todos: reservas.length, proximos: reservas.filter(esProximo).length, pasados: reservas.filter(esPasado).length }),
+        [reservas, esProximo, esPasado],
+    );
 
     const reservasFiltradas = useMemo(() => {
         const termino = busqueda.trim().toLowerCase();
-        const esProximo = (r: ReservaClienteResumen) => r.salida.fechaFin.slice(0, 10) >= hoy;
 
         return reservas
             .filter((r) => {
                 const inicioSalida = r.salida.fechaInicio.slice(0, 10);
                 const finSalida = r.salida.fechaFin.slice(0, 10);
                 if (filtroEstado && r.estado !== filtroEstado) return false;
-                if (filtroViaje && esProximo(r) !== (filtroViaje === "PROXIMOS")) return false;
+                if (filtroViaje === "PROXIMOS" && !esProximo(r)) return false;
+                if (filtroViaje === "PASADOS" && !esPasado(r)) return false;
                 if (fechaDesde && finSalida < fechaDesde) return false;
                 if (fechaHasta && inicioSalida > fechaHasta) return false;
                 if (
@@ -142,7 +144,7 @@ function MisReservasPage() {
                 }
                 return Number(esProximo(b)) - Number(esProximo(a));
             });
-    }, [reservas, busqueda, filtroEstado, filtroViaje, fechaDesde, fechaHasta, hoy]);
+    }, [reservas, busqueda, filtroEstado, filtroViaje, fechaDesde, fechaHasta, esProximo, esPasado]);
 
     const hayFiltrosActivos = Boolean(busqueda.trim() || filtroViaje || filtroEstado || fechaDesde || fechaHasta);
 
