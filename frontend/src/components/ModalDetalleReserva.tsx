@@ -45,6 +45,26 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
         reservaAdmiteCancelacion(detalleReserva!) &&
         detalleReserva!.pasajeros.length > 1;
 
+    const totalReembolsado = detalleReserva
+        ? detalleReserva.reembolsos.reduce((acum, r) => acum + r.montoReembolsado, 0)
+        : 0;
+    const hayReembolsos = Boolean(detalleReserva && detalleReserva.reembolsos.length > 0);
+    const saldoNeto = detalleReserva ? Math.max(0, detalleReserva.pagado - totalReembolsado) : 0;
+
+    function separarMotivoReembolso(motivo: string): { encabezado: string | null; detalle: string } {
+        if (motivo.startsWith("Baja de pasajero ")) {
+            const idx = motivo.indexOf(": ");
+            if (idx !== -1) {
+                return {
+                    encabezado: motivo.slice(0, idx).trim(),
+                    detalle: motivo.slice(idx + 2).trim(),
+                };
+            }
+            return { encabezado: motivo.trim(), detalle: "" };
+        }
+        return { encabezado: null, detalle: motivo };
+    }
+
     return (
         <Modal onCerrar={onCerrar} etiquetaId="modal-detalle-reserva-titulo" tamano="lg" className="p-6">
             <div className="flex items-start justify-between gap-4 border-b border-borde pb-4">
@@ -89,7 +109,11 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                         ) : null}
 
                         {/* RESUMEN GENERAL */}
-                        <div className="grid gap-3 rounded-control border border-borde bg-fondo/50 p-4 sm:grid-cols-5">
+                        <div
+                            className={`grid gap-3 rounded-control border border-borde bg-fondo/50 p-4 ${
+                                hayReembolsos ? "sm:grid-cols-6" : "sm:grid-cols-5"
+                            }`}
+                        >
                             <div>
                                 <p className="text-[11px] font-semibold uppercase text-texto-suave">
                                     Estado reserva
@@ -122,17 +146,17 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                             </div>
                             <div>
                                 <p className="text-[11px] font-semibold uppercase text-texto-suave">
-                                    Precio congelado
+                                    {hayReembolsos ? "Saldo neto" : "Precio congelado"}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-marca-oscura">
                                     {formatearMontoUsd(
-                                        detalleReserva.precioCongelado,
+                                        hayReembolsos ? saldoNeto : detalleReserva.precioCongelado,
                                     )}
                                 </p>
                             </div>
                             <div>
                                 <p className="text-[11px] font-semibold uppercase text-texto-suave">
-                                    Total pagado
+                                    Total abonado
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-exito">
                                     {formatearMontoUsd(
@@ -140,6 +164,18 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                                     )}
                                 </p>
                             </div>
+                            {hayReembolsos ? (
+                                <div>
+                                    <p className="text-[11px] font-semibold uppercase text-peligro">
+                                        Reintegrado
+                                    </p>
+                                    <p className="mt-1 text-sm font-bold text-peligro">
+                                        {totalReembolsado > 0
+                                            ? `−${formatearMontoUsd(totalReembolsado)}`
+                                            : formatearMontoUsd(0)}
+                                    </p>
+                                </div>
+                            ) : null}
                         </div>
 
                         {/* PAQUETE, SALIDA E ITINERARIO */}
@@ -319,85 +355,119 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                             </div>
                         </div>
 
-                        {/* PAGOS, REEMBOLSOS Y SOLICITUDES DE ALOJAMIENTO */}
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="rounded-control border border-borde p-4 text-xs space-y-2">
+                        {/* PAGOS Y REEMBOLSOS (ANCHO COMPLETO) */}
+                        <div
+                            className={`rounded-control border p-4 text-xs space-y-3 ${
+                                hayReembolsos ? "border-peligro/35 bg-white" : "border-borde"
+                            }`}
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                                 <p className="font-bold uppercase tracking-wide text-navegacion">
                                     Pagos y reembolsos
                                 </p>
-                                {detalleReserva.pagos.length ===
-                                0 ? (
-                                    <p className="text-texto-suave">
-                                        No hay transacciones de pago
-                                        registradas.
-                                    </p>
-                                ) : (
-                                    <ul className="space-y-1.5">
-                                        {detalleReserva.pagos.map(
-                                            (pago, idx) => (
-                                                <li
-                                                    key={
-                                                        pago.idpago ??
-                                                        idx
-                                                    }
-                                                    className="rounded border border-borde bg-fondo/30 p-2"
-                                                >
-                                                    <p className="font-semibold text-navegacion">
-                                                        {formatearMontoUsd(
-                                                            pago.monto,
-                                                        )}{" "}
-                                                        ·{" "}
-                                                        {etiquetaMedioPago(pago.medioPago)}
-                                                    </p>
-                                                    <p className="text-xs text-texto-suave">
-                                                        Pago N°{" "}
-                                                        {
-                                                            pago.nrotransaccion
-                                                        }{" "}
-                                                        ·{" "}
-                                                        {formatearFechaUtcCorta(
-                                                            pago.fechahora,
-                                                        )}
-                                                    </p>
-                                                </li>
-                                            ),
-                                        )}
-                                    </ul>
-                                )}
-
-                                {detalleReserva.reembolsos.length >
-                                0 ? (
-                                    <div className="mt-2 border-t border-borde pt-2 space-y-1">
-                                        <p className="font-bold text-peligro">
-                                            Reembolsos registrados:
-                                        </p>
-                                        {detalleReserva.reembolsos.map(
-                                            (reemb) => (
-                                                <div
-                                                    key={
-                                                        reemb.idreembolso
-                                                    }
-                                                    className="rounded border border-peligro/30 bg-peligro/5 p-2"
-                                                >
-                                                    <p className="font-bold text-peligro">
-                                                        Reintegro:{" "}
-                                                        {formatearMontoUsd(
-                                                            reemb.montoReembolsado,
-                                                        )}
-                                                    </p>
-                                                    <p className="text-xs text-texto">
-                                                        Motivo:{" "}
-                                                        {
-                                                            reemb.motivo
-                                                        }
-                                                    </p>
-                                                </div>
-                                            ),
-                                        )}
-                                    </div>
+                                {hayReembolsos ? (
+                                    <span className="inline-flex items-center rounded-full border border-peligro/30 bg-peligro/10 px-2.5 py-0.5 text-xs font-bold text-peligro">
+                                        {detalleReserva.reembolsos.length}{" "}
+                                        {detalleReserva.reembolsos.length === 1
+                                            ? "baja / reembolso registrado"
+                                            : "bajas / reembolsos registrados"}
+                                        {" · "}
+                                        {totalReembolsado > 0
+                                            ? `Reintegrado ${formatearMontoUsd(totalReembolsado)}`
+                                            : "Sin devolución monetaria"}
+                                    </span>
                                 ) : null}
                             </div>
 
+                            {detalleReserva.pagos.length === 0 ? (
+                                <p className="text-texto-suave">
+                                    No hay transacciones de pago registradas.
+                                </p>
+                            ) : (
+                                <ul
+                                    className={`grid gap-2 ${
+                                        detalleReserva.pagos.length > 1 ? "sm:grid-cols-2" : ""
+                                    }`}
+                                >
+                                    {detalleReserva.pagos.map((pago, idx) => (
+                                        <li
+                                            key={pago.idpago ?? idx}
+                                            className="flex flex-wrap items-center justify-between gap-2 rounded border border-borde bg-fondo/30 px-3 py-2.5"
+                                        >
+                                            <p className="font-semibold text-navegacion">
+                                                {formatearMontoUsd(pago.monto)} · {etiquetaMedioPago(pago.medioPago)}
+                                            </p>
+                                            <p className="text-xs text-texto-suave">
+                                                Pago N° {pago.nrotransaccion} · {formatearFechaUtcCorta(pago.fechahora)}
+                                            </p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+
+                            {hayReembolsos ? (
+                                <div className="border-t border-peligro/20 pt-3 space-y-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <p className="text-xs font-bold uppercase tracking-wide text-peligro">
+                                            Detalle de reembolsos y bajas
+                                        </p>
+                                        <p className="text-xs font-semibold text-texto-suave">
+                                            Saldo neto vigente:{" "}
+                                            <span className="font-bold text-navegacion">
+                                                {formatearMontoUsd(saldoNeto)}
+                                            </span>
+                                        </p>
+                                    </div>
+
+                                    <div
+                                        className={`grid gap-2.5 ${
+                                            detalleReserva.reembolsos.length > 1 ? "sm:grid-cols-2" : ""
+                                        }`}
+                                    >
+                                        {detalleReserva.reembolsos.map((reemb) => {
+                                            const { encabezado, detalle } = separarMotivoReembolso(reemb.motivo);
+                                            return (
+                                                <div
+                                                    key={reemb.idreembolso}
+                                                    className="rounded border border-peligro/30 border-l-4 border-l-peligro bg-peligro/5 p-3 space-y-1.5"
+                                                >
+                                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                                        <span className="text-sm font-bold text-peligro">
+                                                            Reintegro: {formatearMontoUsd(reemb.montoReembolsado)}
+                                                        </span>
+                                                        {reemb.fechaReembolso ? (
+                                                            <span className="text-[11px] font-medium text-texto-suave">
+                                                                {formatearFechaUtcCorta(reemb.fechaReembolso)}
+                                                            </span>
+                                                        ) : null}
+                                                    </div>
+
+                                                    {encabezado ? (
+                                                        <p className="text-xs font-bold text-navegacion">
+                                                            {encabezado}
+                                                        </p>
+                                                    ) : null}
+
+                                                    {detalle ? (
+                                                        <p className="text-xs text-texto">
+                                                            <span className="font-semibold text-texto-suave">
+                                                                Motivo:{" "}
+                                                            </span>
+                                                            {detalle}
+                                                        </p>
+                                                    ) : null}
+
+                                                    {reemb.condicionAplicada ? (
+                                                        <p className="text-[11px] text-texto-suave">
+                                                            {reemb.condicionAplicada}
+                                                        </p>
+                                                    ) : null}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ) : null}
                         </div>
                     </>
                 )}

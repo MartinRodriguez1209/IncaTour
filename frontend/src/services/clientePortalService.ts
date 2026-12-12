@@ -285,6 +285,7 @@ export type ReembolsoReservaDetalle = {
     idreembolso: number;
     montoReembolsado: number;
     motivo: string;
+    condicionAplicada?: string | null;
     fechaReembolso: string;
 };
 
