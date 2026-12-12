@@ -14,6 +14,15 @@ import { HotelReserva, ReservaRepository } from "./reserva.repository";
 type SalidaCompra = NonNullable<Awaited<ReturnType<ReservaRepository["obtenerSalidaParaCompra"]>>>;
 
 const redondear2 = (n: number) => Math.round(n * 100) / 100;
+const ALFABETO_LOCALIZADOR = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // 32 caracteres sin 0/O ni 1/I
+
+/** Localizador corto tipo agencia/OTA (ej. RES-4829K7M): legible, fácil de dictar y sin caracteres ambiguos. */
+export function generarCodigoReserva(): string {
+  const bloqueNumerico = crypto.randomInt(1000, 10000);
+  const bytes = crypto.randomBytes(3);
+  const sufijo = Array.from(bytes, (b) => ALFABETO_LOCALIZADOR[b & 31]).join("");
+  return `RES-${bloqueNumerico}${sufijo}`;
+}
 
 export class ReservaService {
   private repository = new ReservaRepository();
@@ -116,7 +125,7 @@ export class ReservaService {
 
     // 4. El precio lo calcula el servidor
     const precio = this.calcularPrecio(salida, dto);
-    const nroReserva = `RES-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+    const nroReserva = await this.nroReservaLibre();
 
     // 5. Reservar cupos y el hotel del grupo (atómico, 12.2). Si no alcanzan, se corta sin cobrar.
     const cupos = await this.repository.reservarCupos(dto.idsalida, cantidad);
@@ -236,6 +245,15 @@ export class ReservaService {
   }
 
   // La compensación nunca debe tapar el error original
+  // El localizador es único y corto: se elige uno libre ANTES de cobrar, porque un choque al guardar llegaría con el pago hecho
+  private async nroReservaLibre() {
+    for (let intento = 0; intento < 5; intento++) {
+      const nro = generarCodigoReserva();
+      if (!(await this.repository.existeNroReserva(nro))) return nro;
+    }
+    throw CustomError.serviceUnavailable("No se pudo generar el número de reserva. Reintentá la compra.");
+  }
+
   private async liberarSinFallar(idsalida: number, cantidad: number, hotel: HotelReserva | null) {
     try {
       await this.repository.liberarCupos(idsalida, cantidad, hotel);

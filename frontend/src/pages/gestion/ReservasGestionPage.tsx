@@ -48,11 +48,18 @@ async function listarReservas(filtros: Filtros, pagina: number) {
 
 const FILTROS_VACIOS: Filtros = { numero: "", titular: "", pasajero: "", idpaquete: "", fechaDesde: "", fechaHasta: "", estado: "" };
 
+const PESTANIAS_ESTADO = [
+    { valor: "", etiqueta: "Todas" },
+    { valor: "CONFIRMADA", etiqueta: "Confirmadas" },
+    { valor: "CANCELADA", etiqueta: "Canceladas" },
+] as const;
+
 function ReservasGestionPage() {
     const [borrador, setBorrador] = useState(FILTROS_VACIOS);
     const [filtros, setFiltros] = useState(FILTROS_VACIOS);
     const [pagina, setPagina] = useState(1);
     const [errorComprobante, setErrorComprobante] = useState<string | null>(null);
+    const [codigoCopiado, setCodigoCopiado] = useState<string | null>(null);
     const [idDetalle, setIdDetalle] = useState<number | null>(null);
 
     const { data: paquetes = [] } = useQuery({ queryKey: ["paquetes-filtro-reservas"], queryFn: () => listarPaquetes() });
@@ -83,27 +90,54 @@ function ReservasGestionPage() {
         }
     }
 
+    async function copiarLocalizador(nroReserva: string) {
+        try {
+            await navigator.clipboard.writeText(nroReserva);
+            setCodigoCopiado(nroReserva);
+            setTimeout(() => setCodigoCopiado((actual) => (actual === nroReserva ? null : actual)), 2000);
+        } catch {
+            // Si el navegador bloquea clipboard, no interrumpe la vista
+        }
+    }
+
     const total = data?.total ?? 0;
     const hayFiltros = Object.values(filtros).some(Boolean);
 
     return (
-        <section className="mx-auto max-w-7xl space-y-6">
-            <header>
+        <section className="mx-auto max-w-7xl space-y-5">
+            <header className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-3xl font-bold text-navegacion">Reservas y pagos</h1>
+                {!isPending && !error ? (
+                    <span className="text-sm font-medium text-texto-suave">
+                        {total} {total === 1 ? "reserva encontrada" : "reservas encontradas"}
+                    </span>
+                ) : null}
             </header>
 
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrar reservas por estado">
+                {PESTANIAS_ESTADO.map((tab) => {
+                    const activo = filtros.estado === tab.valor;
+                    return (
+                        <button
+                            key={tab.valor || "TODAS"}
+                            type="button"
+                            role="tab"
+                            aria-selected={activo}
+                            onClick={() => aplicar({ estado: tab.valor })}
+                            className={`inline-flex cursor-pointer items-center rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                                activo
+                                    ? "border-primario bg-primario text-white"
+                                    : "border-borde bg-white text-texto-suave hover:bg-slate-100"
+                            }`}
+                        >
+                            {tab.etiqueta}
+                        </button>
+                    );
+                })}
+            </div>
+
             <form onSubmit={buscar} className="flex flex-wrap items-end gap-3 rounded-tarjeta border border-borde bg-white p-4">
-                <label className="grid gap-1 text-xs font-semibold text-texto-suave">
-                    Reserva o salida
-                    <input
-                        type="search"
-                        value={borrador.numero}
-                        onChange={(e) => setBorrador({ ...borrador, numero: e.target.value })}
-                        placeholder="RES-… o SAL-…"
-                        className="rounded-control border border-borde px-3 py-2 text-sm font-normal text-texto"
-                    />
-                </label>
-                <label className="grid gap-1 text-xs font-semibold text-texto-suave">
+                <label className="grid min-w-44 flex-1 gap-1 text-xs font-semibold text-texto-suave">
                     Titular
                     <input
                         type="search"
@@ -113,13 +147,23 @@ function ReservasGestionPage() {
                         className="rounded-control border border-borde px-3 py-2 text-sm font-normal text-texto"
                     />
                 </label>
-                <label className="grid gap-1 text-xs font-semibold text-texto-suave">
+                <label className="grid min-w-44 flex-1 gap-1 text-xs font-semibold text-texto-suave">
                     Pasajero
                     <input
                         type="search"
                         value={borrador.pasajero}
                         onChange={(e) => setBorrador({ ...borrador, pasajero: e.target.value })}
                         placeholder="Nombre o pasaporte"
+                        className="rounded-control border border-borde px-3 py-2 text-sm font-normal text-texto"
+                    />
+                </label>
+                <label className="grid min-w-40 gap-1 text-xs font-semibold text-texto-suave">
+                    Localizador o salida
+                    <input
+                        type="search"
+                        value={borrador.numero}
+                        onChange={(e) => setBorrador({ ...borrador, numero: e.target.value })}
+                        placeholder="RES-4829… o SAL-…"
                         className="rounded-control border border-borde px-3 py-2 text-sm font-normal text-texto"
                     />
                 </label>
@@ -158,18 +202,6 @@ function ReservasGestionPage() {
                         className="rounded-control border border-borde px-3 py-2 text-sm font-normal text-texto"
                     />
                 </label>
-                <label className="grid gap-1 text-xs font-semibold text-texto-suave">
-                    Estado
-                    <select
-                        value={borrador.estado}
-                        onChange={(e) => aplicar({ estado: e.target.value })}
-                        className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto"
-                    >
-                        <option value="">Todas</option>
-                        <option value="CONFIRMADA">Confirmadas</option>
-                        <option value="CANCELADA">Canceladas</option>
-                    </select>
-                </label>
                 <Boton type="submit">Buscar</Boton>
                 {hayFiltros ? (
                     <Boton type="button" variante="fantasma" onClick={() => aplicar(FILTROS_VACIOS)}>
@@ -192,18 +224,6 @@ function ReservasGestionPage() {
                         filas={data?.reservas ?? []}
                         columnas={[
                             {
-                                clave: "nroReserva",
-                                titulo: "Reserva",
-                                renderizar: (r) => (
-                                    <div>
-                                        <p className="font-mono text-xs font-bold text-navegacion">{r.nroReserva}</p>
-                                        <p className="text-xs text-texto-suave">
-                                            {formatearFechaLocalCorta(r.fechaRealizacion)}
-                                        </p>
-                                    </div>
-                                ),
-                            },
-                            {
                                 clave: "titular",
                                 titulo: "Titular",
                                 renderizar: (r) => (
@@ -222,36 +242,83 @@ function ReservasGestionPage() {
                                     <div>
                                         <p className="text-sm font-semibold text-texto">{r.paquete.nombrePaquete}</p>
                                         <p className="text-xs text-texto-suave">
-                                            {r.salida.nroSalida} · {etiquetaEstadoSalidaCliente(r.salida.estado)}
-                                        </p>
-                                        <p className="text-xs text-texto-suave">
+                                            <span className="font-medium text-navegacion">{r.salida.nroSalida}</span>
+                                            {" · "}
+                                            {etiquetaEstadoSalidaCliente(r.salida.estado)}
+                                            {" · "}
                                             {formatearRangoFechasUtc(r.salida.fechaInicio, r.salida.fechaFin)}
                                         </p>
                                     </div>
                                 ),
                             },
                             {
+                                clave: "nroReserva",
+                                titulo: "Localizador",
+                                renderizar: (r) => {
+                                    const copiado = codigoCopiado === r.nroReserva;
+                                    return (
+                                        <div>
+                                            <button
+                                                type="button"
+                                                onClick={() => copiarLocalizador(r.nroReserva)}
+                                                title="Clic para copiar el localizador"
+                                                className="inline-block cursor-pointer whitespace-nowrap rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-bold tracking-wide text-navegacion transition-colors hover:border-primario/40 hover:bg-slate-100"
+                                            >
+                                                {copiado ? "Copiado" : r.nroReserva}
+                                            </button>
+                                            <p className="mt-0.5 text-xs text-texto-suave">
+                                                {formatearFechaLocalCorta(r.fechaRealizacion)}
+                                            </p>
+                                        </div>
+                                    );
+                                },
+                            },
+                            {
                                 clave: "cantidadPasajeros",
                                 titulo: "Pasajeros",
+                                renderizar: (r) => (
+                                    <span className="text-sm font-medium text-texto">{r.cantidadPasajeros}</span>
+                                ),
                             },
                             {
                                 clave: "pagado",
-                                titulo: "Pagos",
-                                renderizar: (r) => (
-                                    <div className="text-xs">
-                                        <p className="font-semibold text-texto">Abonado: {formatearMontoUsd(r.pagado)}</p>
-                                        {r.reintegro ? (
-                                            <>
-                                                <p className="font-semibold text-peligro">
-                                                    Reintegro: {formatearMontoUsd(r.reintegro)}
+                                titulo: "Pago",
+                                renderizar: (r) => {
+                                    const reintegro = r.reintegro ?? 0;
+                                    const neto = Math.max(0, r.pagado - reintegro);
+                                    if (reintegro <= 0) {
+                                        return (
+                                            <p className="whitespace-nowrap text-sm font-semibold text-texto">
+                                                {formatearMontoUsd(r.pagado)}
+                                            </p>
+                                        );
+                                    }
+                                    if (neto === 0) {
+                                        return (
+                                            <div>
+                                                <p className="whitespace-nowrap text-sm font-semibold text-texto-suave">
+                                                    {formatearMontoUsd(0)}
                                                 </p>
-                                                <p className="text-texto-suave">
-                                                    Neto: {formatearMontoUsd(Math.max(0, r.pagado - r.reintegro))}
+                                                <p className="whitespace-nowrap text-xs font-medium text-peligro">
+                                                    Reintegrado {formatearMontoUsd(reintegro)}
                                                 </p>
-                                            </>
-                                        ) : null}
-                                    </div>
-                                ),
+                                            </div>
+                                        );
+                                    }
+                                    return (
+                                        <div>
+                                            <p className="whitespace-nowrap text-sm font-semibold text-texto">
+                                                {formatearMontoUsd(neto)}
+                                            </p>
+                                            <p className="whitespace-nowrap text-xs text-texto-suave">
+                                                De {formatearMontoUsd(r.pagado)}{" "}
+                                                <span className="font-medium text-peligro">
+                                                    (−{formatearMontoUsd(reintegro)})
+                                                </span>
+                                            </p>
+                                        </div>
+                                    );
+                                },
                             },
                             {
                                 clave: "estado",
@@ -276,7 +343,20 @@ function ReservasGestionPage() {
                                         </BotonFila>
                                         <MenuAcciones
                                             titulo={r.nroReserva}
-                                            acciones={[{ tipo: "boton", id: "comprobante", etiqueta: "Descargar comprobante", onClick: () => descargarComprobante(r.idreserva) }]}
+                                            acciones={[
+                                                {
+                                                    tipo: "boton",
+                                                    id: "comprobante",
+                                                    etiqueta: "Descargar comprobante",
+                                                    onClick: () => descargarComprobante(r.idreserva),
+                                                },
+                                                {
+                                                    tipo: "boton",
+                                                    id: "copiar",
+                                                    etiqueta: "Copiar localizador",
+                                                    onClick: () => copiarLocalizador(r.nroReserva),
+                                                },
+                                            ]}
                                         />
                                     </div>
                                 ),

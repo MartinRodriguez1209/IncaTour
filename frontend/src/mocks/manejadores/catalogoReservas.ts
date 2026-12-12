@@ -1284,8 +1284,11 @@ export const manejadoresCatalogoReservas = [
         salida.stockLocal -= body.pasajeros.length;
 
         const idreserva = proximoIdReserva++;
+        const alfabetoPnr = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const bloque = Math.floor(1000 + Math.random() * 9000);
+        const pnr = Array.from({ length: 3 }, () => alfabetoPnr[Math.floor(Math.random() * alfabetoPnr.length)]).join("");
         const sufijo = Math.random().toString(16).slice(2, 8).toUpperCase();
-        const nroReserva = `RES-${Date.now()}-${sufijo}`;
+        const nroReserva = `RES-${bloque}${pnr}`;
         const esEstablecimiento = (
             paquete?.nochesAlojamiento.tipoGarantia ?? ""
         )
