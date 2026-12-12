@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { ReservaService } from "./reserva.service";
+import { ReservaService, generarCodigoReserva } from "./reserva.service";
 import { CrearReservaDto } from "./reserva.dto";
 import { hoyUTC } from "../../../shared/fechas";
 
@@ -97,7 +97,7 @@ describe("ReservaService.crearReserva (CU-30)", () => {
       expect(repo.reservarCupos).toHaveBeenCalledWith(7, 2);
       expect(pasarela.procesarPago).toHaveBeenCalledWith(expect.objectContaining({ monto: 1600, moneda: "USD" }));
       expect(r).toMatchObject({ idreserva: 99, precioCongelado: 1600, moneda: "USD", transaccionPasarela: "TXN-1", estadoAlojamiento: "CONFIRMADO" });
-      expect(r.nroReserva).toMatch(/^RES-/);
+      expect(r.nroReserva).toMatch(/^RES-\d{4}[2-9A-HJ-NP-Z]{3}$/);
       expect(repo.liberarCupos).not.toHaveBeenCalled();
       expect(notificador.enviarEmailConfirmacion).toHaveBeenCalledWith("ana@mail.com", r.nroReserva, 1600, "USD");
     });
@@ -343,6 +343,17 @@ describe("ReservaService.crearReserva (CU-30)", () => {
       repo.liberarCupos.mockRejectedValue(new Error("base caída"));
 
       await expect(new ReservaService().crearReserva(crearDto(), 1)).rejects.toThrow("Pago rechazado: Tarjeta robada");
+    });
+  });
+
+  describe("generarCodigoReserva", () => {
+    it("genera localizadores cortos tipo agencia/OTA sin caracteres ambiguos (0, O, 1, I)", () => {
+      const codigos = Array.from({ length: 200 }, () => generarCodigoReserva());
+      for (const codigo of codigos) {
+        expect(codigo).toHaveLength(11);
+        expect(codigo).toMatch(/^RES-\d{4}[2-9A-HJ-NP-Z]{3}$/);
+      }
+      expect(new Set(codigos).size).toBe(codigos.length);
     });
   });
 });
