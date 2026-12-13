@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import LayoutCliente from "./components/LayoutCliente";
 import LayoutGestion from "./components/LayoutGestion";
 import Login from "./pages/Login";
-import RutaProtegida from "./components/RutaProtegida";
+import RutaProtegida, { RutaSinSesion } from "./components/RutaProtegida";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import EstadoListado from "./components/EstadoListado";
 import LimiteDeError from "./components/LimiteDeError";
@@ -46,30 +46,34 @@ function App() {
       <Suspense fallback={<EstadoListado estado="cargando" />}>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route
-          path="/registro"
-          element={
-            <LayoutCliente>
-              <RegistroClientePage />
-            </LayoutCliente>
-          }
-        />
-        <Route
-          path="/cliente/registro"
-          element={
-            <LayoutCliente>
-              <RegistroClientePage />
-            </LayoutCliente>
-          }
-        />
-        <Route
-          path="/catalogo"
-          element={
-            <LayoutCliente>
-              <CatalogoCompraPage />
-            </LayoutCliente>
-          }
-        />
+        <Route element={<RutaSinSesion />}>
+          <Route
+            path="/registro"
+            element={
+              <LayoutCliente>
+                <RegistroClientePage />
+              </LayoutCliente>
+            }
+          />
+          <Route
+            path="/cliente/registro"
+            element={
+              <LayoutCliente>
+                <RegistroClientePage />
+              </LayoutCliente>
+            }
+          />
+        </Route>
+        <Route element={<RutaProtegida roles={["CLIENTE", "ADMIN"]} permitirSinSesion />}>
+          <Route
+            path="/catalogo"
+            element={
+              <LayoutCliente>
+                <CatalogoCompraPage />
+              </LayoutCliente>
+            }
+          />
+        </Route>
 
         {/* Rutas exclusivas del perfil CLIENTE (CU-28, CU-29, CU-31, CU-32, CU-47) */}
         <Route element={<RutaProtegida roles={["CLIENTE"]} />}>

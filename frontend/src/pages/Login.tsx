@@ -9,7 +9,10 @@ import {
     useIniciarSesion,
     type DatosLogin,
 } from "../services/autenticacionService";
-import { obtenerToken, obtenerUsuario } from "../services/sesionService";
+import {
+    resolverDestinoPorRol,
+    useSesion,
+} from "../services/sesionService";
 
 function Login() {
     const navegar = useNavigate();
@@ -20,6 +23,7 @@ function Login() {
         (ubicacion.state as { desde?: string } | null)?.desde ??
         (desdeQuery?.startsWith("/") && !desdeQuery.startsWith("//") ? desdeQuery : "/");
     const iniciarSesion = useIniciarSesion();
+    const { token, usuario: usuarioActual } = useSesion();
     const [verContrasenia, setVerContrasenia] = useState(false);
     const {
         register,
@@ -34,17 +38,10 @@ function Login() {
         document.title = "Ingresar · IncaTour";
     }, []);
 
-    const usuarioActual = obtenerUsuario();
-    if (obtenerToken() && usuarioActual) {
-        const rutaPorRol =
-            usuarioActual.rol === "CLIENTE"
-                ? "/catalogo"
-                : usuarioActual.rol === "GUIA"
-                  ? "/guia"
-                  : "/";
+    if (token && usuarioActual) {
         return (
             <Navigate
-                to={destino !== "/" ? destino : rutaPorRol}
+                to={resolverDestinoPorRol(usuarioActual.rol, destino)}
                 replace
             />
         );
@@ -53,13 +50,7 @@ function Login() {
     function enviar(datos: DatosLogin) {
         iniciarSesion.mutate(datos, {
             onSuccess: (usuario) => {
-                const rutaPorRol =
-                    usuario.rol === "CLIENTE"
-                        ? "/catalogo"
-                        : usuario.rol === "GUIA"
-                          ? "/guia"
-                          : "/";
-                navegar(destino !== "/" ? destino : rutaPorRol, {
+                navegar(resolverDestinoPorRol(usuario.rol, destino), {
                     replace: true,
                 });
             },

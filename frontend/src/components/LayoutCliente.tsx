@@ -11,8 +11,7 @@ import DialogoConfirmacion from "./DialogoConfirmacion";
 import logoIncaTour from "../assets/logo-incatour.png";
 import {
     limpiarSesion,
-    obtenerToken,
-    obtenerUsuario,
+    useSesion,
 } from "../services/sesionService";
 
 type LayoutClienteProps = {
@@ -188,8 +187,7 @@ function LayoutCliente({ children }: LayoutClienteProps) {
     const [colapsada, setColapsada] = useState(true);
 
     const esVistaPreviaAdmin = searchParams.get("vista") === "admin";
-    const tieneToken = Boolean(obtenerToken());
-    const usuario = tieneToken ? obtenerUsuario() : null;
+    const { usuario } = useSesion();
     const esCliente = usuario?.rol === "CLIENTE";
 
     function confirmarCerrarSesion() {
