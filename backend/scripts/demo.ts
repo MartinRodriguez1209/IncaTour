@@ -52,8 +52,8 @@ const temporadaDe = (iso: string) => TEMPORADAS.find((t) => iso.slice(5) >= t.de
 const CIRCUITOS = {
   clasico: { nombre: "Camino Inca Clásico", dias: 4, dificultad: "Alta", etapas: [["Km 82 (Piscacucho)", "Wayllabamba"], ["Wayllabamba", "Pacaymayo"], ["Pacaymayo", "Wiñay Wayna"], ["Wiñay Wayna", "Machu Picchu"]] },
   corto: { nombre: "Camino Inca Corto", dias: 2, dificultad: "Media", etapas: [["Km 104", "Wiñay Wayna"], ["Wiñay Wayna", "Machu Picchu"]] },
-  salkantay: { nombre: "Salkantay", dias: 5, dificultad: "Alta", etapas: [["Mollepata", "Soraypampa"], ["Soraypampa", "Chaullay"], ["Chaullay", "La Playa"], ["La Playa", "Aguas Calientes"], ["Aguas Calientes", "Machu Picchu"]] },
-  lares: { nombre: "Valle de Lares", dias: 3, dificultad: "Media", etapas: [["Lares", "Huacahuasi"], ["Huacahuasi", "Patacancha"], ["Patacancha", "Ollantaytambo"]] },
+  salkantay: { nombre: "Salkantay", libre: true, dias: 5, dificultad: "Alta", etapas: [["Mollepata", "Soraypampa"], ["Soraypampa", "Chaullay"], ["Chaullay", "La Playa"], ["La Playa", "Aguas Calientes"], ["Aguas Calientes", "Machu Picchu"]] },
+  lares: { nombre: "Valle de Lares", libre: true, dias: 3, dificultad: "Media", etapas: [["Lares", "Huacahuasi"], ["Huacahuasi", "Patacancha"], ["Patacancha", "Ollantaytambo"]] },
 } as const;
 
 // [nombre, probabilidad de rechazar una solicitud, costo por noche en USD, plazas libres hoy]
@@ -258,7 +258,7 @@ async function main() {
 
     const circuitos: Record<string, number> = {};
     for (const [clave, c] of Object.entries(CIRCUITOS)) {
-      const creado = await api("POST", "/circuitos", { nombreCircuito: c.nombre, duracionDias: c.dias, dificultad: c.dificultad, minimoGuias: 1, parametrosPorteadores: "1 por cada 2 pasajeros" });
+      const creado = await api("POST", "/circuitos", { nombreCircuito: c.nombre, duracionDias: c.dias, dificultad: c.dificultad, minimoGuias: 1, parametrosPorteadores: "1 por cada 2 pasajeros", requierePermiso: !("libre" in c) });
       const idcircuito = idDe(creado, "idcircuito")!;
       circuitos[clave] = idcircuito;
       await api("PUT", `/circuitos/${idcircuito}/etapas`, {
@@ -332,7 +332,7 @@ async function main() {
     for (const p of PAQUETES) {
       const z = ZONAS[p.zona]!;
       const pq = await api("POST", "/paquetes", {
-        idcircuito: circuitos[p.circuito], nombrePaquete: p.nombre, condiciones: "Incluye permisos de ingreso, guía y porteadores. Reintegro total hasta 15 días antes de la salida.",
+        idcircuito: circuitos[p.circuito], nombrePaquete: p.nombre, condiciones: `Incluye ${"libre" in CIRCUITOS[p.circuito] ? "" : "permisos de ingreso, "}guía y porteadores. Reintegro total hasta 15 días antes de la salida.`,
         localidadGarantizada: z.localidad, // "Sale desde": obligatoria con las dos garantías
         ...("establecimiento" in p
           ? { tipoGarantia: "POR_ESTABLECIMIENTO", idservicioGarantizado: hoteles[p.zona]![0]!.idservicio }
@@ -761,7 +761,7 @@ async function verificar(db: PrismaClient, hoy: string) {
     if (s.estado === "CANCELADA") exigir(confirmadas.length === 0, `${s.nroSalida}: cancelada con reservas confirmadas`);
     if (["CERRADA", "EN_CURSO", "FINALIZADA"].includes(s.estado)) {
       exigir(!s.reservas.some((r) => r.solicitudes.some((x) => x.estado === "PENDIENTE")), `${s.nroSalida}: operada con solicitudes pendientes`);
-      exigir(confirmadas.every((r) => r.permisos.filter((p) => p.estadoTramite === "Emitido").length === r.cantidadPasajeros), `${s.nroSalida}: faltan permisos`);
+      if (s.paquete.circuito.requierePermiso) exigir(confirmadas.every((r) => r.permisos.filter((p) => p.estadoTramite === "Emitido").length === r.cantidadPasajeros), `${s.nroSalida}: faltan permisos`);
     }
     for (const r of s.reservas) {
       const pagado = r.pagos.reduce((a, p) => a + p.monto, 0);
