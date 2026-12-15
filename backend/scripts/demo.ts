@@ -350,6 +350,22 @@ async function main() {
       paquetes.set(p.nombre, idDe(pq, "idpaquete")!);
     }
 
+    // Circuito de acceso libre (sin permiso de la autoridad) con su paquete y sin salidas: se publican en vivo.
+    // Va después del resto para no correr los ids ni los números de salida de la historia
+    const ausangate = idDe(await api("POST", "/circuitos", { nombreCircuito: "Ausangate", duracionDias: 4, dificultad: "Alta", minimoGuias: 1, parametrosPorteadores: "1 por cada 2 pasajeros", requierePermiso: false }), "idcircuito")!;
+    const etapasAusangate = [["Tinki", "Upis"], ["Upis", "Pucacocha"], ["Pucacocha", "Huchuy Phinaya"], ["Huchuy Phinaya", "Tinki"]];
+    await api("PUT", `/circuitos/${ausangate}/etapas`, {
+      etapas: etapasAusangate.map(([puntoInicio, puntoFin], i) => ({ numeroOrden: i + 1, puntoInicio, puntoFin, campamentoPrevisto: i + 1 === etapasAusangate.length ? "Sin campamento" : `Campamento ${puntoFin}` })),
+    });
+    await api("POST", "/paquetes", {
+      idcircuito: ausangate, nombrePaquete: "Ausangate Libre", condiciones: "Circuito de acceso libre: no requiere permiso de ingreso. Incluye guía y porteadores. Reintegro total hasta 15 días antes de la salida.",
+      localidadGarantizada: "Cusco", tipoGarantia: "POR_CATEGORIA", categoriaGarantizada: "3 Estrellas", tipoHabitacionGarantizada: "Doble",
+      nochesPrevias: 1, nochesPosteriores: 1, diasMinimosReintegro: 15, kgPorteador: 8, costoKgExcedentePorteador: 10,
+      matrizPrecios: tarifasPorFactor.map((t) => ({ idtemporada: t.idtemporada, monto: Math.round(620 * t.factor), moneda: "USD" })),
+      idtransporte: transportes[5]!.idservicio,
+      equipo: [["Carpa", 1, 2], ["Bolsa de dormir", 1, 1], ["Colchoneta", 1, 1], ["Carpa comedor", 1, null]].map(([tipo, cantidad, cadaPasajeros]) => ({ idservicio: equipos[tipo as string]!, cantidad, cadaPasajeros })),
+    });
+
     const usados = new Set<string>();
     const unico = (generar: () => string) => { for (;;) { const v = generar(); if (!usados.has(v)) { usados.add(v); return v; } } };
     const paisesPorPeso = PAISES.flatMap((p) => Array.from({ length: p.peso }, () => p));
