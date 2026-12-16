@@ -694,6 +694,9 @@ export function useConfirmarCancelacionReserva() {
                 queryKey: ["cliente-mis-reservas"],
             });
             queryClient.invalidateQueries({
+                queryKey: ["reservas-gestion"],
+            });
+            queryClient.invalidateQueries({
                 queryKey: clavesPortalCliente.detalleReserva(variables.idreserva),
             });
             queryClient.invalidateQueries({

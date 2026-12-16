@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Modal from "../../components/Modal";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import Alerta from "../../components/Alerta";
 import Boton, { BotonFila } from "../../components/Boton";
 import MenuAcciones from "../../components/MenuAcciones";
-import DialogoConfirmacion from "../../components/DialogoConfirmacion";
+import ModalCancelarReserva from "../../components/ModalCancelarReserva";
 import ModalDetalleReserva from "../../components/ModalDetalleReserva";
 import EstadoListado from "../../components/EstadoListado";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
 import {
-    esquemaCancelarReserva,
     estilosEstadoReserva,
     etiquetaEstadoReserva,
     etiquetaEstadoSalidaCliente,
@@ -22,10 +18,7 @@ import {
     obtenerComprobanteMiReserva,
     reservaAdmiteCancelacion,
     textoAlojamiento,
-    useConfirmarCancelacionReserva,
-    useLiquidacionCancelacion,
     useMisReservas,
-    type DatosCancelarReservaForm,
     type EstadoReservaCliente,
     type ReservaClienteResumen,
     type ResultadoCancelacionReserva,
@@ -60,7 +53,6 @@ function MisReservasPage() {
 
     // Estado para el flujo de cancelación de 2 pasos (CU-32)
     const [idReservaACancelar, setIdReservaACancelar] = useState<number | null>(null);
-    const [confirmacionFinalAbierta, setConfirmacionFinalAbierta] = useState(false);
 
     // Estado de descarga de comprobante y notificaciones
     const [idDescargandoComprobante, setIdDescargandoComprobante] = useState<number | null>(null);
@@ -74,26 +66,6 @@ function MisReservasPage() {
         isError: hayErrorReservas,
         error: errorReservas,
     } = useMisReservas();
-
-    const {
-        data: liquidacionCancelacion,
-        isLoading: cargandoLiquidacion,
-        isError: errorLiquidacion,
-        error: objErrorLiquidacion,
-    } = useLiquidacionCancelacion(idReservaACancelar);
-
-    const confirmarCancelacionMutacion = useConfirmarCancelacionReserva();
-
-    const {
-        register,
-        handleSubmit,
-        reset: resetFormularioCancelacion,
-        getValues,
-        formState: { errors: erroresCancelacion },
-    } = useForm<DatosCancelarReservaForm>({
-        resolver: zodResolver(esquemaCancelarReserva),
-        defaultValues: { motivo: "" },
-    });
 
     useEffect(() => {
         document.title = "Mis reservas · IncaTour";
@@ -204,44 +176,7 @@ function MisReservasPage() {
         setAvisoExito(null);
         setErrorAccion(null);
         setResultadoCancelacion(null);
-        confirmarCancelacionMutacion.reset();
-        resetFormularioCancelacion({ motivo: "" });
         setIdReservaACancelar(idreserva);
-    }
-
-    function cerrarModalCancelacion() {
-        if (confirmarCancelacionMutacion.isPending) return;
-        setConfirmacionFinalAbierta(false);
-        setIdReservaACancelar(null);
-        confirmarCancelacionMutacion.reset();
-        resetFormularioCancelacion({ motivo: "" });
-    }
-
-    function pasarAConfirmacionFinal() {
-        confirmarCancelacionMutacion.reset();
-        setConfirmacionFinalAbierta(true);
-    }
-
-    function ejecutarCancelacionConfirmada() {
-        if (!idReservaACancelar) return;
-        const motivo = getValues("motivo")?.trim();
-        confirmarCancelacionMutacion.mutate(
-            {
-                idreserva: idReservaACancelar,
-                motivo: motivo || undefined,
-            },
-            {
-                onSuccess: (respuesta) => {
-                    setConfirmacionFinalAbierta(false);
-                    setIdReservaACancelar(null);
-                    setResultadoCancelacion(respuesta.data);
-                    setAvisoExito(respuesta.mensaje);
-                },
-                onError: () => {
-                    setConfirmacionFinalAbierta(false);
-                },
-            },
-        );
     }
 
     const pestaniasViaje: { valor: FiltroViaje; etiqueta: string; cantidad: number }[] = [
@@ -652,155 +587,18 @@ function MisReservasPage() {
                 />
             ) : null}
 
-            {/* MODAL DE LIQUIDACIÓN PREVIA A CANCELAR (CU-32 PASO 1: GET /api/reservas/:idreserva/cancelacion) */}
-            {idReservaACancelar !== null && !confirmacionFinalAbierta ? (
-                <Modal
-                    onCerrar={cerrarModalCancelacion}
-                    etiquetaId="modal-liquidacion-titulo"
-                    className="p-6"
-                >
-                    <div className="border-b border-borde pb-4">
-                        <p className="text-xs font-bold uppercase tracking-wider text-peligro">
-                            Cancelar reserva
-                        </p>
-                        <h2
-                            id="modal-liquidacion-titulo"
-                            className="mt-1 text-xl font-bold text-navegacion"
-                        >
-                            Resumen de liquidación previa
-                        </h2>
-                        <p className="mt-1 text-xs text-texto-suave">
-                            Revisá las condiciones de reintegro antes de confirmar la cancelación definitiva.
-                        </p>
-                    </div>
-
-                    <div className="mt-5 space-y-4">
-                        {cargandoLiquidacion ? (
-                            <EstadoListado estado="cargando" />
-                        ) : errorLiquidacion || !liquidacionCancelacion ? (
-                            <Alerta tipo="error" titulo="No es posible cancelar esta reserva">
-                                {objErrorLiquidacion instanceof Error
-                                    ? objErrorLiquidacion.message
-                                    : "No se pudo obtener la liquidación de cancelación."}
-                            </Alerta>
-                        ) : (
-                            <form
-                                id="form-cancelar-reserva"
-                                onSubmit={handleSubmit(pasarAConfirmacionFinal)}
-                                noValidate
-                                className="space-y-4"
-                            >
-                                {liquidacionCancelacion.advertencia ? (
-                                    <Alerta
-                                        tipo="advertencia"
-                                        titulo="Permisos ya emitidos ante la autoridad"
-                                    >
-                                        {liquidacionCancelacion.advertencia}
-                                    </Alerta>
-                                ) : liquidacionCancelacion.montoAReintegrar <
-                                  liquidacionCancelacion.importeAbonado ? (
-                                    <Alerta tipo="advertencia" titulo="No corresponde reintegro">
-                                        {liquidacionCancelacion.condicionAplicada}. Los cupos volverán a estar disponibles.
-                                    </Alerta>
-                                ) : (
-                                    <Alerta tipo="informacion" titulo="Reintegro del 100% disponible">
-                                        Los permisos aún no fueron emitidos. Corresponde el reintegro total de lo abonado y los cupos volverán a estar disponibles.
-                                    </Alerta>
-                                )}
-
-                                <div className="grid gap-3 rounded-control border border-borde bg-fondo/50 p-4 text-xs sm:grid-cols-2">
-                                    <div>
-                                        <p className="font-semibold text-texto-suave">Localizador</p>
-                                        <p className="mt-0.5 font-mono text-sm font-bold text-navegacion">
-                                            {liquidacionCancelacion.nroReserva}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold text-texto-suave">Importe abonado</p>
-                                        <p className="mt-0.5 text-sm font-bold text-texto">
-                                            {formatearMontoUsd(liquidacionCancelacion.importeAbonado)}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold text-texto-suave">Monto a reintegrar</p>
-                                        <p className="mt-0.5 text-sm font-bold text-marca-oscura">
-                                            {formatearMontoUsd(liquidacionCancelacion.montoAReintegrar)}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold text-texto-suave">
-                                            Permisos emitidos / Cupos
-                                        </p>
-                                        <p className="mt-0.5 font-semibold text-texto">
-                                            {liquidacionCancelacion.permisosEmitidos
-                                                ? "Emitidos · No vuelven a la venta"
-                                                : "No emitidos · Vuelven a la venta"}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label
-                                        htmlFor="motivo-cancelacion"
-                                        className="mb-1.5 block text-xs font-semibold text-texto"
-                                    >
-                                        Motivo de cancelación (opcional, máx. 300 caracteres)
-                                    </label>
-                                    <textarea
-                                        id="motivo-cancelacion"
-                                        rows={3}
-                                        placeholder="Ej.: Cambio de fechas del viaje o imprevisto personal"
-                                        {...register("motivo")}
-                                        className="w-full rounded-control border border-borde bg-white p-3 text-xs text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
-                                    />
-                                    {erroresCancelacion.motivo ? (
-                                        <p role="alert" className="mt-1 text-xs text-peligro">
-                                            {erroresCancelacion.motivo.message}
-                                        </p>
-                                    ) : null}
-                                </div>
-                            </form>
-                        )}
-
-                        {confirmarCancelacionMutacion.isError ? (
-                            <Alerta tipo="error">
-                                {confirmarCancelacionMutacion.error.message}
-                            </Alerta>
-                        ) : null}
-                    </div>
-
-                    <div className="mt-6 flex justify-end gap-3 border-t border-borde pt-4">
-                        <Boton variante="secundario" onClick={cerrarModalCancelacion}>
-                            Volver sin cancelar
-                        </Boton>
-                        {liquidacionCancelacion ? (
-                            <Boton
-                                type="submit"
-                                form="form-cancelar-reserva"
-                                variante="peligro"
-                            >
-                                Continuar con la cancelación
-                            </Boton>
-                        ) : null}
-                    </div>
-                </Modal>
+            {/* CANCELACIÓN DE LA RESERVA COMPLETA (CU-32) */}
+            {idReservaACancelar !== null ? (
+                <ModalCancelarReserva
+                    idreserva={idReservaACancelar}
+                    onCerrar={() => setIdReservaACancelar(null)}
+                    onCancelada={(resultado, mensaje) => {
+                        setIdReservaACancelar(null);
+                        setResultadoCancelacion(resultado);
+                        setAvisoExito(mensaje);
+                    }}
+                />
             ) : null}
-
-            {/* DIÁLOGO DE CONFIRMACIÓN FINAL REUTILIZANDO DialogoConfirmacion.tsx (CU-32 PASO 2) */}
-            <DialogoConfirmacion
-                abierto={
-                    confirmacionFinalAbierta &&
-                    idReservaACancelar !== null &&
-                    Boolean(liquidacionCancelacion)
-                }
-                titulo={`¿Confirmás la cancelación de la reserva ${liquidacionCancelacion?.nroReserva ?? ""}?`}
-                descripcion={`Esta operación es irreversible. Se asentará la baja de la reserva con un reintegro de ${formatearMontoUsd(liquidacionCancelacion?.montoAReintegrar ?? 0)} y se enviará la constancia a tu correo electrónico.`}
-                textoConfirmar="Sí, cancelar reserva"
-                textoCancelar="Volver atrás"
-                cargando={confirmarCancelacionMutacion.isPending}
-                onConfirmar={ejecutarCancelacionConfirmada}
-                onCancelar={() => setConfirmacionFinalAbierta(false)}
-            />
         </section>
     );
 }
