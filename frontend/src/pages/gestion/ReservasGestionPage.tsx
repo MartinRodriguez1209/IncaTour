@@ -4,6 +4,7 @@ import Alerta from "../../components/Alerta";
 import Boton, { BotonFila } from "../../components/Boton";
 import MenuAcciones from "../../components/MenuAcciones";
 import EstadoListado from "../../components/EstadoListado";
+import ModalCancelarReserva from "../../components/ModalCancelarReserva";
 import ModalDetalleReserva from "../../components/ModalDetalleReserva";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
@@ -17,6 +18,7 @@ import {
     formatearMontoUsd,
     formatearRangoFechasUtc,
     obtenerComprobanteMiReserva,
+    reservaAdmiteCancelacion,
     type ReservaClienteResumen,
 } from "../../services/clientePortalService";
 import { descargarComprobantePdf } from "../../services/pdf";
@@ -61,6 +63,14 @@ function ReservasGestionPage() {
     const [errorComprobante, setErrorComprobante] = useState<string | null>(null);
     const [codigoCopiado, setCodigoCopiado] = useState<string | null>(null);
     const [idDetalle, setIdDetalle] = useState<number | null>(null);
+    const [idACancelar, setIdACancelar] = useState<number | null>(null);
+    const [avisoCancelacion, setAvisoCancelacion] = useState<string | null>(null);
+
+    function abrirCancelacion(idreserva: number) {
+        setAvisoCancelacion(null);
+        setIdDetalle(null);
+        setIdACancelar(idreserva);
+    }
 
     const { data: paquetes = [] } = useQuery({ queryKey: ["paquetes-filtro-reservas"], queryFn: () => listarPaquetes() });
     const { data, isPending, error } = useQuery({
@@ -211,6 +221,7 @@ function ReservasGestionPage() {
             </form>
 
             {errorComprobante ? <Alerta tipo="error">{errorComprobante}</Alerta> : null}
+            {avisoCancelacion ? <Alerta tipo="exito">{avisoCancelacion}</Alerta> : null}
 
             {isPending ? (
                 <EstadoListado estado="cargando" />
@@ -356,6 +367,9 @@ function ReservasGestionPage() {
                                                     etiqueta: "Copiar localizador",
                                                     onClick: () => copiarLocalizador(r.nroReserva),
                                                 },
+                                                ...(reservaAdmiteCancelacion(r)
+                                                    ? [{ tipo: "boton" as const, id: "cancelar", etiqueta: "Cancelar reserva", tono: "peligro" as const, onClick: () => abrirCancelacion(r.idreserva) }]
+                                                    : []),
                                             ]}
                                         />
                                     </div>
@@ -373,7 +387,20 @@ function ReservasGestionPage() {
             )}
 
             {idDetalle !== null ? (
-                <ModalDetalleReserva idreserva={idDetalle} onCerrar={() => setIdDetalle(null)} />
+                <ModalDetalleReserva idreserva={idDetalle} onCerrar={() => setIdDetalle(null)} onCancelar={abrirCancelacion} />
+            ) : null}
+
+            {/* CU-32: el administrador cancela la reserva completa (reintegro del 100%) */}
+            {idACancelar !== null ? (
+                <ModalCancelarReserva
+                    idreserva={idACancelar}
+                    destinatarioConstancia="al correo del titular"
+                    onCerrar={() => setIdACancelar(null)}
+                    onCancelada={(resultado, mensaje) => {
+                        setIdACancelar(null);
+                        setAvisoCancelacion(`${mensaje.replace(/\.?$/, ".")} Reintegro: ${formatearMontoUsd(resultado.reembolso.montoReembolsado)}.`);
+                    }}
+                />
             ) : null}
         </section>
     );
