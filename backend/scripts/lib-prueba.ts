@@ -44,7 +44,7 @@ export function crearEntorno(nombreDb: string) {
     let caido = "";
     let terminando = false;
     // detached fuera de Windows: el back queda en su propio grupo de procesos y se mata entero (shell → npx → tsx → node)
-    const server = spawn("npx", ["tsx", "src/app.ts"], { env: { ...env, PORT: String(puerto), ...extraEnv }, shell: true, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
+    const server = spawn("npx tsx src/app.ts", { env: { ...env, PORT: String(puerto), ...extraEnv }, shell: true, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
     server.stdout.on("data", (d) => (salida += d));
     server.stderr.on("data", (d) => (salida += d));
     server.on("exit", (code) => { if (!terminando) caido = `el back del puerto ${puerto} se cayó (código ${code})`; });

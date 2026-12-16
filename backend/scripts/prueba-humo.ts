@@ -53,11 +53,15 @@ function tokenPara(ruta: string) {
 
 async function faseA_B() {
   const openapi = JSON.parse(fs.readFileSync("docs/openapi.json", "utf-8"));
+  console.log("\nA y B. Cada ruta de la API: los GET con datos del seed y las escrituras con cuerpo vacío");
+  console.log("       Esperado: ninguna responde un error del servidor (5xx)");
+  let llamadas = 0;
   const ids: Record<string, number> = { idsalida: 1, id: 1, idreserva: 1, idproveedor: 1, idpersonal: 2, idcircuito: 1, idusuario: 3 };
   for (const [plantilla, metodos] of Object.entries<any>(openapi.paths)) {
     const relativa = plantilla.replace(/^\/api/, "");
     const ruta = relativa.replace(/\{(\w+)\}/g, (_, k) => String(ids[k] ?? 1));
     for (const metodo of Object.keys(metodos)) {
+      llamadas++;
       if (metodo === "get") {
         const r = await llamar("GET", ruta + (ruta.endsWith("/disponibles") ? "?tipo=EQUIPAMIENTO" : ""), undefined, tokenPara(relativa));
         if (r.status >= 500) fallas.push(`A GET ${ruta} → ${r.status} ${resumen(r.body)}${r.error}`);
@@ -71,11 +75,14 @@ async function faseA_B() {
       else if (r.status < 400) avisos.push(`B ${metodo.toUpperCase()} ${ruta} con {} → ${r.status}: aceptó un cuerpo vacío`);
     }
   }
-  console.log(`Fases A y B: ${Object.keys(openapi.paths).length} rutas recorridas\n`);
+  const con5xx = fallas.length;
+  console.log(`${con5xx ? "✗" : "✓"} ${llamadas} llamadas sobre ${Object.keys(openapi.paths).length} rutas: ${con5xx ? `${con5xx} con error 5xx` : "ninguna con error 5xx"}`);
 }
 
 async function faseC() {
   const t = Date.now().toString(36).toUpperCase();
+  console.log("\nC. Recorrido de negocio completo, del catálogo al guía en el campo (status HTTP y caso de uso)");
+  console.log("   Esperado: cada paso responde 2xx");
 
   // Catálogo
   const circuito = await paso("Crear circuito (CU-02)", "POST", "/circuitos", { nombreCircuito: `Humo ${t}`, duracionDias: 3, dificultad: "Media", minimoGuias: 1, parametrosPorteadores: "1 por cada 2 pasajeros" });
@@ -183,7 +190,6 @@ async function faseC() {
     await db.salida.update({ where: { idsalida }, data: { diasCierreVenta: Math.ceil((s.fechaInicio.getTime() - Date.now()) / dia) + 1 } });
   }
   const panel = await paso("Panel de confirmación (CU-40)", "GET", `/salidas/${idsalida}/asignacion`);
-  if (panel) console.log("    panel:", JSON.stringify(panel).slice(0, 300));
   await paso("Confirmar salida (CU-40)", "POST", `/salidas/${idsalida}/asignacion`, {});
 
   // Logística (CU-39) y reemplazo (CU-38)
@@ -278,6 +284,8 @@ async function faseD() {
   }));
   const exactamenteUno = (r: PromiseSettledResult<unknown>[]) => r.filter((x) => x.status === "fulfilled").length === 1;
 
+  console.log("\nD. Pedidos en paralelo contra la autoridad y contra la misma salida (locks de Postgres)");
+  console.log("   Esperado: de cada par simultáneo pasa uno solo");
   try {
     const bloqueo = await autoridad.solicitarBloqueoCupo(new Date("2030-06-15"), 26);
     controlar("Bloquear 26 lugares", bloqueo.aprobado);
@@ -370,14 +378,14 @@ FALLAS (1):
   } finally {
     back.apagar();
   }
-  if (avisos.length) console.log(`\nAvisos (${avisos.length}):\n  ` + avisos.join("\n  "));
+  if (avisos.length) console.log(`\nAvisos (${avisos.length}): con los ids del seed estos GET responden 4xx por una regla de negocio, no son fallas\n  ` + avisos.join("\n  "));
   if (omitidos.length) console.log(`\nOmitidos por fallas anteriores: ${omitidos.length}`);
-  console.log(`Salida completa del back: ${back.log}`);
+  console.log(`\nSalida completa del back: ${back.log}`);
   if (fallas.length) {
     console.log(`\nFALLAS (${fallas.length}):\n  ` + fallas.join("\n  "));
     process.exit(1);
   }
-  console.log("\nSin fallas.");
+  console.log("\n✅ Prueba de humo sin fallas.");
 }
 
 main();

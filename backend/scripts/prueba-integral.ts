@@ -69,10 +69,10 @@ async function main() {
   if (ctx?.pendientes.length) console.log(`\nPendientes del tablero (${ctx.pendientes.length}):\n  ` + ctx.pendientes.join("\n  "));
   console.log(`\nLogs del back: ${backs.map((b) => b.log).join(" · ")}`);
   if (fallas.length) {
-    console.log(`\nFALLAS NUEVAS (${fallas.length}):\n  ` + fallas.join("\n  "));
+    console.log(`\n❌ FALLAS NUEVAS (${fallas.length}), con ${ctx?.conteo.correctos ?? 0} controles correctos:\n  ` + fallas.join("\n  "));
     process.exit(1);
   }
-  console.log("\nSin fallas nuevas.");
+  console.log(`\n✅ Prueba integral sin fallas: ${ctx?.conteo.correctos} controles correctos en ${ctx?.conteo.secciones} casos de uso y escenarios.`);
 }
 
 main();

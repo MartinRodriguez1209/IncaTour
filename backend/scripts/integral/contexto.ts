@@ -32,6 +32,7 @@ export function crearContexto(p: {
   const pendientes: string[] = [];
   const arreglados: string[] = [];
   let seccionActual = "";
+  const conteo = { correctos: 0, secciones: 0 };
   let n = 0;
   const unico = () => `${Date.now().toString(36).toUpperCase()}${(n++).toString(36).toUpperCase()}`;
   // Para nombres y apellidos, que el back exige solo con letras
@@ -40,6 +41,7 @@ export function crearContexto(p: {
   function registrar(nombre: string, ok: boolean, detalle: string) {
     const conocida = conocidas[nombre];
     if (ok) {
+      conteo.correctos++;
       console.log(`  ✓ ${nombre}`);
       if (conocida) arreglados.push(`${nombre} (${conocida})`);
       return;
@@ -54,10 +56,11 @@ export function crearContexto(p: {
   }
 
   const ctx = {
-    back, backCaido, db, admin, idDe, fallas, pendientes, arreglados, unico,
+    back, backCaido, db, admin, idDe, fallas, pendientes, arreglados, unico, conteo,
 
     seccion(titulo: string) {
       seccionActual = titulo;
+      conteo.secciones++;
       console.log(`\n${titulo}`);
     },
 
