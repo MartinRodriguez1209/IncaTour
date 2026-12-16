@@ -9,7 +9,7 @@
     "demo": "tsx scripts/demo.ts",
     "docs": "tsx scripts/exportar-openapi.ts",
     "test": "vitest run",
-    "test:caja-blanca": "vitest run src/modulos/reservas/gestion-reservas --coverage --coverage.reporter=text --coverage.include=src/modulos/reservas/gestion-reservas/reintegro.ts --coverage.include=src/modulos/reservas/gestion-reservas/gestion-reserva.service.ts --coverage.include=src/modulos/reservas/gestion-reservas/gestion-reserva.repository.ts",
+    "test:caja-blanca": "tsx scripts/caja-blanca.ts",
     "test:concurrencia": "tsx scripts/prueba-concurrencia.ts",
     "test:humo": "tsx scripts/prueba-humo.ts",
     "test:integral": "tsx scripts/prueba-integral.ts"

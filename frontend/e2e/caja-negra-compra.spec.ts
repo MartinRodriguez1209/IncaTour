@@ -5,7 +5,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 
-const API = process.env.URL_API ?? "http://localhost:3998/api";
+const API = process.env.URL_API ?? "http://localhost:3000/api";
 
 type Salida = { idsalida: number; fechaInicio: string; fechaFin: string; cupoDisponible: number };
 let paquete: string;

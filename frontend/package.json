@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:caja-negra": "playwright test"
+    "test:caja-negra": "playwright test e2e/caja-negra-compra.spec.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

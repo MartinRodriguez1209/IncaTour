@@ -23,25 +23,25 @@ Ejecutadas el 05/12/2026 sobre `main`.
 npm run demo
 ```
 
-2. Levantar el back contra esa base, en PowerShell:
+2. Levantar el back contra esa base, desde `backend`, en PowerShell:
 
 ```bash
-$env:PORT="3998"; $env:DB_NAME="incatour_demo"; $env:DATABASE_URL="postgresql://postgres:postgrespassword@localhost:5432/incatour_demo"; npx tsx src/app.ts
+$env:DB_NAME="incatour_demo"; $env:DATABASE_URL="postgresql://postgres:postgrespassword@localhost:5432/incatour_demo"; npx tsx src/app.ts
 ```
 
 3. Levantar el front, desde `frontend`:
 
 ```bash
-$env:VITE_USE_MOCKS="false"; $env:VITE_API_URL="http://localhost:3998/api"; npx vite --port 5191 --strictPort
+$env:VITE_USE_MOCKS="false"; npx vite --port 5191 --strictPort
 ```
 
-4. Correr la prueba, desde `frontend`. Con `-- --headed` se ve el navegador trabajando:
+4. Correr la prueba, desde `frontend`. Con `-- --headed` se ve el navegador trabajando, y con `$env:LENTO="400"` cada acción se frena para mostrarla en vivo:
 
 ```bash
-npx playwright test e2e/caja-negra-compra.spec.ts
+npm run test:caja-negra
 ```
 
-Si el back corre en otro puerto, se indica con `$env:URL_API="http://localhost:<puerto>/api"`. Los casos válidos compran de verdad y consumen lugares de la salida con más cupo. Se necesita Google Chrome instalado.
+Si el back corre en otro puerto que el 3000, se indica con `$env:URL_API="http://localhost:<puerto>/api"`. Los casos válidos compran de verdad y consumen lugares de la salida con más cupo. Se necesita Google Chrome instalado.
 
 ## Clases de equivalencia
 
