@@ -7,7 +7,6 @@ import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioCircuito from "../../components/FormularioCircuito";
-import Modal from "../../components/Modal";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
 import {
@@ -89,6 +88,7 @@ function CircuitosPage() {
     }
 
     function abrirFormulario(circuito?: Circuito) {
+        window.scrollTo({ top: 0 });
         setCircuitoEnEdicion(circuito ?? null);
         setErrorFormulario("");
         setErrorBaja("");
@@ -215,6 +215,23 @@ function CircuitosPage() {
         !sinCircuitosRegistrados &&
         circuitosFiltrados.length === 0;
 
+    // Rediseño: el alta y la edición son una página; el listado vuelve al cerrar
+    if (formularioAbierto) {
+        return (
+            <section className="mx-auto max-w-[1160px]">
+                <FormularioCircuito
+                enPagina
+                    key={circuitoEnEdicion?.idcircuito ?? "nuevo"}
+                    circuitoEnEdicion={circuitoEnEdicion}
+                    alGuardar={guardarCircuito}
+                    alCancelar={cerrarFormulario}
+                    guardando={guardando}
+                    errorServidor={errorFormulario}
+                />
+            </section>
+        );
+    }
+
     return (
         <section className="mx-auto max-w-7xl space-y-6">
             <div className="flex flex-wrap items-center gap-2 border-b border-borde pb-3">
@@ -244,27 +261,6 @@ function CircuitosPage() {
                 </Boton>
             </header>
 
-            {formularioAbierto ? (
-                <Modal
-                    onCerrar={cerrarFormulario}
-                    bloqueado={guardando}
-                    tamano="lg"
-                    etiqueta={
-                        circuitoEnEdicion
-                            ? "Editar circuito turístico"
-                            : "Registrar circuito turístico"
-                    }
-                >
-                    <FormularioCircuito
-                        key={circuitoEnEdicion?.idcircuito ?? "nuevo"}
-                        circuitoEnEdicion={circuitoEnEdicion}
-                        alGuardar={guardarCircuito}
-                        alCancelar={cerrarFormulario}
-                        guardando={guardando}
-                        errorServidor={errorFormulario}
-                    />
-                </Modal>
-            ) : null}
 
             {errorBaja ? (
                 <Alerta

@@ -140,6 +140,7 @@ function PaquetesPage() {
     }
 
     function abrirFormulario(paquete?: Paquete) {
+        window.scrollTo({ top: 0 });
         setPaqueteEnEdicion(paquete ?? null);
         setErrorFormulario("");
         setErrorBaja("");
@@ -360,6 +361,33 @@ function PaquetesPage() {
         !sinPaquetesRegistrados &&
         paquetesFiltrados.length === 0;
 
+    // Rediseño: el alta y la edición son una página; el listado vuelve al cerrar
+    if (formularioAbierto) {
+        return (
+            <section className="mx-auto max-w-[1160px]">
+                <FormularioPaquete
+                enPagina
+                    key={paqueteEnEdicion?.idpaquete ?? "nuevo"}
+                    paqueteEnEdicion={paqueteEnEdicion}
+                    circuitos={circuitosActivos}
+                    temporadas={temporadas}
+                    serviciosDisponibles={serviciosDisponibles}
+                    errorCargaServicios={
+                        errorServiciosCatalogo
+                            ? (detalleErrorServiciosCatalogo?.message ??
+                              "No se pudieron cargar los proveedores y servicios.")
+                            : undefined
+                    }
+                    alGuardarNuevo={guardarNuevoPaquete}
+                    alGuardarEdicion={guardarEdicionPaquete}
+                    alCancelar={cerrarFormulario}
+                    guardando={guardando}
+                    errorServidor={errorFormulario}
+                />
+            </section>
+        );
+    }
+
     return (
         <section className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
@@ -376,36 +404,6 @@ function PaquetesPage() {
                 </div>
             </header>
 
-            {formularioAbierto ? (
-                <Modal
-                    onCerrar={cerrarFormulario}
-                    etiquetaId="titulo-asistente-paquete"
-                    tamano="xl"
-                    className="p-6"
-                >
-                    <div id="titulo-asistente-paquete" className="sr-only">
-                        {paqueteEnEdicion ? "Editar paquete turístico" : "Nuevo paquete turístico"}
-                    </div>
-                    <FormularioPaquete
-                        key={paqueteEnEdicion?.idpaquete ?? "nuevo"}
-                        paqueteEnEdicion={paqueteEnEdicion}
-                        circuitos={circuitosActivos}
-                        temporadas={temporadas}
-                        serviciosDisponibles={serviciosDisponibles}
-                        errorCargaServicios={
-                            errorServiciosCatalogo
-                                ? (detalleErrorServiciosCatalogo?.message ??
-                                  "No se pudieron cargar los proveedores y servicios.")
-                                : undefined
-                        }
-                        alGuardarNuevo={guardarNuevoPaquete}
-                        alGuardarEdicion={guardarEdicionPaquete}
-                        alCancelar={cerrarFormulario}
-                        guardando={guardando}
-                        errorServidor={errorFormulario}
-                    />
-                </Modal>
-            ) : null}
 
             <input
                 ref={inputImagenRapidaRef}

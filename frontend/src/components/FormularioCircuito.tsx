@@ -25,11 +25,13 @@ type FormularioCircuitoProps = {
     alCancelar: () => void;
     guardando?: boolean;
     errorServidor?: string;
+    /** Rediseño: el alta va como página, con migas */
+    enPagina?: boolean;
 };
 
 const PASOS_CIRCUITO: DefinicionPaso[] = [
-    { titulo: "Datos del circuito" },
-    { titulo: "Etapas de ruta" },
+    { titulo: "Datos del circuito", descripcion: "¿Cómo es el circuito?" },
+    { titulo: "Etapas de ruta", descripcion: "El recorrido, día por día" },
 ];
 
 function valoresPorDefecto(circuito?: Circuito | null): DatosCircuito {
@@ -63,6 +65,7 @@ function FormularioCircuito({
     alCancelar,
     guardando = false,
     errorServidor,
+    enPagina = false,
 }: FormularioCircuitoProps) {
     const [pasoActual, setPasoActual] = useState(0);
     const [etapasEditadas, setEtapasEditadas] = useState<EtapaBorrador[] | null>(
@@ -84,6 +87,7 @@ function FormularioCircuito({
         handleSubmit,
         trigger,
         control,
+        setValue,
         formState: { errors },
     } = useForm<DatosCircuito>({
         resolver: zodResolver(esquemaCircuito),
@@ -91,6 +95,7 @@ function FormularioCircuito({
     });
 
     const duracionDias = useWatch({ control, name: "duracionDias" }) ?? 1;
+    const requierePermiso = useWatch({ control, name: "requierePermiso" }) ?? true;
 
     const opcionesDificultad = Array.from(
         new Set([
@@ -199,7 +204,7 @@ function FormularioCircuito({
     });
 
     return (
-        <form className="p-6" onSubmit={enviarFormulario}>
+        <form className={enPagina ? "" : "p-6"} onSubmit={enviarFormulario}>
             <AsistentePasos
                 titulo={
                     circuitoEnEdicion
@@ -220,24 +225,35 @@ function FormularioCircuito({
                 guardando={guardando}
                 errorPaso={errorEtapas || undefined}
                 errorServidor={errorServidor || undefined}
+                contenidoEnTarjeta={enPagina}
+                migas={
+                    enPagina ? (
+                        <>
+                            <button type="button" onClick={alCancelar} className="cursor-pointer font-bold text-indigo underline underline-offset-4">
+                                Circuitos
+                            </button>{" "}
+                            / {circuitoEnEdicion ? `Editar ${circuitoEnEdicion.nombreCircuito}` : "Nuevo circuito"}
+                        </>
+                    ) : undefined
+                }
             >
                 {pasoActual === 0 ? (
                     <div className="grid gap-4 md:grid-cols-2">
-                        <label className="grid gap-2 text-sm font-semibold text-texto">
+                        <label className="grid gap-2 text-sm font-semibold text-indigo">
                             Nombre del circuito
                             <input
                                 {...register("nombreCircuito")}
                                 className={`rounded-control border px-3 py-2 font-normal outline-none focus:ring-2 ${
                                     errors.nombreCircuito
                                         ? "border-peligro focus:border-peligro focus:ring-peligro/20"
-                                        : "border-borde focus:border-marca focus:ring-marca/20"
+                                        : "border-linea focus:border-marca focus:ring-marca/20"
                                 }`}
                                 placeholder="Ej. Camino Inca Clásico"
                                 autoFocus
                             />
                             {errors.nombreCircuito ? (
                                 <span
-                                    className="text-xs font-normal text-peligro"
+                                    className="text-xs font-normal text-critico"
                                     role="alert"
                                 >
                                     {errors.nombreCircuito.message}
@@ -245,14 +261,14 @@ function FormularioCircuito({
                             ) : null}
                         </label>
 
-                        <label className="grid gap-2 text-sm font-semibold text-texto">
+                        <label className="grid gap-2 text-sm font-semibold text-indigo">
                             Dificultad
                             <select
                                 {...register("dificultad")}
                                 className={`rounded-control border bg-white px-3 py-2 font-normal outline-none focus:ring-2 ${
                                     errors.dificultad
                                         ? "border-peligro focus:border-peligro focus:ring-peligro/20"
-                                        : "border-borde focus:border-marca focus:ring-marca/20"
+                                        : "border-linea focus:border-marca focus:ring-marca/20"
                                 }`}
                             >
                                 {opcionesDificultad.map((nivel) => (
@@ -263,7 +279,7 @@ function FormularioCircuito({
                             </select>
                             {errors.dificultad ? (
                                 <span
-                                    className="text-xs font-normal text-peligro"
+                                    className="text-xs font-normal text-critico"
                                     role="alert"
                                 >
                                     {errors.dificultad.message}
@@ -271,7 +287,7 @@ function FormularioCircuito({
                             ) : null}
                         </label>
 
-                        <label className="grid gap-2 text-sm font-semibold text-texto">
+                        <label className="grid gap-2 text-sm font-semibold text-indigo">
                             Duración (días)
                             <input
                                 type="number"
@@ -281,13 +297,13 @@ function FormularioCircuito({
                                 className={`rounded-control border px-3 py-2 font-normal outline-none focus:ring-2 ${
                                     errors.duracionDias
                                         ? "border-peligro focus:border-peligro focus:ring-peligro/20"
-                                        : "border-borde focus:border-marca focus:ring-marca/20"
+                                        : "border-linea focus:border-marca focus:ring-marca/20"
                                 }`}
                                 placeholder="Ej. 4"
                             />
                             {errors.duracionDias ? (
                                 <span
-                                    className="text-xs font-normal text-peligro"
+                                    className="text-xs font-normal text-critico"
                                     role="alert"
                                 >
                                     {errors.duracionDias.message}
@@ -295,7 +311,7 @@ function FormularioCircuito({
                             ) : null}
                         </label>
 
-                        <label className="grid gap-2 text-sm font-semibold text-texto">
+                        <label className="grid gap-2 text-sm font-semibold text-indigo">
                             Mínimo de guías requeridos
                             <input
                                 type="number"
@@ -305,13 +321,13 @@ function FormularioCircuito({
                                 className={`rounded-control border px-3 py-2 font-normal outline-none focus:ring-2 ${
                                     errors.minimoGuias
                                         ? "border-peligro focus:border-peligro focus:ring-peligro/20"
-                                        : "border-borde focus:border-marca focus:ring-marca/20"
+                                        : "border-linea focus:border-marca focus:ring-marca/20"
                                 }`}
                                 placeholder="Ej. 1"
                             />
                             {errors.minimoGuias ? (
                                 <span
-                                    className="text-xs font-normal text-peligro"
+                                    className="text-xs font-normal text-critico"
                                     role="alert"
                                 >
                                     {errors.minimoGuias.message}
@@ -319,7 +335,7 @@ function FormularioCircuito({
                             ) : null}
                         </label>
 
-                        <label className="grid gap-2 text-sm font-semibold text-texto">
+                        <label className="grid gap-2 text-sm font-semibold text-indigo">
                             Horas para el primer avance
                             <input
                                 type="number"
@@ -330,16 +346,16 @@ function FormularioCircuito({
                                 className={`rounded-control border px-3 py-2 font-normal outline-none focus:ring-2 ${
                                     errors.horasPrimerAvance
                                         ? "border-peligro focus:border-peligro focus:ring-peligro/20"
-                                        : "border-borde focus:border-marca focus:ring-marca/20"
+                                        : "border-linea focus:border-marca focus:ring-marca/20"
                                 }`}
                                 placeholder="Ej. 12"
                             />
-                            <span className="text-xs font-normal text-texto-suave">
+                            <span className="text-xs font-normal text-indigo-2">
                                 Si el guía no informa la primera etapa en ese tiempo desde que inició la salida, se avisa en Salidas.
                             </span>
                             {errors.horasPrimerAvance ? (
                                 <span
-                                    className="text-xs font-normal text-peligro"
+                                    className="text-xs font-normal text-critico"
                                     role="alert"
                                 >
                                     {errors.horasPrimerAvance.message}
@@ -347,7 +363,7 @@ function FormularioCircuito({
                             ) : null}
                         </label>
 
-                        <label className="grid gap-2 text-sm font-semibold text-texto md:col-span-2">
+                        <label className="grid gap-2 text-sm font-semibold text-indigo md:col-span-2">
                             Parámetros de porteadores (opcional)
                             <select
                                 id="input-parametros-porteadores"
@@ -355,7 +371,7 @@ function FormularioCircuito({
                                 className={`rounded-control border bg-white px-3 py-2 font-normal outline-none focus:ring-2 ${
                                     errors.parametrosPorteadores
                                         ? "border-peligro focus:border-peligro focus:ring-peligro/20"
-                                        : "border-borde focus:border-marca focus:ring-marca/20"
+                                        : "border-linea focus:border-marca focus:ring-marca/20"
                                 }`}
                             >
                                 <option value="">Sin especificar</option>
@@ -367,12 +383,12 @@ function FormularioCircuito({
                                     </option>
                                 ))}
                             </select>
-                            <span className="text-xs font-normal text-texto-suave">
+                            <span className="text-xs font-normal text-indigo-2">
                                 Define la relación de porteadores según el cupo máximo al programar salidas de este circuito.
                             </span>
                             {errors.parametrosPorteadores ? (
                                 <span
-                                    className="text-xs font-normal text-peligro"
+                                    className="text-xs font-normal text-critico"
                                     role="alert"
                                 >
                                     {errors.parametrosPorteadores.message}
@@ -380,30 +396,44 @@ function FormularioCircuito({
                             ) : null}
                         </label>
 
-                        <label className="flex items-start gap-3 rounded-control border border-borde bg-fondo/40 p-3.5 text-sm text-texto md:col-span-2">
-                            <input
-                                type="checkbox"
-                                {...register("requierePermiso")}
-                                className="mt-0.5 h-4 w-4 rounded border-borde text-marca focus:ring-marca"
-                            />
-                            <span className="grid gap-0.5">
-                                <span className="font-semibold">
-                                    Requiere bloqueo de cupo y permiso nominal ante la autoridad
-                                </span>
-                                <span className="text-xs text-texto-suave">
-                                    Activo para rutas reguladas como el Camino Inca. Desmarcalo en senderos de acceso libre (ej. Salkantay, Ausangate o Lares).
-                                </span>
-                            </span>
-                        </label>
+                        {/* Como en Stitch: las dos formas de acceso, cada una con su explicación */}
+                        <fieldset className="space-y-2 md:col-span-2">
+                            <legend className="text-body-sm font-bold text-indigo">Permiso de la autoridad</legend>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                {[
+                                    { valor: true, titulo: "Con permiso", texto: "Cada salida pide cupo a la autoridad, bloquea los lugares y emite un permiso nominal. Como el Camino Inca." },
+                                    { valor: false, titulo: "Acceso libre", texto: "Las salidas no piden cupo ni emiten permisos. Como Salkantay, Lares o Ausangate." },
+                                ].map((op) => (
+                                    <label
+                                        key={op.titulo}
+                                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
+                                            requierePermiso === op.valor ? "border-indigo bg-indigo-claro/50" : "border-linea bg-white hover:bg-algodon"
+                                        }`}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="requierePermiso"
+                                            checked={requierePermiso === op.valor}
+                                            onChange={() => setValue("requierePermiso", op.valor, { shouldDirty: true })}
+                                            className="mt-1 size-4"
+                                        />
+                                        <span>
+                                            <strong className="block text-indigo">{op.titulo}</strong>
+                                            <span className="text-body-sm text-indigo-2">{op.texto}</span>
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
                     </div>
                 ) : (
                     <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <p className="text-sm font-semibold text-texto">
+                                <p className="text-sm font-semibold text-indigo">
                                     Secuencia de etapas ({etapas.length} cargada{etapas.length === 1 ? "" : "s"})
                                 </p>
-                                <p className="text-xs text-texto-suave">
+                                <p className="text-body-sm text-indigo-2">
                                     Duración prevista: {duracionDias} día{duracionDias === 1 ? "" : "s"}. El inicio de cada etapa debe coincidir con el fin de la anterior. También podés dejarlas vacías y cargarlas después.
                                 </p>
                             </div>
@@ -418,7 +448,7 @@ function FormularioCircuito({
                         </div>
 
                         {etapas.length === 0 ? (
-                            <p className="rounded-control border border-dashed border-borde bg-fondo/40 p-4 text-center text-sm text-texto-suave">
+                            <p className="rounded-control border border-dashed border-linea bg-algodon p-4 text-center text-sm text-indigo-2">
                                 Sin etapas cargadas todavía. Hacé clic en «+ Agregar etapa» para armar el recorrido o guardá el circuito y completalas luego.
                             </p>
                         ) : (
@@ -426,22 +456,22 @@ function FormularioCircuito({
                                 {etapas.map((etapa, indice) => (
                                     <div
                                         key={indice}
-                                        className="rounded-control border border-borde bg-fondo/40 p-3"
+                                        className="rounded-control border border-linea bg-algodon p-3"
                                     >
                                         <div className="mb-2 flex items-center justify-between">
-                                            <span className="text-xs font-bold uppercase tracking-wide text-navegacion">
+                                            <span className="text-xs font-bold uppercase tracking-wide text-indigo">
                                                 Etapa {indice + 1}
                                             </span>
                                             <button
                                                 type="button"
                                                 onClick={() => eliminarEtapa(indice)}
-                                                className="text-xs font-semibold text-peligro hover:underline"
+                                                className="text-xs font-semibold text-critico hover:underline"
                                             >
                                                 Quitar
                                             </button>
                                         </div>
                                         <div className="grid gap-3 md:grid-cols-3">
-                                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                                 Punto de inicio
                                                 <input
                                                     type="text"
@@ -454,10 +484,10 @@ function FormularioCircuito({
                                                         )
                                                     }
                                                     placeholder="Ej. Km 82"
-                                                    className="rounded-control border border-borde bg-white px-2.5 py-1.5 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                                    className="rounded-control border border-linea bg-white px-2.5 py-1.5 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                                 />
                                             </label>
-                                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                                 Punto de fin
                                                 <input
                                                     type="text"
@@ -470,10 +500,10 @@ function FormularioCircuito({
                                                         )
                                                     }
                                                     placeholder="Ej. Wayllabamba"
-                                                    className="rounded-control border border-borde bg-white px-2.5 py-1.5 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                                    className="rounded-control border border-linea bg-white px-2.5 py-1.5 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                                 />
                                             </label>
-                                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                                 Campamento (opcional)
                                                 <input
                                                     type="text"
@@ -486,7 +516,7 @@ function FormularioCircuito({
                                                         )
                                                     }
                                                     placeholder="Ej. Campamento Wayllabamba"
-                                                    className="rounded-control border border-borde bg-white px-2.5 py-1.5 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                                    className="rounded-control border border-linea bg-white px-2.5 py-1.5 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                                 />
                                             </label>
                                         </div>

@@ -27,6 +27,8 @@ type AsistentePasosProps = {
     resumen?: ReactNode;
     /** Lo que ya se eligió en cada paso, para mostrarlo debajo de su nombre cuando quedó atrás */
     resumenPasos?: (string | undefined)[];
+    /** En página: todo el paso en una sola tarjeta (si el paso no arma sus propias tarjetas) */
+    contenidoEnTarjeta?: boolean;
     children: ReactNode;
 };
 
@@ -51,6 +53,7 @@ function AsistentePasos({
     migas,
     resumen,
     resumenPasos,
+    contenidoEnTarjeta = false,
     children,
 }: AsistentePasosProps) {
     const esPrimero = pasoActual === 0;
@@ -114,7 +117,7 @@ function AsistentePasos({
                         <h1 className="text-headline-lg font-extrabold text-indigo">{pasos[pasoActual].descripcion}</h1>
                     ) : null}
                     {/* Cada sección del paso trae su propia tarjeta */}
-                    <div className="space-y-6">{children}</div>
+                    <div className={contenidoEnTarjeta ? "space-y-4 rounded-2xl border border-linea bg-white p-6" : "space-y-6"}>{children}</div>
                 </div>
             ) : (
                 <div className="space-y-4">{children}</div>

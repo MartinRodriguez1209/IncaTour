@@ -48,6 +48,8 @@ type FormularioPaqueteProps = {
         imagenesArchivos?: File[],
     ) => void;
     alCancelar: () => void;
+    /** Rediseño: el alta va como página, con migas */
+    enPagina?: boolean;
     guardando?: boolean;
     errorServidor?: string;
 };
@@ -71,10 +73,10 @@ const HABITACIONES_SUGERIDAS = tiposHabitacion;
 const LOCALIDADES_BASE = ["Cusco", "Aguas Calientes", "Ollantaytambo", "Urubamba"];
 
 const PASOS_PAQUETE = [
-    { titulo: "Datos y hotel", descripcion: "Definí el nombre, circuito, ciudad de salida, noches de hotel y garantía." },
-    { titulo: "Servicios y equipo", descripcion: "Elegí el transporte obligatorio, tren opcional y el equipo con su regla por pasajeros." },
-    { titulo: "Venta y condiciones", descripcion: "Configurá los días habilitados, el corte de venta y las condiciones." },
-    { titulo: "Precios con costo", descripcion: "Revisá el costo por pasajero en vivo, probá un margen y definí las tarifas por temporada." },
+    { titulo: "Datos y hotel", descripcion: "¿Qué recorrido es y dónde duermen?" },
+    { titulo: "Servicios y equipo", descripcion: "¿Cómo viajan y qué equipo llevan?" },
+    { titulo: "Venta y condiciones", descripcion: "¿Cuándo sale y hasta cuándo se vende?" },
+    { titulo: "Precios con costo", descripcion: "¿A cuánto lo vendés en cada temporada?" },
 ];
 
 function esGarantiaEstablecimiento(tipo?: string): boolean {
@@ -90,6 +92,7 @@ function FormularioPaquete({
     alGuardarNuevo,
     alGuardarEdicion,
     alCancelar,
+    enPagina = false,
     guardando = false,
     errorServidor,
 }: FormularioPaqueteProps) {
@@ -615,28 +618,39 @@ function FormularioPaquete({
                 guardando={guardando}
                 errorPaso={errorPaso}
                 errorServidor={errorServidor}
+                contenidoEnTarjeta={enPagina}
+                migas={
+                    enPagina ? (
+                        <>
+                            <button type="button" onClick={alCancelar} className="cursor-pointer font-bold text-indigo underline underline-offset-4">
+                                Paquetes turísticos
+                            </button>{" "}
+                            / {esEdicion ? `Editar ${paqueteEnEdicion?.nombrePaquete ?? "paquete"}` : "Nuevo paquete"}
+                        </>
+                    ) : undefined
+                }
             >
                 {/* ==================== PASO 1: DATOS Y GARANTÍA ==================== */}
                 {pasoActual === 0 ? (
                     <div className="space-y-4">
                         <div className="grid gap-4 md:grid-cols-2">
-                            <label className="grid gap-1.5 text-sm font-semibold text-texto">
+                            <label className="grid gap-1.5 text-body-sm font-bold text-indigo">
                                 Nombre del paquete *
                                 <input
                                     type="text"
                                     value={nombrePaquete}
                                     onChange={(e) => setNombrePaquete(e.target.value)}
                                     placeholder="Ej. Camino Inca Clásico 4 días"
-                                    className="rounded-control border border-borde bg-white px-3 py-2 font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
                             </label>
 
-                            <label className="grid gap-1.5 text-sm font-semibold text-texto">
+                            <label className="grid gap-1.5 text-body-sm font-bold text-indigo">
                                 Circuito *
                                 <select
                                     value={idcircuito}
                                     onChange={(e) => setIdcircuito(Number(e.target.value))}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 >
                                     <option value={0}>Elegí un circuito...</option>
                                     {circuitos.map((c) => (
@@ -648,7 +662,7 @@ function FormularioPaquete({
                             </label>
                         </div>
 
-                        <label className="grid gap-1.5 text-sm font-semibold text-texto">
+                        <label className="grid gap-1.5 text-body-sm font-bold text-indigo">
                             Sale desde (ciudad de origen) *
                             <input
                                 type="text"
@@ -659,20 +673,20 @@ function FormularioPaquete({
                                     setIdservicioGarantizado(0);
                                 }}
                                 placeholder="Ej. Cusco"
-                                className="rounded-control border border-borde bg-white px-3 py-2 font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                className="rounded-control border border-linea bg-white px-3 py-2 font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                             />
                             <datalist id="localidades-salida-paquete">
                                 {localidadesSugeridas.map((loc) => (
                                     <option key={loc} value={loc} />
                                 ))}
                             </datalist>
-                            <span className="text-xs font-normal text-texto-suave">
+                            <span className="text-xs font-normal text-indigo-2">
                                 Se muestra en el catálogo y filtra los hoteles disponibles para la garantía.
                             </span>
                         </label>
 
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                 Noches de hotel antes del trekking
                                 <input
                                     type="number"
@@ -680,10 +694,10 @@ function FormularioPaquete({
                                     max={30}
                                     value={nochesPrevias}
                                     onChange={(e) => setNochesPrevias(e.target.value)}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
                             </label>
-                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                 Noches de hotel después del trekking
                                 <input
                                     type="number"
@@ -691,18 +705,18 @@ function FormularioPaquete({
                                     max={30}
                                     value={nochesPosteriores}
                                     onChange={(e) => setNochesPosteriores(e.target.value)}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
                             </label>
                         </div>
 
                         {sinHotel ? (
-                            <p className="rounded-control border border-borde bg-fondo/50 p-4 text-sm text-texto-suave">
+                            <p className="rounded-control border border-linea bg-algodon p-4 text-sm text-indigo-2">
                                 Sin noches de hotel: el paquete no lleva garantía de alojamiento.
                             </p>
                         ) : (
-                        <div className="space-y-3 rounded-control border border-borde bg-fondo/50 p-4">
-                            <p className="text-sm font-semibold text-navegacion">
+                        <div className="space-y-3 rounded-control border border-linea bg-algodon p-4">
+                            <p className="text-sm font-semibold text-indigo">
                                 Garantía de alojamiento
                             </p>
                             <div className="grid gap-2 sm:grid-cols-2">
@@ -719,7 +733,7 @@ function FormularioPaquete({
                                         className={`rounded-control border px-3 py-2 text-left text-xs font-semibold transition-colors ${
                                             tipoGarantia === valor
                                                 ? "border-marca bg-marca-suave text-marca-oscura"
-                                                : "border-borde bg-white text-texto hover:border-marca/40"
+                                                : "border-linea bg-white text-indigo hover:border-marca/40"
                                         }`}
                                     >
                                         {etiqueta}
@@ -729,12 +743,12 @@ function FormularioPaquete({
 
                             {tipoGarantia === "POR_CATEGORIA" ? (
                                 <div className="grid gap-3 sm:grid-cols-2">
-                                    <label className="grid gap-1 text-xs font-semibold text-texto">
+                                    <label className="grid gap-1 text-xs font-semibold text-indigo">
                                         Categoría *
                                         <select
                                             value={categoriaGarantizada}
                                             onChange={(e) => setCategoriaGarantizada(e.target.value)}
-                                            className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                            className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                         >
                                             {CATEGORIAS_SUGERIDAS.map((cat) => (
                                                 <option key={cat} value={cat}>
@@ -743,14 +757,14 @@ function FormularioPaquete({
                                             ))}
                                         </select>
                                     </label>
-                                    <label className="grid gap-1 text-xs font-semibold text-texto">
+                                    <label className="grid gap-1 text-xs font-semibold text-indigo">
                                         Tipo de habitación *
                                         <select
                                             value={tipoHabitacionGarantizada}
                                             onChange={(e) =>
                                                 setTipoHabitacionGarantizada(e.target.value)
                                             }
-                                            className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                            className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                         >
                                             {HABITACIONES_SUGERIDAS.map((hab) => (
                                                 <option key={hab} value={hab}>
@@ -765,7 +779,7 @@ function FormularioPaquete({
                                     {errorCargaServicios ? (
                                         <Alerta tipo="error">{errorCargaServicios}</Alerta>
                                     ) : alojamientosCiudad.length === 0 ? (
-                                        <p className="text-xs text-texto-suave">
+                                        <p className="text-body-sm text-indigo-2">
                                             No hay hoteles activos con bloqueo de plazas en{" "}
                                             <strong>{localidadGarantizada || "esa ciudad"}</strong>.{" "}
                                             <Link
@@ -776,14 +790,14 @@ function FormularioPaquete({
                                             </Link>
                                         </p>
                                     ) : (
-                                        <label className="grid gap-1 text-xs font-semibold text-texto">
+                                        <label className="grid gap-1 text-xs font-semibold text-indigo">
                                             Hotel garantizado en {localidadGarantizada} *
                                             <select
                                                 value={idservicioGarantizado}
                                                 onChange={(e) =>
                                                     setIdservicioGarantizado(Number(e.target.value))
                                                 }
-                                                className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                                className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                             >
                                                 <option value={0}>Elegí un hotel...</option>
                                                 {alojamientosCiudad.map((h) => (
@@ -811,12 +825,12 @@ function FormularioPaquete({
                         ) : null}
 
                         {/* Transporte (uno, obligatorio) */}
-                        <div className="space-y-2 rounded-control border border-borde bg-fondo/40 p-4">
+                        <div className="space-y-2 rounded-control border border-linea bg-algodon p-4">
                             <div className="flex items-center justify-between gap-2">
-                                <h3 className="text-sm font-bold text-navegacion">
+                                <h3 className="font-display text-headline-sm font-bold text-indigo">
                                     1. Transporte *
                                 </h3>
-                                <span className="text-xs text-texto-suave">
+                                <span className="text-body-sm text-indigo-2">
                                     Obligatorio · Se reserva al crear cada salida
                                 </span>
                             </div>
@@ -824,7 +838,7 @@ function FormularioPaquete({
                                 aria-label="Transporte del paquete"
                                 value={idtransporte}
                                 onChange={(e) => setIdtransporte(Number(e.target.value))}
-                                className="w-full rounded-control border border-borde bg-white px-3 py-2 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                className="w-full rounded-control border border-linea bg-white px-3 py-2 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                             >
                                 <option value={0}>Elegí un transporte...</option>
                                 {transportesActivos.map((t) => (
@@ -837,12 +851,12 @@ function FormularioPaquete({
                         </div>
 
                         {/* Tren (uno, opcional) */}
-                        <div className="space-y-2 rounded-control border border-borde bg-fondo/40 p-4">
+                        <div className="space-y-2 rounded-control border border-linea bg-algodon p-4">
                             <div className="flex items-center justify-between gap-2">
-                                <h3 className="text-sm font-bold text-navegacion">
+                                <h3 className="font-display text-headline-sm font-bold text-indigo">
                                     2. Tren (opcional)
                                 </h3>
-                                <span className="text-xs text-texto-suave">
+                                <span className="text-body-sm text-indigo-2">
                                     Sus horarios se muestran en el catálogo y en la ficha del guía
                                 </span>
                             </div>
@@ -850,7 +864,7 @@ function FormularioPaquete({
                                 aria-label="Tren del paquete"
                                 value={idtren}
                                 onChange={(e) => setIdtren(Number(e.target.value))}
-                                className="w-full rounded-control border border-borde bg-white px-3 py-2 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                className="w-full rounded-control border border-linea bg-white px-3 py-2 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                             >
                                 <option value={0}>Sin tren incluido</option>
                                 {trenesActivos.map((tr) => (
@@ -865,18 +879,18 @@ function FormularioPaquete({
                         </div>
 
                         {/* Equipo (varios, con regla cantidad / cadaPasajeros) */}
-                        <div className="space-y-3 rounded-control border border-borde bg-fondo/40 p-4">
+                        <div className="space-y-3 rounded-control border border-linea bg-algodon p-4">
                             <div className="flex items-center justify-between gap-2">
-                                <h3 className="text-sm font-bold text-navegacion">
+                                <h3 className="font-display text-headline-sm font-bold text-indigo">
                                     3. Equipamiento y regla por pasajeros
                                 </h3>
-                                <span className="text-xs text-texto-suave">
+                                <span className="text-body-sm text-indigo-2">
                                     Se descuenta en cada compra según los pasajeros vendidos
                                 </span>
                             </div>
 
                             {equiposActivos.length === 0 ? (
-                                <p className="text-xs text-texto-suave">
+                                <p className="text-body-sm text-indigo-2">
                                     No hay servicios de equipamiento activos cargados.
                                 </p>
                             ) : (
@@ -892,11 +906,11 @@ function FormularioPaquete({
                                                 className={`rounded-control border p-3 transition-colors ${
                                                     seleccionado
                                                         ? "border-marca bg-white"
-                                                        : "border-borde bg-white/70"
+                                                        : "border-linea bg-white/70"
                                                 }`}
                                             >
                                                 <div className="flex flex-wrap items-center justify-between gap-3">
-                                                    <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-texto">
+                                                    <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-indigo">
                                                         <input
                                                             type="checkbox"
                                                             checked={seleccionado}
@@ -906,7 +920,7 @@ function FormularioPaquete({
                                                             className="size-4 accent-marca"
                                                         />
                                                         <span>{eq.nombreServicio}</span>
-                                                        <span className="text-xs font-normal text-texto-suave">
+                                                        <span className="text-xs font-normal text-indigo-2">
                                                             ({eq.datos?.tipoEquipamiento ?? "Equipo"} ·{" "}
                                                             {formatearMonto(eq.costoBase)}/u)
                                                         </span>
@@ -914,7 +928,7 @@ function FormularioPaquete({
 
                                                     {regla ? (
                                                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                                                            <label className="flex items-center gap-1.5 font-semibold text-texto">
+                                                            <label className="flex items-center gap-1.5 font-semibold text-indigo">
                                                                 Cantidad
                                                                 <input
                                                                     type="number"
@@ -928,7 +942,7 @@ function FormularioPaquete({
                                                                             Number(e.target.value),
                                                                         )
                                                                     }
-                                                                    className="w-16 rounded-control border border-borde px-2 py-1 text-center font-normal"
+                                                                    className="w-16 rounded-control border border-linea px-2 py-1 text-center font-normal"
                                                                 />
                                                             </label>
                                                             <select
@@ -941,13 +955,13 @@ function FormularioPaquete({
                                                                         e.target.value === "salida" ? null : 1,
                                                                     )
                                                                 }
-                                                                className="rounded-control border border-borde bg-white px-2 py-1 font-normal"
+                                                                className="rounded-control border border-linea bg-white px-2 py-1 font-normal"
                                                             >
                                                                 <option value="pasajeros">cada N pasajeros</option>
                                                                 <option value="salida">por salida (fija)</option>
                                                             </select>
                                                             {regla.cadaPasajeros !== null ? (
-                                                                <label className="flex items-center gap-1.5 font-semibold text-texto">
+                                                                <label className="flex items-center gap-1.5 font-semibold text-indigo">
                                                                     cada
                                                                     <input
                                                                         type="number"
@@ -961,7 +975,7 @@ function FormularioPaquete({
                                                                                 Number(e.target.value),
                                                                             )
                                                                         }
-                                                                        className="w-16 rounded-control border border-borde px-2 py-1 text-center font-normal"
+                                                                        className="w-16 rounded-control border border-linea px-2 py-1 text-center font-normal"
                                                                     />
                                                                     pasajeros
                                                                 </label>
@@ -982,7 +996,7 @@ function FormularioPaquete({
                 {pasoActual === 2 ? (
                     <div className="space-y-4">
                         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                 Cierre de venta (días antes)
                                 <input
                                     type="number"
@@ -990,13 +1004,13 @@ function FormularioPaquete({
                                     max={30}
                                     value={diasCierreVenta}
                                     onChange={(e) => setDiasCierreVenta(e.target.value)}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
-                                <span className="text-[11px] font-normal text-texto-suave">
+                                <span className="text-[11px] font-normal text-indigo-2">
                                     Por defecto {DIAS_CIERRE_VENTA_DEFECTO} días (5 si el hotel es a solicitud)
                                 </span>
                             </label>
-                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                 Kg que lleva el porteador por pasajero
                                 <input
                                     type="number"
@@ -1006,13 +1020,13 @@ function FormularioPaquete({
                                     placeholder="Sin dato"
                                     value={kgPorteador}
                                     onChange={(e) => setKgPorteador(e.target.value)}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
-                                <span className="text-[11px] font-normal text-texto-suave">
+                                <span className="text-[11px] font-normal text-indigo-2">
                                     Solo informativo: se muestra en el catálogo
                                 </span>
                             </label>
-                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                 Excedente porteador (USD por kg)
                                 <input
                                     type="number"
@@ -1022,13 +1036,13 @@ function FormularioPaquete({
                                     placeholder="Sin dato"
                                     value={costoKgExcedentePorteador}
                                     onChange={(e) => setCostoKgExcedentePorteador(e.target.value)}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
-                                <span className="text-[11px] font-normal text-texto-suave">
+                                <span className="text-[11px] font-normal text-indigo-2">
                                     Se cobra en el lugar, no en la compra
                                 </span>
                             </label>
-                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                 Plazo reintegro 100% (días)
                                 <input
                                     type="number"
@@ -1037,35 +1051,35 @@ function FormularioPaquete({
                                     placeholder="Sin plazo"
                                     value={diasMinimosReintegro}
                                     onChange={(e) => setDiasMinimosReintegro(e.target.value)}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
                             </label>
                         </div>
 
                         <div className="space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-sm font-semibold text-texto">
+                                <span className="text-sm font-semibold text-indigo">
                                     Días habilitados de salida *
                                 </span>
                                 <div className="flex flex-wrap gap-1.5 text-xs">
                                     <button
                                         type="button"
                                         onClick={() => setDiasElegidos([...TODOS_LOS_DIAS])}
-                                        className="rounded border border-borde px-2 py-0.5 text-texto-suave hover:border-marca hover:text-marca"
+                                        className="rounded border border-linea px-2 py-0.5 text-indigo-2 hover:border-marca hover:text-marca"
                                     >
                                         Todos
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setDiasElegidos([...DIAS_HABILES])}
-                                        className="rounded border border-borde px-2 py-0.5 text-texto-suave hover:border-marca hover:text-marca"
+                                        className="rounded border border-linea px-2 py-0.5 text-indigo-2 hover:border-marca hover:text-marca"
                                     >
                                         Lun a Vie
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setDiasElegidos([...FIN_DE_SEMANA])}
-                                        className="rounded border border-borde px-2 py-0.5 text-texto-suave hover:border-marca hover:text-marca"
+                                        className="rounded border border-linea px-2 py-0.5 text-indigo-2 hover:border-marca hover:text-marca"
                                     >
                                         Finde
                                     </button>
@@ -1084,7 +1098,7 @@ function FormularioPaquete({
                                             className={`rounded-control border py-2 text-center text-xs font-bold transition-colors ${
                                                 activo
                                                     ? "border-marca bg-marca text-white"
-                                                    : "border-borde bg-white text-texto-suave hover:border-marca/40"
+                                                    : "border-linea bg-white text-indigo-2 hover:border-marca/40"
                                             }`}
                                         >
                                             {dia.corto}
@@ -1094,20 +1108,20 @@ function FormularioPaquete({
                             </div>
                         </div>
 
-                        <label className="grid gap-1.5 text-sm font-semibold text-texto">
+                        <label className="grid gap-1.5 text-body-sm font-bold text-indigo">
                             Condiciones comerciales
                             <textarea
                                 rows={3}
                                 value={condiciones}
                                 onChange={(e) => setCondiciones(e.target.value)}
                                 placeholder="Políticas de cancelación, inclusiones, recomendaciones..."
-                                className="rounded-control border border-borde bg-white px-3 py-2 font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                className="rounded-control border border-linea bg-white px-3 py-2 font-normal outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                             />
                         </label>
 
-                        <div className="rounded-control border border-dashed border-borde bg-fondo/40 p-3 text-xs">
+                        <div className="rounded-control border border-dashed border-linea bg-algodon p-3 text-xs">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-semibold text-texto">
+                                <span className="font-semibold text-indigo">
                                     Fotos del paquete (opcional, hasta 5)
                                 </span>
                                 <Boton
@@ -1131,7 +1145,7 @@ function FormularioPaquete({
                                 }}
                             />
                             {archivosImagenes.length > 0 ? (
-                                <p className="mt-2 text-texto-suave">
+                                <p className="mt-2 text-indigo-2">
                                     Seleccionadas ({archivosImagenes.length}):{" "}
                                     {archivosImagenes.map((f) => f.name).join(", ")}
                                 </p>
@@ -1144,18 +1158,18 @@ function FormularioPaquete({
                 {pasoActual === 3 ? (
                     <div className="space-y-5">
                         {/* Simulador de costo por pasajero */}
-                        <div className="space-y-3 rounded-control border border-marca/30 bg-marca-suave/30 p-4">
+                        <div className="space-y-3 rounded-control border border-marca/30 bg-indigo-claro/50 p-4">
                             <div className="flex flex-wrap items-end justify-between gap-3">
                                 <div>
-                                    <h3 className="text-sm font-bold text-navegacion">
+                                    <h3 className="font-display text-headline-sm font-bold text-indigo">
                                         Costo de proveedores por pasajero
                                     </h3>
-                                    <p className="text-xs text-texto-suave">
+                                    <p className="text-body-sm text-indigo-2">
                                         Solo hotel, transporte, tren y equipo elegidos. No incluye personal ni permisos: es una referencia para fijar el precio.
                                     </p>
                                 </div>
                                 <div className="flex flex-wrap items-end gap-3">
-                                    <label className="grid gap-1 text-xs font-semibold text-texto">
+                                    <label className="grid gap-1 text-xs font-semibold text-indigo">
                                         Pasajeros base (transporte)
                                         <input
                                             type="number"
@@ -1165,10 +1179,10 @@ function FormularioPaquete({
                                             onChange={(e) =>
                                                 setPasajerosSimulacion(e.target.value)
                                             }
-                                            className="w-24 rounded-control border border-borde bg-white px-2.5 py-1.5 text-sm font-normal"
+                                            className="w-24 rounded-control border border-linea bg-white px-2.5 py-1.5 text-sm font-normal"
                                         />
                                     </label>
-                                    <label className="grid gap-1 text-xs font-semibold text-texto">
+                                    <label className="grid gap-1 text-xs font-semibold text-indigo">
                                         Margen (%)
                                         <input
                                             type="number"
@@ -1176,7 +1190,7 @@ function FormularioPaquete({
                                             max={500}
                                             value={margenPorcentaje}
                                             onChange={(e) => setMargenPorcentaje(e.target.value)}
-                                            className="w-24 rounded-control border border-borde bg-white px-2.5 py-1.5 text-sm font-normal"
+                                            className="w-24 rounded-control border border-linea bg-white px-2.5 py-1.5 text-sm font-normal"
                                         />
                                     </label>
                                 </div>
@@ -1193,7 +1207,7 @@ function FormularioPaquete({
                             ))}
 
                             {simulacion ? (
-                                <div className="space-y-2 rounded-control border border-borde bg-white p-3">
+                                <div className="space-y-2 rounded-control border border-linea bg-white p-3">
                                     {simulacion.desglose.length > 0 ? (
                                         <ul className="divide-y divide-borde text-xs">
                                             {simulacion.desglose.map((item, idx) => (
@@ -1202,31 +1216,31 @@ function FormularioPaquete({
                                                     className="flex flex-wrap items-center justify-between gap-2 py-1.5"
                                                 >
                                                     <div>
-                                                        <span className="font-semibold text-texto">
+                                                        <span className="font-semibold text-indigo">
                                                             {etiquetaTipoServicio(item.tipo)}:
                                                         </span>{" "}
                                                         <span>{item.nombreServicio}</span>{" "}
-                                                        <span className="text-texto-suave">
+                                                        <span className="text-indigo-2">
                                                             ({item.calculo})
                                                         </span>
                                                     </div>
-                                                    <span className="font-semibold text-navegacion">
+                                                    <span className="font-semibold text-indigo">
                                                         {formatearMonto(item.porPasajero)}
                                                     </span>
                                                 </li>
                                             ))}
                                         </ul>
                                     ) : (
-                                        <p className="text-xs text-texto-suave">
+                                        <p className="text-body-sm text-indigo-2">
                                             Sin costos de servicios para sumar.
                                         </p>
                                     )}
 
-                                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde pt-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-linea pt-2.5">
                                         <div className="flex flex-wrap items-baseline gap-4 text-sm">
                                             <span>
                                                 Costo:{" "}
-                                                <strong className="text-navegacion">
+                                                <strong className="text-indigo">
                                                     {formatearMonto(simulacion.costoPorPasajero)}
                                                 </strong>
                                             </span>
@@ -1252,14 +1266,14 @@ function FormularioPaquete({
                                     </div>
                                 </div>
                             ) : simularMutation.isPending ? (
-                                <p className="text-xs text-texto-suave">Calculando costo...</p>
+                                <p className="text-body-sm text-indigo-2">Calculando costo...</p>
                             ) : null}
                         </div>
 
                         {/* Matriz de precios por temporada */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-sm font-bold text-navegacion">
+                                <h3 className="font-display text-headline-sm font-bold text-indigo">
                                     Tarifas por temporada (USD) *
                                 </h3>
                                 <Boton
@@ -1288,10 +1302,10 @@ function FormularioPaquete({
                                             className={`grid items-end gap-3 rounded-control border p-3 sm:grid-cols-[1.6fr_1fr_auto] ${
                                                 bajoCosto
                                                     ? "border-peligro bg-peligro/5"
-                                                    : "border-borde bg-white"
+                                                    : "border-linea bg-white"
                                             }`}
                                         >
-                                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                                 Temporada
                                                 <select
                                                     value={fila.idtemporada}
@@ -1300,7 +1314,7 @@ function FormularioPaquete({
                                                             idtemporada: Number(e.target.value),
                                                         })
                                                     }
-                                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal"
+                                                    className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal"
                                                 >
                                                     <option value={0}>Elegí una temporada...</option>
                                                     {temporadasActivas.map((temp) => (
@@ -1319,7 +1333,7 @@ function FormularioPaquete({
                                                 </select>
                                             </label>
 
-                                            <label className="grid gap-1 text-xs font-semibold text-texto">
+                                            <label className="grid gap-1 text-xs font-semibold text-indigo">
                                                 Tarifa por pasajero (USD)
                                                 <input
                                                     type="number"
@@ -1334,12 +1348,12 @@ function FormularioPaquete({
                                                     placeholder="Ej. 650"
                                                     className={`rounded-control border bg-white px-3 py-2 text-sm font-normal outline-none ${
                                                         bajoCosto
-                                                            ? "border-peligro text-peligro focus:ring-2 focus:ring-peligro/20"
-                                                            : "border-borde focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                                            ? "border-peligro text-critico focus:ring-2 focus:ring-peligro/20"
+                                                            : "border-linea focus:border-marca focus:ring-2 focus:ring-marca/20"
                                                     }`}
                                                 />
                                                 {bajoCosto && costoEstimado !== null ? (
-                                                    <span className="text-[11px] font-semibold text-peligro">
+                                                    <span className="text-[11px] font-semibold text-critico">
                                                         Por debajo del costo (
                                                         {formatearMonto(costoEstimado)})
                                                     </span>
