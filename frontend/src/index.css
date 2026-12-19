@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* admin:… aplica una clase solo dentro del administrador (rediseño de Stitch); el cliente y el guía no la ven */
+@custom-variant admin (&:where(.tema-admin, .tema-admin *));
+
 @theme {
     --color-navegacion: #123d70;
     --color-marca: #079dcc;
@@ -80,6 +83,10 @@
     --color-texto-suave: var(--color-indigo-2);
     --color-borde: var(--color-linea);
     --font-sans: var(--font-body);
+    /* Formas de Stitch: tarjetas de 16 px sin sombra, campos de 12 px */
+    --radius-tarjeta: 1rem;
+    --radius-control: 0.75rem;
+    --shadow-tarjeta: none;
     font-family: var(--font-body);
     font-variant-numeric: lining-nums;
 }
@@ -94,6 +101,18 @@
 }
 
 @layer base {
+    /* Campos del administrador sobre algodón, como en Stitch; una clase bg-* del componente sigue mandando */
+    .tema-admin :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) {
+        background-color: var(--color-algodon);
+        border-color: var(--color-linea);
+    }
+
+    /* Títulos de página y de sección en Alegreya, como en Stitch */
+    .tema-admin :is(h1, h2) {
+        font-family: var(--font-display);
+        letter-spacing: -0.01em;
+    }
+
     html,
     body {
         background-color: var(--color-fondo);

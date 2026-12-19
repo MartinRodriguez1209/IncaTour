@@ -40,11 +40,11 @@ function DialogoConfirmacion({
             tamano="sm"
             className="p-6"
         >
-                <h2 id={tituloId} className="text-xl font-bold text-texto">
+                <h2 id={tituloId} className="text-xl font-bold text-texto admin:font-display admin:text-headline-sm">
                     {titulo}
                 </h2>
 
-                <p id={descripcionId} className="mt-3 text-sm leading-6 text-texto-suave">
+                <p id={descripcionId} className="mt-3 text-sm leading-6 text-texto-suave admin:text-body-md">
                     {descripcion}
                 </p>
 

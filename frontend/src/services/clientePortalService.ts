@@ -815,11 +815,11 @@ export function etiquetaEstadoReserva(estado?: string | null): string {
 export function estilosEstadoReserva(estado?: string | null): string {
     switch (estado?.trim().toUpperCase()) {
         case "CONFIRMADA":
-            return "bg-[#e0f4e8] text-[#216442]";
+            return "bg-[#e0f4e8] text-[#216442] admin:bg-chilca-tint admin:text-chilca";
         case "CANCELADA":
-            return "bg-[#fce5e6] text-[#a23a45]";
+            return "bg-[#fce5e6] text-[#a23a45] admin:bg-critico-tint admin:text-critico";
         default:
-            return "bg-[#fff1d3] text-[#835916]";
+            return "bg-[#fff1d3] text-[#835916] admin:bg-espera-tint admin:text-espera";
     }
 }
 

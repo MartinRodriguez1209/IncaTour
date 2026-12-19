@@ -127,7 +127,7 @@ function MenuAcciones({
 
     const claseTono = (tono?: TonoAccionMenu) => {
         if (tono === "marca") return "bg-marca/10 text-marca-oscura hover:bg-marca/20";
-        if (tono === "peligro") return "text-peligro hover:bg-rose-50";
+        if (tono === "peligro") return "text-peligro hover:bg-rose-50 admin:hover:bg-critico-tint";
         if (tono === "advertencia") return "text-amber-800 hover:bg-amber-50";
         if (tono === "exito") return "text-emerald-800 hover:bg-emerald-50";
         return "text-navegacion hover:bg-fondo";
@@ -143,7 +143,7 @@ function MenuAcciones({
                 aria-haspopup="menu"
                 aria-label={etiqueta ? `${etiqueta} ${titulo}` : `Más acciones de ${titulo}`}
                 onClick={alternarMenu}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-control border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-control border px-2.5 py-1.5 admin:rounded-full text-xs font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-40 ${
                     abierto
                         ? "border-marca bg-marca-suave text-navegacion"
                         : destacar
@@ -188,9 +188,9 @@ function MenuAcciones({
                               bottom: posicion.bottom,
                               left: posicion.left,
                           }}
-                          className="z-50 w-58 rounded-tarjeta border border-borde bg-white p-1.5 shadow-[0_20px_44px_-12px_rgba(18,61,112,0.22),0_4px_12px_-2px_rgba(18,61,112,0.08)]"
+                          className="z-50 w-58 rounded-tarjeta border border-borde bg-white p-1.5 shadow-[0_20px_44px_-12px_rgba(18,61,112,0.22),0_4px_12px_-2px_rgba(18,61,112,0.08)] admin:rounded-xl admin:shadow-[0_16px_36px_-12px_rgba(35,40,80,0.28)]"
                       >
-                          <p className="px-2.5 pb-1 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-texto-suave">
+                          <p className="px-2.5 pb-1 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-texto-suave admin:text-label-sm">
                               {titulo}
                           </p>
                           <div className="space-y-0.5">
@@ -201,7 +201,7 @@ function MenuAcciones({
                                           to={accion.to}
                                           role="menuitem"
                                           onClick={() => setAbierto(false)}
-                                          className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold text-navegacion transition hover:bg-fondo"
+                                          className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold text-navegacion transition hover:bg-fondo admin:text-body-sm admin:hover:bg-indigo-claro"
                                       >
                                           <span>{accion.etiqueta}</span>
                                           <span
@@ -221,7 +221,7 @@ function MenuAcciones({
                                               setAbierto(false);
                                               accion.onClick();
                                           }}
-                                          className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${claseTono(accion.tono)}`}
+                                          className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition admin:text-body-sm disabled:cursor-not-allowed disabled:opacity-40 ${claseTono(accion.tono)}`}
                                       >
                                           <span>{accion.etiqueta}</span>
                                       </button>
@@ -242,7 +242,7 @@ function MenuAcciones({
                                                   setAbierto(false);
                                                   accion.onClick();
                                               }}
-                                              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-peligro transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-peligro transition hover:bg-rose-50 admin:text-body-sm admin:hover:bg-critico-tint disabled:cursor-not-allowed disabled:opacity-40"
                                           >
                                               <span>{accion.etiqueta}</span>
                                           </button>
