@@ -30,7 +30,7 @@ function Tabla<T extends { id: string | number }>({
                         {columnas.map((columna) => (
                             <th
                                 key={`${String(columna.clave)}-${columna.titulo}`}
-                                className="px-4 py-3 text-xs font-bold uppercase tracking-wider admin:px-5 admin:text-body-sm admin:normal-case admin:tracking-normal"
+                                className="px-4 py-3 text-xs font-bold uppercase tracking-wider admin:px-4 admin:text-body-sm admin:normal-case admin:tracking-normal"
                             >
                                 {columna.titulo}
                             </th>
@@ -48,7 +48,7 @@ function Tabla<T extends { id: string | number }>({
                                 <td
                                     key={`${String(columna.clave)}-${columna.titulo}`}
                                     data-titulo={columna.titulo}
-                                    className={`px-4 py-3 text-texto align-top admin:px-5 admin:py-3.5 max-md:flex max-md:gap-2 max-md:px-1 max-md:py-1 ${columna.sinTituloEnCelular ? "" : "max-md:before:w-20 max-md:before:shrink-0 max-md:before:pt-0.5 max-md:before:text-xs max-md:before:font-bold max-md:before:uppercase max-md:before:text-texto-suave max-md:before:content-[attr(data-titulo)]"} ${columna.ocultarEnCelular ? "max-md:hidden" : ""}`}
+                                    className={`px-4 py-3 text-texto align-top admin:px-4 admin:py-3.5 max-md:flex max-md:gap-2 max-md:px-1 max-md:py-1 ${columna.sinTituloEnCelular ? "" : "max-md:before:w-20 max-md:before:shrink-0 max-md:before:pt-0.5 max-md:before:text-xs max-md:before:font-bold max-md:before:uppercase max-md:before:text-texto-suave max-md:before:content-[attr(data-titulo)]"} ${columna.ocultarEnCelular ? "max-md:hidden" : ""}`}
                                 >
                                     <div className="min-w-0 flex-1 max-md:[overflow-wrap:anywhere] max-md:[&_*]:whitespace-normal max-md:[&_*]:flex-wrap">
                                         {columna.renderizar
