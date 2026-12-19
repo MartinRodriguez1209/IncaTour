@@ -1480,26 +1480,38 @@ function SalidasPage() {
             titulo: "Acciones",
             renderizar: (fila: Salida) => {
                 const a = accionesDe(fila);
-                if (!a) return <span className="text-xs text-texto-suave">—</span>;
+                const verSalida = `/gestion/salidas/${fila.idsalida}`;
+                if (!a) {
+                    return (
+                        <div className="flex justify-end">
+                            <Link to={verSalida} className="inline-flex h-8 items-center whitespace-nowrap rounded-full border border-indigo px-3.5 text-body-sm font-bold text-indigo hover:bg-indigo-claro">
+                                Ver salida
+                            </Link>
+                        </div>
+                    );
+                }
+                // Prioridad: a la vista va "Ver salida", salvo que esté lista para confirmar.
+                // Lo demás (lo que falta, liberar, devolver y cancelar) queda en el menú.
+                const paraConfirmar = a.principal?.tono === "destacado" && a.principal.etiqueta === "Confirmar salida";
+                const menu: AccionMenu[] = [
+                    ...(paraConfirmar ? [{ tipo: "enlace" as const, id: "ver-salida", etiqueta: "Ver salida", to: verSalida }] : []),
+                    ...(a.principal && !paraConfirmar && a.principal.etiqueta !== "Cancelar salida"
+                        ? [{ tipo: "boton" as const, id: "principal", etiqueta: a.principal.etiqueta, onClick: a.principal.onClick, deshabilitado: a.deshabilitado }]
+                        : []),
+                    ...a.menu,
+                ];
                 return (
                     <div className="flex items-center justify-end gap-1.5">
-                        <Link to={`/gestion/salidas/${fila.idsalida}`} className="whitespace-nowrap text-body-sm font-bold text-indigo underline underline-offset-4">
-                            Ver salida
-                        </Link>
-                        {a.principal ? (
-                            <BotonFila
-                                destacado={a.principal.tono === "destacado"}
-                                bloqueado={a.principal.tono === "bloqueado"}
-                                aria-label={a.principal.ariaLabel}
-                                disabled={a.deshabilitado}
-                                onClick={a.principal.onClick}
-                            >
-                                {a.principal.etiqueta}
+                        {paraConfirmar ? (
+                            <BotonFila destacado aria-label={a.principal!.ariaLabel} disabled={a.deshabilitado} onClick={a.principal!.onClick}>
+                                Confirmar salida
                             </BotonFila>
-                        ) : a.equipoDevuelto ? (
-                            <span className="text-xs text-texto-suave whitespace-nowrap">Equipo devuelto</span>
-                        ) : null}
-                        {a.menu.length > 0 ? <MenuAcciones titulo={fila.nroSalida} acciones={a.menu} deshabilitado={a.deshabilitado} /> : null}
+                        ) : (
+                            <Link to={verSalida} className="inline-flex h-8 items-center whitespace-nowrap rounded-full border border-indigo px-3.5 text-body-sm font-bold text-indigo hover:bg-indigo-claro">
+                                Ver salida
+                            </Link>
+                        )}
+                        {menu.length > 0 ? <MenuAcciones titulo={fila.nroSalida} acciones={menu} deshabilitado={a.deshabilitado} /> : null}
                     </div>
                 );
             },
