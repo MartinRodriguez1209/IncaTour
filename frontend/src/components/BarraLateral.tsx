@@ -4,7 +4,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import DialogoConfirmacion from "./DialogoConfirmacion";
 import { IconoSalir } from "../pages/guia/IconosGuia";
 import { cerrarSesion } from "../services/autenticacionService";
-import logoIncaTour from "../assets/logo-incatour.png";
+import { Mountain } from "lucide-react";
 import { criticosEnCurso, useIncidentes } from "../services/guiaService";
 import { useSalidas } from "../services/salidaService";
 import { obtenerUsuario } from "../services/sesionService";
@@ -250,19 +250,21 @@ type ElementoNavegacion = {
     etiqueta: string;
     icono: ReactNode;
     ruta: string;
+    /** Lo de todos los días arriba; lo de consulta y configuración, debajo de la línea */
+    secundario?: boolean;
 };
 
 const elementosNavegacion: ElementoNavegacion[] = [
-    { etiqueta: "Inicio", icono: <IconoInicio />, ruta: "/" },
-    { etiqueta: "Circuitos", icono: <IconoCircuitos />, ruta: "/gestion/circuitos" },
-    { etiqueta: "Paquetes turísticos", icono: <IconoPaquetes />, ruta: "/gestion/paquetes" },
-    { etiqueta: "Proveedores", icono: <IconoProveedores />, ruta: "/gestion/proveedores" },
+    { etiqueta: "Hoy", icono: <IconoInicio />, ruta: "/" },
     { etiqueta: "Salidas", icono: <IconoSalidas />, ruta: "/gestion/salidas" },
     { etiqueta: "Reservas y pagos", icono: <IconoReservas />, ruta: "/gestion/reservas" },
     { etiqueta: "Solicitudes de alojamiento", icono: <IconoProveedores />, ruta: "/gestion/solicitudes" },
-    { etiqueta: "Reportes", icono: <IconoReportes />, ruta: "/gestion/reportes" },
-    { etiqueta: "Personal", icono: <IconoPersonal />, ruta: "/gestion/personal" },
-    { etiqueta: "Reseñas y evaluaciones", icono: <IconoResenias />, ruta: "/gestion/evaluaciones" },
+    { etiqueta: "Paquetes turísticos", icono: <IconoPaquetes />, ruta: "/gestion/paquetes" },
+    { etiqueta: "Circuitos", icono: <IconoCircuitos />, ruta: "/gestion/circuitos" },
+    { etiqueta: "Proveedores", icono: <IconoProveedores />, ruta: "/gestion/proveedores", secundario: true },
+    { etiqueta: "Personal", icono: <IconoPersonal />, ruta: "/gestion/personal", secundario: true },
+    { etiqueta: "Reportes", icono: <IconoReportes />, ruta: "/gestion/reportes", secundario: true },
+    { etiqueta: "Reseñas y evaluaciones", icono: <IconoResenias />, ruta: "/gestion/evaluaciones", secundario: true },
 ];
 
 // Lo que pide atención, con las mismas consultas del Inicio: react-query las comparte y no se piden dos veces
@@ -320,25 +322,25 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
         });
     }
 
-    const claseElemento = (estaActivo: boolean) =>
+    const claseElemento = (estaActivo: boolean, secundario?: boolean) =>
         `flex w-full items-center ${
-            colapsada ? "justify-center px-2 py-2" : "gap-3 px-3.5 py-2"
-        } rounded-xl text-sm font-semibold transition-all max-md:px-2.5 max-md:py-2 ${
+            colapsada ? "justify-center px-2 py-2.5" : "gap-3 px-3.5 py-2.5"
+        } rounded-xl transition-colors max-md:px-2.5 max-md:py-2 ${secundario ? "text-body-sm" : "text-body-md"} ${
             estaActivo
-                ? "bg-[#16d6dc] text-[#075274] shadow-sm"
-                : "text-white/90 hover:bg-white/15 hover:text-white"
+                ? "bg-white/15 font-bold text-white md:shadow-[inset_3px_0_0_var(--color-qolle)]"
+                : `${secundario ? "text-indigo-claro/85" : "text-indigo-claro"} hover:bg-white/10 hover:text-white`
         }`;
 
     return (
         <aside
             aria-label="Navegación administrativa"
-            className={`flex shrink-0 flex-col bg-[#1b9fc7] text-white shadow-md transition-all duration-300 md:sticky md:top-0 md:h-screen md:overflow-y-auto max-md:w-full max-md:flex-row max-md:items-center max-md:justify-between max-md:p-3 ${
-                colapsada ? "md:w-20 md:px-3.5 md:py-4" : "md:w-64 md:px-5 md:py-4"
+            className={`flex shrink-0 flex-col bg-indigo text-white transition-all duration-300 md:sticky md:top-0 md:h-screen md:overflow-y-auto max-md:w-full max-md:flex-row max-md:items-center max-md:justify-between max-md:p-3 ${
+                colapsada ? "md:w-20 md:px-3.5 md:py-5" : "md:w-62 md:px-5 md:py-5"
             }`}
         >
             {/* CABECERA CON LOGO Y TOGGLE COLAPSAR ESTILO GMAIL */}
             <div
-                className={`flex shrink-0 items-center border-b border-white/30 pb-3 max-md:border-none max-md:pb-0 ${
+                className={`flex shrink-0 items-center pb-3 max-md:pb-0 ${
                     colapsada ? "flex-col justify-center gap-1.5" : "justify-between"
                 }`}
             >
@@ -347,29 +349,20 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
                     className="flex items-center gap-3"
                     title="IncaTour - Inicio de gestión"
                 >
-                    <div className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-sm transition hover:scale-105">
-                        <img
-                            src={logoIncaTour}
-                            alt="Logo IncaTour"
-                            className="size-full object-contain"
-                        />
+                    <div className="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 text-qolle">
+                        <Mountain size={20} aria-hidden="true" />
                     </div>
                     {!colapsada && (
-                        <div className="max-md:hidden">
-                            <h2 className="text-xl font-bold leading-none text-white">
-                                IncaTour
-                            </h2>
-                            <p className="mt-1 text-xs text-cyan-100 max-sm:hidden">
-                                Panel de Gestión
-                            </p>
-                        </div>
+                        <span className="font-display text-headline-md font-extrabold tracking-tight text-white max-md:hidden">
+                            IncaTour
+                        </span>
                     )}
                 </Link>
 
                 <button
                     type="button"
                     onClick={toggleColapsada}
-                    className="hidden rounded-lg p-2 text-white/90 transition hover:bg-white/20 hover:text-white md:inline-flex cursor-pointer"
+                    className="hidden cursor-pointer rounded-lg p-2 text-indigo-claro transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
                     title={colapsada ? "Expandir menú lateral" : "Colapsar menú lateral"}
                     aria-label={colapsada ? "Expandir menú lateral" : "Colapsar menú lateral"}
                 >
@@ -383,11 +376,12 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
                 className="mt-4 flex-1 md:min-h-0 md:overflow-y-auto max-md:mt-0 max-md:ml-3 max-md:flex max-md:min-w-0 max-md:overflow-x-auto"
             >
                 <ul className="flex flex-col gap-1 max-md:flex-row max-md:gap-1">
-                    {elementosNavegacion.map((elemento) => {
+                    {elementosNavegacion.map((elemento, i) => {
+                        const primeroSecundario = elemento.secundario && !elementosNavegacion[i - 1]?.secundario;
                         const aviso = avisos[elemento.ruta] ?? 0;
                         const etiqueta = aviso > 0 ? `${elemento.etiqueta} (${aviso} ${aviso === 1 ? "pendiente" : "pendientes"})` : elemento.etiqueta;
                         return (
-                        <li key={elemento.etiqueta}>
+                        <li key={elemento.etiqueta} className={primeroSecundario ? "md:mt-4 md:border-t md:border-white/15 md:pt-4" : undefined}>
                             <NavLink
                                 to={elemento.ruta}
                                 end={elemento.ruta === "/"}
@@ -396,10 +390,11 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
                                 className={({ isActive }) => {
                                     const estaActivo =
                                         isActive || elemento.etiqueta === seccionActiva;
-                                    return `relative ${claseElemento(estaActivo)}`;
+                                    return `relative ${claseElemento(estaActivo, elemento.secundario)}`;
                                 }}
                             >
-                                <span className="shrink-0">{elemento.icono}</span>
+                                {/* Expandida va solo el texto, como en el diseño; colapsada y en el celular, el ícono */}
+                                <span className={`shrink-0 ${colapsada ? "" : "md:hidden"}`}>{elemento.icono}</span>
                                 {!colapsada && (
                                     // min-w-0 + flex-1: las etiquetas largas pasan a dos líneas en vez de empujar el contador afuera
                                     <span className="max-md:hidden min-w-0 flex-1 leading-tight">
@@ -410,10 +405,10 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
                                 {aviso > 0 ? (
                                     <span
                                         aria-hidden="true"
-                                        className={`shrink-0 rounded-full bg-rose-600 font-bold text-white ${
+                                        className={`cifra shrink-0 rounded-full bg-qolle font-extrabold text-indigo ${
                                             colapsada
                                                 ? "absolute right-1.5 top-1.5 size-2.5"
-                                                : "ml-auto min-w-5 px-1.5 text-center text-xs leading-5 max-md:absolute max-md:right-0.5 max-md:top-0.5 max-md:size-2.5 max-md:min-w-0 max-md:p-0 max-md:text-[0px]"
+                                                : "ml-auto min-w-6 px-2 text-center text-body-sm leading-6 max-md:absolute max-md:right-0.5 max-md:top-0.5 max-md:size-2.5 max-md:min-w-0 max-md:p-0 max-md:text-[0px]"
                                         }`}
                                     >
                                         {colapsada ? null : aviso}
@@ -427,12 +422,12 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
             </nav>
 
             {/* ACCESO A TIENDA COMO CLIENTE */}
-            <div className="mt-auto shrink-0 border-t border-white/30 pt-2.5 max-md:hidden">
+            <div className="mt-auto shrink-0 border-t border-white/15 pt-3 max-md:hidden">
                 <NavLink
                     to="/catalogo?vista=admin"
                     className={`flex items-center ${
                         colapsada ? "justify-center p-2" : "justify-between px-3 py-2"
-                    } rounded-xl bg-white/15 text-xs font-semibold text-white transition hover:bg-white/25`}
+                    } rounded-xl text-body-sm text-indigo-claro transition-colors hover:bg-white/10 hover:text-white`}
                     title="Ver tienda como cliente (Vista previa)"
                 >
                     <span className="flex items-center gap-2">
@@ -444,7 +439,7 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
             </div>
 
             {/* USUARIO LOGUEADO */}
-            <div className="mt-2.5 shrink-0 border-t border-white/30 pt-2.5 text-xs max-md:border-none max-md:pt-0">
+            <div className="mt-3 shrink-0 border-t border-white/15 pt-3 text-body-sm max-md:border-none max-md:pt-0">
                 {!colapsada ? (
                     <div className="max-md:hidden">
                         
@@ -453,7 +448,7 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
                                 ? `${usuario.nombre} ${usuario.apellido}`
                                 : "Administrador/a"}
                         </p>
-                        <p className="text-cyan-100/80 text-xs truncate">
+                        <p className="truncate text-indigo-claro/80">
                             {usuario?.email ?? "Perfil Administrador"}
                         </p>
                     </div>
@@ -462,7 +457,7 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
                         className="flex justify-center"
                         title={`Administrador: ${usuario ? `${usuario.nombre} ${usuario.apellido}` : "Admin"}`}
                     >
-                        <div className="grid size-8 place-items-center rounded-lg bg-white/20 text-xs font-bold text-white">
+                        <div className="grid size-8 place-items-center rounded-full bg-white/15 text-body-sm font-bold text-white">
                             {iniciales}
                         </div>
                     </div>
@@ -471,7 +466,7 @@ function BarraLateral({ seccionActiva }: BarraLateralProps) {
                 <button
                     type="button"
                     onClick={() => setModalSalirAbierto(true)}
-                    className={`mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 text-xs font-bold text-white transition hover:bg-white/20 max-md:mt-0 max-md:w-auto max-md:px-3 max-md:py-2 ${
+                    className={`mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/30 text-body-sm font-bold text-white transition-colors hover:bg-white/10 max-md:mt-0 max-md:w-auto max-md:px-3 max-md:py-2 ${
                         colapsada ? "py-2.5" : "px-3 py-2"
                     }`}
                     title="Cerrar sesión"

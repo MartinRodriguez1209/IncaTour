@@ -177,7 +177,8 @@ function SalidasPage() {
     const [searchParams, setSearchParams] = useSearchParams();
 
     // Estados para la creación de salidas (CU-36)
-    const [formularioAbierto, setFormularioAbierto] = useState(false);
+    // Hoy enlaza acá con ?nueva=1, ?vista=calendario|alertas|confirmar y ?buscar=SAL-...
+    const [formularioAbierto, setFormularioAbierto] = useState(() => searchParams.get("nueva") === "1");
     // Punto 6: pasajeros de la salida (modal con búsqueda y manifiesto)
     const [idSalidaPasajeros, setIdSalidaPasajeros] = useState<number | null>(null);
     const [errorCreacion, setErrorCreacion] = useState("");
@@ -733,10 +734,13 @@ function SalidasPage() {
     const [filtroDesde, setFiltroDesde] = useState<string>("");
     const [filtroHasta, setFiltroHasta] = useState<string>("");
     const [filtroGuia, setFiltroGuia] = useState<number | "">("");
-    const [vista, setVista] = useState<VistaSalidas>("vigentes");
-    const [busqueda, setBusqueda] = useState("");
+    const [vista, setVista] = useState<VistaSalidas>(() => {
+        const desdeUrl = searchParams.get("vista");
+        return desdeUrl === "alertas" || desdeUrl === "confirmar" ? desdeUrl : "vigentes";
+    });
+    const [busqueda, setBusqueda] = useState(() => searchParams.get("buscar") ?? "");
     const [paginaActual, setPaginaActual] = useState(1);
-    const [verCalendario, setVerCalendario] = useState(false);
+    const [verCalendario, setVerCalendario] = useState(() => searchParams.get("vista") === "calendario");
 
     // Opciones para los selectores de filtros
     // FE-50: los filtros también ofrecen circuitos y paquetes dados de baja; para crear salidas, solo los activos

@@ -13,11 +13,21 @@ function LayoutGestion({ seccion, children }: LayoutGestionProps) {
         document.title = `${seccion} · Gestión IncaTour`;
     }, [seccion]);
 
+    // La paleta nueva va en el body para que también la tomen los menús que se abren en un portal
+    useEffect(() => {
+        document.body.classList.add("tema-admin");
+        return () => document.body.classList.remove("tema-admin");
+    }, []);
+
     return (
-        <div className="flex min-h-screen flex-col bg-fondo md:flex-row">
+        <div className="flex min-h-screen flex-col bg-algodon text-indigo md:flex-row">
             <BarraLateral seccionActiva={seccion} />
             <div className="flex min-w-0 flex-1 flex-col">
-                <main className="p-8"><LimiteDeError><Suspense fallback={<EstadoListado estado="cargando" />}>{children}</Suspense></LimiteDeError></main>
+                <main className="p-6 md:p-10">
+                    <LimiteDeError>
+                        <Suspense fallback={<EstadoListado estado="cargando" />}>{children}</Suspense>
+                    </LimiteDeError>
+                </main>
             </div>
         </div>
     );
