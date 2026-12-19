@@ -107,6 +107,11 @@
         border-color: var(--color-linea);
     }
 
+    /* Mismo alto para todos los campos de una línea */
+    .tema-admin :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select) {
+        min-height: 2.75rem;
+    }
+
     /* Títulos de página y de sección en Alegreya, como en Stitch */
     .tema-admin :is(h1, h2) {
         font-family: var(--font-display);

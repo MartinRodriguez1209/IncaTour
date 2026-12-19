@@ -288,6 +288,7 @@ function SalidasPage() {
 
     function abrirFormulario() {
         setFormularioAbierto(true);
+        window.scrollTo({ top: 0 });
         setSalidaParaAsignar(null);
         setSalidaParaReemplazar(null);
         setSalidaParaModificarLogistica(null);
@@ -310,6 +311,13 @@ function SalidasPage() {
 
     function cerrarFormulario() {
         setFormularioAbierto(false);
+        // Si vino de Hoy con ?nueva=1, se saca para que recargar no lo vuelva a abrir
+        if (searchParams.has("nueva")) {
+            setSearchParams((p) => {
+                p.delete("nueva");
+                return p;
+            }, { replace: true });
+        }
         setErrorCreacion("");
         setErrorDetalleEquipo(null);
     }
@@ -1519,6 +1527,22 @@ function SalidasPage() {
                     onModificarLogistica={() => salidaFicha && abrirModificarLogistica(salidaFicha)}
                     onReemplazarPersonal={() => salidaFicha && abrirReemplazo(salidaFicha)}
                 />
+            ) : formularioAbierto ? (
+                // Rediseño: el alta es una página, con los pasos arriba y el resumen al costado
+                <FormularioCrearSalida
+                    enPagina
+                    paquetes={paquetes}
+                    creando={crearSalidaMutation.isPending}
+                    errorServidor={errorCreacion || undefined}
+                    errorDetalleEquipo={errorDetalleEquipo}
+                    errorEsAutoridad={
+                        Boolean(errorCreacion) &&
+                        crearSalidaMutation.error instanceof ErrorApi &&
+                        crearSalidaMutation.error.estado === 503
+                    }
+                    alConfirmarCreacion={manejarConfirmarCreacion}
+                    alCancelar={cerrarFormulario}
+                />
             ) : (
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
@@ -1622,28 +1646,6 @@ function SalidasPage() {
             ) : null}
 
 
-            {formularioAbierto ? (
-                <Modal
-                    onCerrar={cerrarFormulario}
-                    bloqueado={crearSalidaMutation.isPending}
-                    tamano="xl"
-                    etiqueta="Nueva salida planificada"
-                >
-                    <FormularioCrearSalida
-                        paquetes={paquetes}
-                        creando={crearSalidaMutation.isPending}
-                        errorServidor={errorCreacion || undefined}
-                        errorDetalleEquipo={errorDetalleEquipo}
-                        errorEsAutoridad={
-                            Boolean(errorCreacion) &&
-                            crearSalidaMutation.error instanceof ErrorApi &&
-                            crearSalidaMutation.error.estado === 503
-                        }
-                        alConfirmarCreacion={manejarConfirmarCreacion}
-                        alCancelar={cerrarFormulario}
-                    />
-                </Modal>
-            ) : null}
 
             {mensajeSalidaYaAsignada ? (
                 <Alerta tipo="informacion" titulo="Salida ya asignada">
@@ -2250,7 +2252,7 @@ function SalidasPage() {
                 </Alerta>
             ) : null}
 
-            {idFicha ? null : (
+            {idFicha || formularioAbierto ? null : (
             <>
             {/* 4 TARJETAS KPI CLICABLES (ordenan alertas y contadores sin ruido visual) */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

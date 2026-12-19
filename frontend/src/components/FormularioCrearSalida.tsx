@@ -52,13 +52,15 @@ export type FormularioCrearSalidaProps = {
     errorEsAutoridad?: boolean;
     alConfirmarCreacion: (datos: DatosCrearSalida) => void;
     alCancelar: () => void;
+    /** Rediseño: el alta va como página (sin modal), con migas y resumen al costado */
+    enPagina?: boolean;
 };
 
 const PASOS_CREAR_SALIDA: DefinicionPaso[] = [
-    { titulo: "Paquete y fechas" },
-    { titulo: "Hotel y transporte" },
-    { titulo: "Guías y porteadores" },
-    { titulo: "Revisión" },
+    { titulo: "Paquete y fechas", descripcion: "¿Qué paquete, cuándo y para cuántos?" },
+    { titulo: "Hotel y transporte", descripcion: "¿Dónde duermen y cómo viajan?" },
+    { titulo: "Guías y porteadores", descripcion: "¿Quién acompaña al grupo?" },
+    { titulo: "Revisión", descripcion: "Revisá y publicá la salida" },
 ];
 
 const CODIGOS_DIA_UTC: DiaSemanaCodigo[] = ["D", "L", "M", "X", "J", "V", "S"];
@@ -120,6 +122,7 @@ function FormularioCrearSalida({
     errorEsAutoridad = false,
     alConfirmarCreacion,
     alCancelar,
+    enPagina = false,
 }: FormularioCrearSalidaProps) {
     const idForm = useId();
     const [pasoActual, setPasoActual] = useState(0);
@@ -550,9 +553,85 @@ function FormularioCrearSalida({
         equipoBloqueante.length === 0 &&
         idtransporteSeleccionado !== null;
 
+    // Rediseño: lo elegido en cada paso y el resumen que acompaña al formulario
+    const nombrePaquete = paquetes.find((p) => p.idpaquete === Number(valorIdPaquete))?.nombrePaquete;
+    const textoFechas = valorFechaInicio
+        ? opciones
+            ? formatearRangoFechasUtc(valorFechaInicio, opciones.fechaFin)
+            : `Sale el ${formatearFechaUtcCorta(valorFechaInicio)}`
+        : undefined;
+    const textoHotel = !opciones
+        ? undefined
+        : plazasNecesarias === 0
+          ? "Sin noches de hotel"
+          : `${Math.min(plazasCubiertasBloqueo, plazasNecesarias)} de ${plazasNecesarias} con cupo${algunHotelASolicitud ? " y el resto a solicitud" : ""}`;
+    const resumenPasos = [
+        nombrePaquete && textoFechas ? `${nombrePaquete}, ${textoFechas}, ${valorTamanoMaximo} lugares` : undefined,
+        opciones ? [transporteElegido?.nombreServicio, textoHotel].filter(Boolean).join(" · ") : undefined,
+        opciones ? `${guiasSeleccionadosIds.length} ${guiasSeleccionadosIds.length === 1 ? "guía" : "guías"} y ${porteadoresSeleccionadosIds.length} porteadores` : undefined,
+    ];
+    const filaResumen = (dt: string, dd: string | undefined, tono = "text-indigo") => (
+        <div className="flex items-baseline justify-between gap-4 py-2">
+            <dt className="text-body-sm text-indigo-2">{dt}</dt>
+            <dd className={`cifra text-right text-body-md font-bold ${tono}`}>{dd ?? "—"}</dd>
+        </div>
+    );
+    const resumen = enPagina ? (
+        <div className="space-y-4 rounded-2xl border border-linea bg-white p-6">
+            <div>
+                <p className="text-label-sm font-bold uppercase text-indigo-2">Se actualiza mientras elegís</p>
+                <h2 className="text-headline-sm font-bold text-indigo">Resumen de la salida</h2>
+            </div>
+            <dl className="divide-y divide-linea">
+                {filaResumen("Paquete", nombrePaquete)}
+                {filaResumen("Fechas", textoFechas)}
+                {filaResumen(
+                    "Temporada y precio",
+                    opciones?.tarifa
+                        ? `${opciones.tarifa.temporada} · USD ${precioFinal}`
+                        : tarifaDeLaFecha
+                          ? `${tarifaDeLaFecha.temporada?.nombre ?? ""} · USD ${tarifaDeLaFecha.monto}`
+                          : undefined,
+                )}
+                {filaResumen("Fin de la venta", ultimoDiaVentaIso ? `${formatearFechaUtcCorta(ultimoDiaVentaIso)}, ${diasCierreVenta} días antes` : undefined, ventaNaceCerrada ? "text-critico" : "text-indigo")}
+            </dl>
+            <dl className="divide-y divide-linea border-t border-linea pt-2">
+                {filaResumen("Lugares a la venta", valorTamanoMaximo ? String(valorTamanoMaximo) : undefined)}
+                {filaResumen(
+                    "Guías y porteadores",
+                    opciones ? `${guiasSeleccionadosIds.length || opciones.dotacion.guias} + ${porteadoresSeleccionadosIds.length || opciones.dotacion.porteadores}` : undefined,
+                )}
+                {filaResumen("Hotel", textoHotel, opciones && plazasNecesarias > 0 && !plazasCubiertasOk ? "text-riesgo" : "text-indigo")}
+                {filaResumen("Transporte", transporteElegido?.nombreServicio)}
+                {filaResumen(
+                    "Cupo de la autoridad",
+                    !opciones
+                        ? undefined
+                        : opciones.requierePermiso === false
+                          ? "No requiere"
+                          : opciones.cupoAutoridad
+                            ? `${opciones.cupoAutoridad.lugaresDisponibles} lugares libres`
+                            : "Se verifica al confirmar",
+                    cupoAutoridadInsuficiente ? "text-critico" : "text-indigo",
+                )}
+                {filaResumen(
+                    "Equipo",
+                    !opciones
+                        ? undefined
+                        : equipoBloqueante.length > 0
+                          ? `Falta ${equipoBloqueante.map((e) => e.nombreServicio).join(", ")}`
+                          : equipoEnRiesgo.length > 0
+                            ? "Justo si se vende completa"
+                            : "Alcanza",
+                    equipoBloqueante.length > 0 ? "text-critico" : equipoEnRiesgo.length > 0 ? "text-espera" : "text-chilca",
+                )}
+            </dl>
+        </div>
+    ) : undefined;
+
     return (
         <form
-            className="p-6"
+            className={enPagina ? "" : "p-6"}
             onSubmit={(e) => {
                 e.preventDefault();
                 if (pasoActual === PASOS_CREAR_SALIDA.length - 1) {
@@ -587,6 +666,18 @@ function FormularioCrearSalida({
                 deshabilitarGuardar={!puedeConfirmarFinal}
                 errorPaso={errorPaso || undefined}
                 errorServidor={errorServidor || undefined}
+                resumen={resumen}
+                resumenPasos={resumenPasos}
+                migas={
+                    enPagina ? (
+                        <>
+                            <button type="button" onClick={alCancelar} className="cursor-pointer font-bold text-indigo underline underline-offset-4">
+                                Salidas
+                            </button>{" "}
+                            / Nueva salida{nombrePaquete ? ` de ${nombrePaquete}` : ""}
+                        </>
+                    ) : undefined
+                }
             >
                 {/* PASO 1: Paquete y fechas */}
                 {pasoActual === 0 ? (
