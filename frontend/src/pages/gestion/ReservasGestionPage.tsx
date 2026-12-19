@@ -255,7 +255,7 @@ function ReservasGestionPage() {
                                             {r.paquete.nombrePaquete}
                                             <span className="block whitespace-nowrap text-body-sm text-indigo-2">
                                                 {rangoSalida(r.salida.fechaInicio, r.salida.fechaFin)} ·{" "}
-                                                <Link to={`/gestion/salidas?buscar=${encodeURIComponent(r.salida.nroSalida)}`} className="hover:underline">
+                                                <Link to={`/gestion/salidas/${r.salida.idsalida}`} className="hover:underline">
                                                     {r.salida.nroSalida}
                                                 </Link>
                                             </span>

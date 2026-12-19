@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Alerta from "../../components/Alerta";
 import Boton, { BotonFila } from "../../components/Boton";
@@ -18,6 +18,7 @@ import FormularioReemplazarPersonal from "../../components/FormularioReemplazarP
 import FormularioModificarLogistica from "../../components/FormularioModificarLogistica";
 import ModalCancelarSalida from "../../components/ModalCancelarSalida";
 import CalendarioSalidas from "../../components/CalendarioSalidas";
+import FichaSalida from "../../components/FichaSalida";
 import ModalDevolucionEquipamiento from "../../components/ModalDevolucionEquipamiento";
 import { ErrorApi } from "../../services/clienteApi";
 import { useCircuitos } from "../../services/circuitoService";
@@ -765,7 +766,13 @@ function SalidasPage() {
     };
 
     // Mantiene estables los contadores KPI cuando se aplican filtros en la tabla
-    const { data: todasLasSalidas = [] } = useSalidas();
+    const { data: todasLasSalidas = [], isPending: cargandoTodas } = useSalidas();
+    // Ficha de una salida (/gestion/salidas/:idsalida): la misma página, con todos sus paneles y modales
+    const { idsalida: idFichaTexto } = useParams();
+    const idFicha = Number(idFichaTexto) || null;
+    const salidaFicha = idFicha ? todasLasSalidas.find((s) => s.idsalida === idFicha) : undefined;
+    const cargandoFicha = Boolean(idFicha) && cargandoTodas;
+    const navegar = useNavigate();
     const {
         data: salidas = [],
         isPending,
@@ -881,6 +888,215 @@ function SalidasPage() {
         paginaValida * ELEMENTOS_POR_PAGINA,
     );
     const sinResultados = estadoListado === "exito" && salidasVisibles.length === 0;
+
+    // Qué se puede hacer con una salida: la acción pendiente (una sola, destacada) y el resto en el menú.
+    // Lo usan la fila de la tabla y la ficha de la salida.
+    function accionesDe(fila: Salida) {
+        // FE-44: una salida cancelada ya no tiene solicitudes para gestionar
+        const tieneSolicitudes =
+            fila.estado !== "CANCELADA" &&
+            ((solicitudesPorSalida.get(fila.idsalida) ?? 0) > 0 ||
+                fila.alertas?.includes("SOLICITUD_PENDIENTE"));
+        const esFinalizada = fila.estado === "FINALIZADA";
+
+        // CU-40: Confirmar salida (revisar en cualquier momento mientras esté PUBLICADA, confirmar tras el corte)
+        const fechaFutura = fila.fechaInicio.slice(0, 10) > fechaLocalHoy();
+        const cantPersonal =
+            typeof fila.cantidadPersonal === "number"
+                ? fila.cantidadPersonal
+                : Array.isArray(fila.personalAsignado)
+                ? fila.personalAsignado.length
+                : 0;
+        const sinPersonal = cantPersonal === 0;
+        const tieneAdvertenciaPendiente =
+            resultadoAsignacion?.advertencia !== undefined &&
+            resultadoAsignacion?.idsalida === fila.idsalida;
+
+        const esPublicadaFutura =
+            esAdmin &&
+            fila.estado === "PUBLICADA" &&
+            fechaFutura &&
+            !tieneAdvertenciaPendiente;
+
+        const ventaCerradaConPasajeros =
+            esPublicadaFutura &&
+            (fila.puedeConfirmar === true || fila.ventaAbierta === false) &&
+            fila.pasajerosConfirmados > 0;
+        const tieneBloqueoConfirmacion =
+            tieneSolicitudes ||
+            Boolean(fila.alertas?.includes("FALTA_RECURSO")) ||
+            Boolean(fila.alertas?.includes("PERSONAL_NO_APTO"));
+        const listaParaEmitirPermisos =
+            ventaCerradaConPasajeros && !tieneBloqueoConfirmacion;
+        const faltaResolverParaConfirmar =
+            esPublicadaFutura && !listaParaEmitirPermisos;
+
+        const tieneSobrantesPendientes = (fila.lugaresPorLiberar ?? 0) > 0;
+        const puedeLiberarSobrantes =
+            esAdmin && fila.estado === "CERRADA" && tieneSobrantesPendientes;
+
+        // CU-38: Reemplazar personal
+        const estadoReemplazable =
+            fila.estado === "PUBLICADA" || fila.estado === "CERRADA";
+        const puedeReemplazarPersonal =
+            esAdmin &&
+            estadoReemplazable &&
+            fechaFutura &&
+            !sinPersonal;
+
+        // CU-39: Modificar logística (también en PUBLICADA — §9.2)
+        const puedeModificarLogistica =
+            esAdmin &&
+            (fila.estado === "PUBLICADA" || fila.estado === "CERRADA") &&
+            fechaFutura;
+
+        // CU-37: Cancelar salida
+        const estadoCancelable =
+            fila.estado === "PUBLICADA" ||
+            fila.estado === "CERRADA";
+        // Se cancela mientras el guía no la inició, aunque haya pasado la fecha
+        const puedeCancelarSalida = esAdmin && estadoCancelable;
+        // Pasó la fecha y nadie la confirmó ni la inició: lo único que queda es cancelarla
+        const vencidaSinIniciar = puedeCancelarSalida && fila.fechaInicio.slice(0, 10) < fechaLocalHoy();
+
+        // Salida ya cancelada con bloqueo pendiente de liberación ante la autoridad (por 503 previo)
+        const tieneBloqueoCanceladaPendiente =
+            esAdmin &&
+            fila.estado === "CANCELADA" &&
+            Boolean(fila.idbloqueo);
+
+        // CU-41: Devolver equipamiento
+        const yaConcluyo =
+            esFinalizada || fila.fechaFin.slice(0, 10) <= fechaLocalHoy();
+        const tieneEquipamiento = fila.tieneEquipamientoAsignado !== false;
+        const equipamientoDevuelto = fila.equipamientoDevuelto === true;
+        const puedeDevolverEquipamiento =
+            esAdmin &&
+            fila.estado !== "CANCELADA" &&
+            yaConcluyo &&
+            tieneEquipamiento &&
+            !equipamientoDevuelto;
+        const mostrarEquipoDevuelto =
+            fila.estado !== "CANCELADA" &&
+            yaConcluyo &&
+            equipamientoDevuelto;
+
+        const tienePasajeros = (fila.pasajerosConfirmados ?? 0) > 0;
+        if (
+            !tienePasajeros &&
+            !tieneSolicitudes &&
+            !esFinalizada &&
+            !listaParaEmitirPermisos &&
+            !faltaResolverParaConfirmar &&
+            !puedeLiberarSobrantes &&
+            !puedeReemplazarPersonal &&
+            !puedeModificarLogistica &&
+            !puedeCancelarSalida &&
+            !tieneBloqueoCanceladaPendiente &&
+            !puedeDevolverEquipamiento &&
+            !mostrarEquipoDevuelto
+        ) {
+            return null;
+        }
+
+        const estaLiberandoEstaSalida =
+            liberarSobrantesMutation.isPending && idSalidaLiberando === fila.idsalida;
+
+        const algunaMutacionPendiente =
+            confirmarAsignacionMutation.isPending ||
+            liberarSobrantesMutation.isPending ||
+            confirmarReemplazoMutation.isPending ||
+            modificarLogisticaMutation.isPending ||
+            cancelarSalidaMutation.isPending;
+
+        // Menú desplegable "Editar": agrupa logística, personal, solicitudes y cancelación
+        const accionesEditar: AccionMenu[] = [];
+
+        if (tienePasajeros) {
+            accionesEditar.push({
+                tipo: "boton",
+                id: "pasajeros",
+                etiqueta: "Pasajeros y manifiesto",
+                onClick: () => setIdSalidaPasajeros(fila.idsalida),
+            });
+        }
+
+        if (puedeModificarLogistica) {
+            accionesEditar.push({
+                tipo: "boton",
+                id: "modificar-logistica",
+                etiqueta: "Modificar logística",
+                deshabilitado: algunaMutacionPendiente,
+                onClick: () => abrirModificarLogistica(fila),
+            });
+        }
+        if (puedeReemplazarPersonal) {
+            accionesEditar.push({
+                tipo: "boton",
+                id: "reemplazar-personal",
+                etiqueta: "Reemplazar personal",
+                deshabilitado: algunaMutacionPendiente,
+                onClick: () => abrirReemplazo(fila),
+            });
+        }
+        if (tieneSolicitudes) {
+            accionesEditar.push({
+                tipo: "enlace",
+                id: "solicitudes",
+                etiqueta: "Ver solicitudes",
+                to: `/gestion/solicitudes?salida=${fila.nroSalida}`,
+            });
+        }
+        if (esFinalizada) {
+            accionesEditar.push({
+                tipo: "enlace",
+                id: "evaluar",
+                etiqueta: "Evaluar salida",
+                to: "/gestion/evaluaciones",
+            });
+        }
+        if (puedeCancelarSalida) {
+            accionesEditar.push({
+                tipo: "boton",
+                id: "cancelar-salida",
+                etiqueta: "Cancelar salida",
+                tono: "peligro",
+                deshabilitado: algunaMutacionPendiente,
+                onClick: () => abrirCancelarSalida(fila),
+            });
+        }
+
+        const principal: { etiqueta: string; ariaLabel: string; onClick: () => void; tono: "destacado" | "bloqueado" | "normal" } | null =
+            vencidaSinIniciar
+                ? { etiqueta: "Cancelar salida", ariaLabel: `Cancelar la salida vencida ${fila.nroSalida}`, onClick: () => abrirCancelarSalida(fila), tono: "bloqueado" }
+                : listaParaEmitirPermisos
+                  ? { etiqueta: "Confirmar salida", ariaLabel: `Confirmar salida ${fila.nroSalida}`, onClick: () => abrirAsignacion(fila), tono: "destacado" }
+                  : faltaResolverParaConfirmar
+                    ? {
+                          etiqueta: ventaCerradaConPasajeros ? "Confirmar salida" : "Qué falta confirmar",
+                          ariaLabel: `Ver qué falta para confirmar la salida ${fila.nroSalida}`,
+                          onClick: () => abrirAsignacion(fila),
+                          tono: ventaCerradaConPasajeros ? "bloqueado" : "normal",
+                      }
+                    : puedeLiberarSobrantes
+                      ? {
+                            etiqueta: estaLiberandoEstaSalida ? "Liberando…" : "Liberar sobrantes",
+                            ariaLabel: `Liberar lugares sobrantes de la salida ${fila.nroSalida}`,
+                            onClick: () => manejarReintentarLiberacion(fila.idsalida, fila.nroSalida),
+                            tono: "destacado",
+                        }
+                      : tieneBloqueoCanceladaPendiente
+                        ? {
+                              etiqueta: cancelarSalidaMutation.isPending && idSalidaReintentandoCupos === fila.idsalida ? "Liberando…" : "Liberar cupos",
+                              ariaLabel: `Reintentar liberar cupos de la salida ${fila.nroSalida}`,
+                              onClick: () => manejarReintentarLiberacionCupos(fila.idsalida, fila.nroSalida),
+                              tono: "destacado",
+                          }
+                        : puedeDevolverEquipamiento
+                          ? { etiqueta: "Devolver equipo", ariaLabel: `Devolver equipamiento de la salida ${fila.nroSalida}`, onClick: () => abrirDevolucionEquipamiento(fila), tono: "destacado" }
+                          : null;
+        return { principal, menu: accionesEditar, deshabilitado: algunaMutacionPendiente, equipoDevuelto: mostrarEquipoDevuelto, puedeCancelarSalida, puedeModificarLogistica, puedeReemplazarPersonal, tieneSolicitudes };
+    }
 
     const columnas = [
         {
@@ -1263,251 +1479,27 @@ function SalidasPage() {
             clave: "idsalida" as const,
             titulo: "Acciones",
             renderizar: (fila: Salida) => {
-                // FE-44: una salida cancelada ya no tiene solicitudes para gestionar
-                const tieneSolicitudes =
-                    fila.estado !== "CANCELADA" &&
-                    ((solicitudesPorSalida.get(fila.idsalida) ?? 0) > 0 ||
-                        fila.alertas?.includes("SOLICITUD_PENDIENTE"));
-                const esFinalizada = fila.estado === "FINALIZADA";
-
-                // CU-40: Confirmar salida (revisar en cualquier momento mientras esté PUBLICADA, confirmar tras el corte)
-                const fechaFutura = fila.fechaInicio.slice(0, 10) > fechaLocalHoy();
-                const cantPersonal =
-                    typeof fila.cantidadPersonal === "number"
-                        ? fila.cantidadPersonal
-                        : Array.isArray(fila.personalAsignado)
-                        ? fila.personalAsignado.length
-                        : 0;
-                const sinPersonal = cantPersonal === 0;
-                const tieneAdvertenciaPendiente =
-                    resultadoAsignacion?.advertencia !== undefined &&
-                    resultadoAsignacion?.idsalida === fila.idsalida;
-
-                const esPublicadaFutura =
-                    esAdmin &&
-                    fila.estado === "PUBLICADA" &&
-                    fechaFutura &&
-                    !tieneAdvertenciaPendiente;
-
-                const ventaCerradaConPasajeros =
-                    esPublicadaFutura &&
-                    (fila.puedeConfirmar === true || fila.ventaAbierta === false) &&
-                    fila.pasajerosConfirmados > 0;
-                const tieneBloqueoConfirmacion =
-                    tieneSolicitudes ||
-                    Boolean(fila.alertas?.includes("FALTA_RECURSO")) ||
-                    Boolean(fila.alertas?.includes("PERSONAL_NO_APTO"));
-                const listaParaEmitirPermisos =
-                    ventaCerradaConPasajeros && !tieneBloqueoConfirmacion;
-                const faltaResolverParaConfirmar =
-                    esPublicadaFutura && !listaParaEmitirPermisos;
-
-                const tieneSobrantesPendientes = (fila.lugaresPorLiberar ?? 0) > 0;
-                const puedeLiberarSobrantes =
-                    esAdmin && fila.estado === "CERRADA" && tieneSobrantesPendientes;
-
-                // CU-38: Reemplazar personal
-                const estadoReemplazable =
-                    fila.estado === "PUBLICADA" || fila.estado === "CERRADA";
-                const puedeReemplazarPersonal =
-                    esAdmin &&
-                    estadoReemplazable &&
-                    fechaFutura &&
-                    !sinPersonal;
-
-                // CU-39: Modificar logística (también en PUBLICADA — §9.2)
-                const puedeModificarLogistica =
-                    esAdmin &&
-                    (fila.estado === "PUBLICADA" || fila.estado === "CERRADA") &&
-                    fechaFutura;
-
-                // CU-37: Cancelar salida
-                const estadoCancelable =
-                    fila.estado === "PUBLICADA" ||
-                    fila.estado === "CERRADA";
-                // Se cancela mientras el guía no la inició, aunque haya pasado la fecha
-                const puedeCancelarSalida = esAdmin && estadoCancelable;
-                // Pasó la fecha y nadie la confirmó ni la inició: lo único que queda es cancelarla
-                const vencidaSinIniciar = puedeCancelarSalida && fila.fechaInicio.slice(0, 10) < fechaLocalHoy();
-
-                // Salida ya cancelada con bloqueo pendiente de liberación ante la autoridad (por 503 previo)
-                const tieneBloqueoCanceladaPendiente =
-                    esAdmin &&
-                    fila.estado === "CANCELADA" &&
-                    Boolean(fila.idbloqueo);
-
-                // CU-41: Devolver equipamiento
-                const yaConcluyo =
-                    esFinalizada || fila.fechaFin.slice(0, 10) <= fechaLocalHoy();
-                const tieneEquipamiento = fila.tieneEquipamientoAsignado !== false;
-                const equipamientoDevuelto = fila.equipamientoDevuelto === true;
-                const puedeDevolverEquipamiento =
-                    esAdmin &&
-                    fila.estado !== "CANCELADA" &&
-                    yaConcluyo &&
-                    tieneEquipamiento &&
-                    !equipamientoDevuelto;
-                const mostrarEquipoDevuelto =
-                    fila.estado !== "CANCELADA" &&
-                    yaConcluyo &&
-                    equipamientoDevuelto;
-
-                const tienePasajeros = (fila.pasajerosConfirmados ?? 0) > 0;
-                if (
-                    !tienePasajeros &&
-                    !tieneSolicitudes &&
-                    !esFinalizada &&
-                    !listaParaEmitirPermisos &&
-                    !faltaResolverParaConfirmar &&
-                    !puedeLiberarSobrantes &&
-                    !puedeReemplazarPersonal &&
-                    !puedeModificarLogistica &&
-                    !puedeCancelarSalida &&
-                    !tieneBloqueoCanceladaPendiente &&
-                    !puedeDevolverEquipamiento &&
-                    !mostrarEquipoDevuelto
-                ) {
-                    return <span className="text-xs text-texto-suave">—</span>;
-                }
-
-                const estaLiberandoEstaSalida =
-                    liberarSobrantesMutation.isPending && idSalidaLiberando === fila.idsalida;
-
-                const algunaMutacionPendiente =
-                    confirmarAsignacionMutation.isPending ||
-                    liberarSobrantesMutation.isPending ||
-                    confirmarReemplazoMutation.isPending ||
-                    modificarLogisticaMutation.isPending ||
-                    cancelarSalidaMutation.isPending;
-
-                // Menú desplegable "Editar": agrupa logística, personal, solicitudes y cancelación
-                const accionesEditar: AccionMenu[] = [];
-
-                if (tienePasajeros) {
-                    accionesEditar.push({
-                        tipo: "boton",
-                        id: "pasajeros",
-                        etiqueta: "Pasajeros y manifiesto",
-                        onClick: () => setIdSalidaPasajeros(fila.idsalida),
-                    });
-                }
-
-                if (puedeModificarLogistica) {
-                    accionesEditar.push({
-                        tipo: "boton",
-                        id: "modificar-logistica",
-                        etiqueta: "Modificar logística",
-                        deshabilitado: algunaMutacionPendiente,
-                        onClick: () => abrirModificarLogistica(fila),
-                    });
-                }
-                if (puedeReemplazarPersonal) {
-                    accionesEditar.push({
-                        tipo: "boton",
-                        id: "reemplazar-personal",
-                        etiqueta: "Reemplazar personal",
-                        deshabilitado: algunaMutacionPendiente,
-                        onClick: () => abrirReemplazo(fila),
-                    });
-                }
-                if (tieneSolicitudes) {
-                    accionesEditar.push({
-                        tipo: "enlace",
-                        id: "solicitudes",
-                        etiqueta: "Ver solicitudes",
-                        to: `/gestion/solicitudes?salida=${fila.nroSalida}`,
-                    });
-                }
-                if (esFinalizada) {
-                    accionesEditar.push({
-                        tipo: "enlace",
-                        id: "evaluar",
-                        etiqueta: "Evaluar salida",
-                        to: "/gestion/evaluaciones",
-                    });
-                }
-                if (puedeCancelarSalida) {
-                    accionesEditar.push({
-                        tipo: "boton",
-                        id: "cancelar-salida",
-                        etiqueta: "Cancelar salida",
-                        tono: "peligro",
-                        deshabilitado: algunaMutacionPendiente,
-                        onClick: () => abrirCancelarSalida(fila),
-                    });
-                }
-
-                // Una acción visible (la pendiente, destacada) y el resto en el menú
+                const a = accionesDe(fila);
+                if (!a) return <span className="text-xs text-texto-suave">—</span>;
                 return (
                     <div className="flex items-center justify-end gap-1.5">
-                        {vencidaSinIniciar ? (
+                        <Link to={`/gestion/salidas/${fila.idsalida}`} className="whitespace-nowrap text-body-sm font-bold text-indigo underline underline-offset-4">
+                            Ver salida
+                        </Link>
+                        {a.principal ? (
                             <BotonFila
-                                bloqueado
-                                aria-label={`Cancelar la salida vencida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => abrirCancelarSalida(fila)}
+                                destacado={a.principal.tono === "destacado"}
+                                bloqueado={a.principal.tono === "bloqueado"}
+                                aria-label={a.principal.ariaLabel}
+                                disabled={a.deshabilitado}
+                                onClick={a.principal.onClick}
                             >
-                                Cancelar salida
+                                {a.principal.etiqueta}
                             </BotonFila>
-                        ) : listaParaEmitirPermisos ? (
-                            <BotonFila
-                                destacado
-                                aria-label={`Confirmar salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => abrirAsignacion(fila)}
-                            >
-                                Confirmar salida
-                            </BotonFila>
-                        ) : faltaResolverParaConfirmar ? (
-                            // Venta terminada pero con algo pendiente: la misma acción, en rojo porque todavía no se puede
-                            <BotonFila
-                                bloqueado={ventaCerradaConPasajeros}
-                                aria-label={`Ver qué falta para confirmar la salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => abrirAsignacion(fila)}
-                            >
-                                {ventaCerradaConPasajeros ? "Confirmar salida" : "Qué falta confirmar"}
-                            </BotonFila>
-                        ) : puedeLiberarSobrantes ? (
-                            <BotonFila
-                                destacado
-                                aria-label={`Liberar lugares sobrantes de la salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => manejarReintentarLiberacion(fila.idsalida, fila.nroSalida)}
-                            >
-                                {estaLiberandoEstaSalida ? "Liberando…" : "Liberar sobrantes"}
-                            </BotonFila>
-                        ) : tieneBloqueoCanceladaPendiente ? (
-                            <BotonFila
-                                destacado
-                                aria-label={`Reintentar liberar cupos de la salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => manejarReintentarLiberacionCupos(fila.idsalida, fila.nroSalida)}
-                            >
-                                {cancelarSalidaMutation.isPending && idSalidaReintentandoCupos === fila.idsalida
-                                    ? "Liberando…"
-                                    : "Liberar cupos"}
-                            </BotonFila>
-                        ) : puedeDevolverEquipamiento ? (
-                            <BotonFila
-                                destacado
-                                aria-label={`Devolver equipamiento de la salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => abrirDevolucionEquipamiento(fila)}
-                            >
-                                Devolver equipo
-                            </BotonFila>
-                        ) : mostrarEquipoDevuelto ? (
+                        ) : a.equipoDevuelto ? (
                             <span className="text-xs text-texto-suave whitespace-nowrap">Equipo devuelto</span>
                         ) : null}
-
-                        {accionesEditar.length > 0 ? (
-                            <MenuAcciones
-                                titulo={fila.nroSalida}
-                                acciones={accionesEditar}
-                                deshabilitado={algunaMutacionPendiente}
-                            />
-                        ) : null}
+                        {a.menu.length > 0 ? <MenuAcciones titulo={fila.nroSalida} acciones={a.menu} deshabilitado={a.deshabilitado} /> : null}
                     </div>
                 );
             },
@@ -1516,6 +1508,16 @@ function SalidasPage() {
 
     return (
         <section className="mx-auto max-w-7xl space-y-6">
+            {idFicha ? (
+                <FichaSalida
+                    salida={salidaFicha}
+                    cargando={cargandoFicha}
+                    acciones={salidaFicha ? accionesDe(salidaFicha) : null}
+                    onCancelar={() => salidaFicha && abrirCancelarSalida(salidaFicha)}
+                    onModificarLogistica={() => salidaFicha && abrirModificarLogistica(salidaFicha)}
+                    onReemplazarPersonal={() => salidaFicha && abrirReemplazo(salidaFicha)}
+                />
+            ) : (
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-navegacion">Salidas</h1>
@@ -1534,6 +1536,7 @@ function SalidasPage() {
                     </div>
                 ) : null}
             </header>
+            )}
 
             {mensajeExito ? (
                 <Alerta tipo="exito" titulo={mensajeExito.titulo}>
@@ -2248,6 +2251,8 @@ function SalidasPage() {
                 </Alerta>
             ) : null}
 
+            {idFicha ? null : (
+            <>
             {/* 4 TARJETAS KPI CLICABLES (ordenan alertas y contadores sin ruido visual) */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <button
@@ -2610,12 +2615,7 @@ function SalidasPage() {
             {verCalendario && estadoListado === "exito" ? (
                 <CalendarioSalidas
                     salidas={salidas}
-                    onElegir={(s) => {
-                        // vuelve a la lista con esa salida sola, con sus acciones a mano
-                        setBusqueda(s.nroSalida);
-                        setPaginaActual(1);
-                        setVerCalendario(false);
-                    }}
+                    onElegir={(s) => navegar(`/gestion/salidas/${s.idsalida}`)}
                 />
             ) : estadoListado !== "exito" ? (
                 <EstadoListado
@@ -2655,6 +2655,9 @@ function SalidasPage() {
                         onCambiarPagina={(nuevaPagina) => setPaginaActual(nuevaPagina)}
                     />
                 </div>
+            )}
+
+            </>
             )}
 
             <DialogoConfirmacion

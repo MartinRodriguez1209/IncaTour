@@ -81,7 +81,7 @@ function plazo(hoy: string, s: Salida, desdeElFin = false) {
     return d === -1 ? "Debía salir ayer" : `Debía salir hace ${-d} días`;
 }
 const titulo = (s: Salida) => `${s.paquete.circuito.nombreCircuito}, ${fechaLarga(s.fechaInicio)}`;
-const enlaceSalida = (s: Salida) => `/gestion/salidas?buscar=${encodeURIComponent(s.nroSalida)}`;
+const enlaceSalida = (s: Salida) => `/gestion/salidas/${s.idsalida}`;
 
 // ── Para resolver: cada alerta de una salida es una tarjeta en su columna ──
 type Columna = "ventas" | "hoteles" | "despues";
@@ -118,7 +118,7 @@ function pendientesDe(s: Salida): Pendiente[] {
                 sumar({
                     columna: "ventas", tono: "espera", etiqueta: "Lista para confirmar",
                     detalle: `Cerró la venta con ${s.pasajerosConfirmados} de ${s.tamanoMaximo} pasajeros.`,
-                    accion: { texto: "Revisar y confirmar", ruta: `/gestion/salidas?vista=confirmar&buscar=${encodeURIComponent(s.nroSalida)}` },
+                    accion: { texto: "Revisar y confirmar", ruta: enlaceSalida(s) },
                 });
                 break;
             case "SIN_INICIAR":

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Download } from "lucide-react";
 import Alerta from "./Alerta";
 import Boton from "./Boton";
 import EstadoListado from "./EstadoListado";
@@ -11,8 +12,8 @@ import { obtenerPasajerosSalida } from "../services/salidaService";
 
 const normalizar = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-/** Punto 6: quiénes viajan en la salida, con búsqueda y manifiesto en PDF */
-function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerrar: () => void }) {
+/** Punto 6: quiénes viajan en la salida, con búsqueda y manifiesto en PDF. Va en la ficha de la salida o dentro del modal. */
+export function PasajerosSalida({ idsalida }: { idsalida: number }) {
     const [busqueda, setBusqueda] = useState("");
     const [errorPdf, setErrorPdf] = useState<string | null>(null);
     const { data, isPending, error } = useQuery({
@@ -40,140 +41,168 @@ function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerr
         }
     }
 
+    const permiso = (nro: string | null) =>
+        nro ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-chilca-tint px-2.5 py-0.5 text-body-sm font-bold text-chilca">
+                <span aria-hidden="true" className="size-2 rounded-full bg-chilca" />
+                {nro}
+            </span>
+        ) : data?.salida.requierePermiso === false ? (
+            <span className="text-body-sm text-indigo-2">No requiere</span>
+        ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-espera-tint px-2.5 py-0.5 text-body-sm font-bold text-espera">
+                <span aria-hidden="true" className="size-2 rounded-full bg-espera" />
+                Sin emitir
+            </span>
+        );
+
+    return (
+        <div className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="w-full max-w-md space-y-1.5">
+                    <label htmlFor={`buscar-pax-${idsalida}`} className="block text-body-sm font-bold text-indigo">
+                        Buscar pasajero
+                    </label>
+                    <input
+                        id={`buscar-pax-${idsalida}`}
+                        type="search"
+                        value={busqueda}
+                        onChange={(e) => setBusqueda(e.target.value)}
+                        placeholder="Nombre, pasaporte, número de reserva o titular"
+                        className="h-11 w-full rounded-xl border border-linea px-4 text-body-md text-indigo"
+                    />
+                </div>
+                <button
+                    type="button"
+                    onClick={descargar}
+                    disabled={!data || data.pasajeros.length === 0}
+                    className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-indigo px-5 text-body-md font-bold text-indigo transition-colors hover:bg-indigo-claro disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    <Download size={18} aria-hidden="true" />
+                    Descargar manifiesto (PDF)
+                </button>
+            </div>
+
+            {errorPdf ? <Alerta tipo="error">{errorPdf}</Alerta> : null}
+
+            {isPending ? (
+                <EstadoListado estado="cargando" />
+            ) : error instanceof Error ? (
+                <EstadoListado estado="error" mensaje={error.message} />
+            ) : !data || data.pasajeros.length === 0 ? (
+                <EstadoListado estado="vacio" mensaje="Esta salida todavía no tiene pasajeros confirmados." />
+            ) : (
+                <>
+                    {vencenAntes > 0 ? (
+                        <Alerta tipo="advertencia">
+                            {vencenAntes === 1
+                                ? "1 pasaporte vence antes de que termine la salida."
+                                : `${vencenAntes} pasaportes vencen antes de que termine la salida.`}
+                        </Alerta>
+                    ) : null}
+                    <p className="text-body-sm text-indigo-2">
+                        {busqueda.trim() ? `${visibles.length} de ${data.pasajeros.length} pasajeros` : `${data.pasajeros.length} pasajeros`}
+                    </p>
+                    <div className="overflow-x-auto rounded-2xl border border-linea bg-white">
+                        <table className="cifra w-full border-collapse text-left text-body-md">
+                            <thead>
+                                <tr className="bg-indigo-claro/60 text-body-sm text-indigo-2">
+                                    <th scope="col" className="px-4 py-3 font-bold">Pasajero</th>
+                                    <th scope="col" className="px-4 py-3 font-bold">Pasaporte</th>
+                                    <th scope="col" className="px-4 py-3 font-bold">Permiso</th>
+                                    <th scope="col" className="px-4 py-3 font-bold">Reserva</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-linea">
+                                {visibles.map((p) => (
+                                    <tr key={`${p.nroReserva}-${p.idpasajero}`} className="hover:bg-algodon">
+                                        <td className="px-4 py-3.5 font-bold text-indigo">{p.nombreCompleto}</td>
+                                        <td className="px-4 py-3.5">
+                                            {p.nroPasaporte}, {p.nacionalidad}
+                                            <span className={`block text-body-sm ${p.pasaporteVenceAntes ? "font-bold text-critico" : "text-indigo-2"}`}>
+                                                {p.pasaporteVenceAntes ? "Vence antes de volver: " : "Vence el "}
+                                                {formatearFechaUtcCorta(p.vencimientoPasaporte)}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-3.5">{permiso(p.nroPermiso)}</td>
+                                        <td className="px-4 py-3.5">
+                                            <span className="font-bold text-indigo">{p.nroReserva}</span>
+                                            <span className="block text-body-sm text-indigo-2">
+                                                {p.titular} ·{" "}
+                                                <a href={`mailto:${p.emailTitular}`} className="underline underline-offset-2">
+                                                    {p.emailTitular}
+                                                </a>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {visibles.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={4} className="px-4 py-6 text-center text-indigo-2">
+                                            Ningún pasajero coincide con la búsqueda.
+                                        </td>
+                                    </tr>
+                                ) : null}
+                            </tbody>
+                        </table>
+                    </div>
+                </>
+            )}
+
+            {data && data.canceladas.length > 0 ? (
+                <div className="space-y-3">
+                    <h3 className="text-headline-sm font-bold text-indigo">Reservas canceladas</h3>
+                    <div className="overflow-x-auto rounded-2xl border border-linea bg-white">
+                        <table className="cifra w-full border-collapse text-left text-body-md">
+                            <thead>
+                                <tr className="bg-indigo-claro/60 text-body-sm text-indigo-2">
+                                    <th scope="col" className="px-4 py-3 font-bold">Titular</th>
+                                    <th scope="col" className="px-4 py-3 font-bold">Reserva</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-bold">Reintegro</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-linea">
+                                {data.canceladas.map((r) => (
+                                    <tr key={r.nroReserva}>
+                                        <td className="px-4 py-3.5">
+                                            {r.titular}
+                                            <a href={`mailto:${r.emailTitular}`} className="block text-body-sm text-indigo-2 underline underline-offset-2">
+                                                {r.emailTitular}
+                                            </a>
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            {r.nroReserva}
+                                            <span className="block text-body-sm text-indigo-2">
+                                                {r.cantidadPasajeros === 1 ? "1 pasajero" : `${r.cantidadPasajeros} pasajeros`}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-3.5 text-right">
+                                            {r.reembolsado > 0 ? formatearMontoUsd(r.reembolsado) : "Sin reintegro"}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
+function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerrar: () => void }) {
     return (
         <Modal onCerrar={onCerrar} etiquetaId="titulo-pasajeros-salida" tamano="xl">
             <section className="space-y-4 p-6">
-                <header className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h2 id="titulo-pasajeros-salida" className="text-xl font-bold text-navegacion">
-                            Pasajeros {data ? `de ${data.salida.nroSalida}` : ""}
-                        </h2>
-                        {data ? (
-                            <p className="text-sm text-texto-suave">
-                                {data.salida.paquete} · {formatearFechaUtcCorta(data.salida.fechaInicio)} al{" "}
-                                {formatearFechaUtcCorta(data.salida.fechaFin)}
-                            </p>
-                        ) : null}
-                    </div>
-                    <div className="flex gap-2">
-                        <Boton variante="secundario" onClick={descargar} disabled={!data || data.pasajeros.length === 0}>
-                            Descargar manifiesto
-                        </Boton>
-                        <Boton variante="fantasma" onClick={onCerrar}>
-                            Cerrar
-                        </Boton>
-                    </div>
+                <header className="flex items-start justify-between gap-3">
+                    <h2 id="titulo-pasajeros-salida" className="text-xl font-bold text-navegacion">
+                        Pasajeros y manifiesto
+                    </h2>
+                    <Boton variante="fantasma" onClick={onCerrar}>
+                        Cerrar
+                    </Boton>
                 </header>
-
-                {errorPdf ? <Alerta tipo="error">{errorPdf}</Alerta> : null}
-
-                {isPending ? (
-                    <EstadoListado estado="cargando" />
-                ) : error instanceof Error ? (
-                    <EstadoListado estado="error" mensaje={error.message} />
-                ) : !data || data.pasajeros.length === 0 ? (
-                    <EstadoListado estado="vacio" mensaje="Esta salida no tiene pasajeros confirmados." />
-                ) : (
-                    <>
-                        {vencenAntes > 0 ? (
-                            <Alerta tipo="advertencia">
-                                {vencenAntes === 1
-                                    ? "1 pasaporte vence antes de que termine la salida."
-                                    : `${vencenAntes} pasaportes vencen antes de que termine la salida.`}
-                            </Alerta>
-                        ) : null}
-
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <label htmlFor="buscar-pasajero" className="sr-only">
-                                Buscar pasajero
-                            </label>
-                            <input
-                                id="buscar-pasajero"
-                                type="search"
-                                value={busqueda}
-                                onChange={(e) => setBusqueda(e.target.value)}
-                                placeholder="Nombre, pasaporte, reserva, titular o email"
-                                className="w-full max-w-sm rounded-control border border-borde bg-white px-3 py-2 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
-                            />
-                            <p className="text-sm text-texto-suave">
-                                {busqueda.trim()
-                                    ? `${visibles.length} de ${data.pasajeros.length} pasajeros`
-                                    : `${data.pasajeros.length} pasajeros`}
-                            </p>
-                        </div>
-
-                        <div className="overflow-x-auto rounded-tarjeta border border-borde">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-fondo text-xs font-semibold text-texto-suave">
-                                    <tr>
-                                        <th className="px-3 py-2">Pasajero</th>
-                                        <th className="px-3 py-2">Pasaporte</th>
-                                        <th className="px-3 py-2">Reserva y contacto</th>
-                                        <th className="px-3 py-2">Permiso</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-borde">
-                                    {visibles.map((p) => (
-                                        <tr key={`${p.nroReserva}-${p.idpasajero}`}>
-                                            <td className="px-3 py-2.5">
-                                                <p className="font-semibold text-texto">{p.nombreCompleto}</p>
-                                                <p className="text-xs text-texto-suave">{p.nacionalidad}</p>
-                                            </td>
-                                            <td className="px-3 py-2.5">
-                                                <p className="text-texto">{p.nroPasaporte}</p>
-                                                <p className={`text-xs ${p.pasaporteVenceAntes ? "font-semibold text-peligro" : "text-texto-suave"}`}>
-                                                    {p.pasaporteVenceAntes ? "Vence antes: " : "Vence "}
-                                                    {formatearFechaUtcCorta(p.vencimientoPasaporte)}
-                                                </p>
-                                            </td>
-                                            <td className="px-3 py-2.5">
-                                                <p className="text-texto">{p.nroReserva}</p>
-                                                <p className="text-xs text-texto-suave">{p.titular}</p>
-                                                <a href={`mailto:${p.emailTitular}`} className="text-xs text-marca hover:underline">
-                                                    {p.emailTitular}
-                                                </a>
-                                            </td>
-                                            <td className="px-3 py-2.5 text-texto-suave">
-                                                {p.nroPermiso ?? (data.salida.requierePermiso === false ? "No requiere" : "Sin emitir")}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {visibles.length === 0 ? (
-                                        <tr>
-                                            <td colSpan={4} className="px-3 py-6 text-center text-texto-suave">
-                                                Ningún pasajero coincide con la búsqueda.
-                                            </td>
-                                        </tr>
-                                    ) : null}
-                                </tbody>
-                            </table>
-                        </div>
-                    </>
-                )}
-
-                {data && data.canceladas.length > 0 ? (
-                    <div className="space-y-2">
-                        <h3 className="text-sm font-semibold text-texto">Reservas canceladas</h3>
-                        <ul className="divide-y divide-borde rounded-tarjeta border border-borde text-sm">
-                            {data.canceladas.map((r) => (
-                                <li key={r.nroReserva} className="flex items-center justify-between gap-3 px-3 py-2.5">
-                                    <span className="min-w-0">
-                                        <span className="font-semibold text-texto">{r.titular}</span>
-                                        <span className="block text-xs text-texto-suave">
-                                            {r.nroReserva} · {r.cantidadPasajeros === 1 ? "1 pasajero" : `${r.cantidadPasajeros} pasajeros`} ·{" "}
-                                            <a href={`mailto:${r.emailTitular}`} className="text-marca hover:underline">
-                                                {r.emailTitular}
-                                            </a>
-                                        </span>
-                                    </span>
-                                    <span className="shrink-0 text-texto-suave">
-                                        {r.reembolsado > 0 ? `Reintegro ${formatearMontoUsd(r.reembolsado)}` : "Sin reintegro"}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                ) : null}
+                <PasajerosSalida idsalida={idsalida} />
             </section>
         </Modal>
     );

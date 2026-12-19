@@ -196,6 +196,14 @@ function App() {
             }
           />
           <Route
+            path="/gestion/salidas/:idsalida"
+            element={
+              <LayoutGestion seccion="Salidas">
+                <SalidasPage />
+              </LayoutGestion>
+            }
+          />
+          <Route
             path="/gestion/solicitudes"
             element={
               <LayoutGestion seccion="Solicitudes de alojamiento">
