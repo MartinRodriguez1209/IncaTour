@@ -113,7 +113,8 @@ function AsistentePasos({
                     {pasos[pasoActual]?.descripcion ? (
                         <h1 className="text-headline-lg font-extrabold text-indigo">{pasos[pasoActual].descripcion}</h1>
                     ) : null}
-                    <div className="space-y-4 rounded-2xl border border-linea bg-white p-6">{children}</div>
+                    {/* Cada sección del paso trae su propia tarjeta */}
+                    <div className="space-y-6">{children}</div>
                 </div>
             ) : (
                 <div className="space-y-4">{children}</div>

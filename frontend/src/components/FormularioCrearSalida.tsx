@@ -681,17 +681,17 @@ function FormularioCrearSalida({
             >
                 {/* PASO 1: Paquete y fechas */}
                 {pasoActual === 0 ? (
-                    <div className="space-y-4">
+                    <div className="space-y-5 rounded-2xl border border-linea bg-white p-6">
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            <label className="grid gap-1.5 text-sm font-semibold text-texto">
+                            <label className="grid gap-1.5 text-body-sm font-bold text-indigo">
                                 <span>
-                                    Paquete turístico <span className="text-peligro">*</span>
+                                    Paquete turístico <span className="text-critico">*</span>
                                 </span>
                                 <select
                                     id={`${idForm}-paquete`}
                                     {...register("idpaquete", { valueAsNumber: true })}
                                     disabled={cargandoOpciones || creando}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal text-indigo outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 >
                                     <option value="">Seleccionar paquete...</option>
                                     {paquetesActivos.map((p) => (
@@ -701,15 +701,15 @@ function FormularioCrearSalida({
                                     ))}
                                 </select>
                                 {errors.idpaquete ? (
-                                    <span className="text-xs font-normal text-peligro" role="alert">
+                                    <span className="text-xs font-normal text-critico" role="alert">
                                         {errors.idpaquete.message}
                                     </span>
                                 ) : null}
                             </label>
 
-                            <label className="grid gap-1.5 text-sm font-semibold text-texto">
+                            <label className="grid gap-1.5 text-body-sm font-bold text-indigo">
                                 <span>
-                                    Fecha de inicio <span className="text-peligro">*</span>
+                                    Fecha de inicio <span className="text-critico">*</span>
                                 </span>
                                 <input
                                     id={`${idForm}-fecha`}
@@ -717,29 +717,29 @@ function FormularioCrearSalida({
                                     min={fechaMinima}
                                     {...register("fechaInicio")}
                                     disabled={cargandoOpciones || creando}
-                                    className={`rounded-control border bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:ring-2 ${
+                                    className={`rounded-control border bg-white px-3 py-2 text-sm font-normal text-indigo outline-none focus:ring-2 ${
                                         diaElegidoDeshabilitado || fechaAnteriorAMinima
                                             ? "border-peligro focus:border-peligro focus:ring-peligro/20"
-                                            : "border-borde focus:border-marca focus:ring-marca/20"
+                                            : "border-linea focus:border-marca focus:ring-marca/20"
                                     }`}
                                 />
                                 {errors.fechaInicio ? (
-                                    <span className="text-xs font-normal text-peligro" role="alert">
+                                    <span className="text-xs font-normal text-critico" role="alert">
                                         {errors.fechaInicio.message}
                                     </span>
                                 ) : diaElegidoDeshabilitado && diaElegidoCodigo ? (
-                                    <span className="text-xs font-medium text-peligro" role="alert">
+                                    <span className="text-xs font-medium text-critico" role="alert">
                                         No habilitado los {NOMBRES_DIA_COMPLETO[diaElegidoCodigo]}. Días permitidos: {diasHabilitados.join(", ")}.
                                     </span>
                                 ) : fechaAnteriorAMinima ? (
-                                    <span className="text-xs font-medium text-peligro" role="alert">
+                                    <span className="text-xs font-medium text-critico" role="alert">
                                         Debe iniciar desde el {formatearFechaUtcCorta(fechaMinima)}.
                                     </span>
                                 ) : (
-                                    <span className="text-xs font-normal text-texto-suave">
+                                    <span className="text-xs font-normal text-indigo-2">
                                         {/* El calendario nativo usa el idioma del navegador (puede verse mm/dd/aaaa): se repite la fecha elegida */}
                                         {valorFechaInicio && diaElegidoCodigo ? (
-                                            <strong className="font-semibold text-texto">
+                                            <strong className="font-semibold text-indigo">
                                                 Sale el {NOMBRES_DIA_COMPLETO[diaElegidoCodigo].replace(/os$/, "o")} {formatearFechaUtcCorta(valorFechaInicio)} ·{" "}
                                             </strong>
                                         ) : null}
@@ -748,9 +748,9 @@ function FormularioCrearSalida({
                                 )}
                             </label>
 
-                            <label className="grid gap-1.5 text-sm font-semibold text-texto">
+                            <label className="grid gap-1.5 text-body-sm font-bold text-indigo">
                                 <span>
-                                    Tamaño máximo (pasajeros) <span className="text-peligro">*</span>
+                                    Tamaño máximo (pasajeros) <span className="text-critico">*</span>
                                 </span>
                                 <input
                                     id={`${idForm}-tamano`}
@@ -759,10 +759,10 @@ function FormularioCrearSalida({
                                     max={39}
                                     {...register("tamanoMaximo", { valueAsNumber: true })}
                                     disabled={cargandoOpciones || creando}
-                                    className="rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                    className="rounded-control border border-linea bg-white px-3 py-2 text-sm font-normal text-indigo outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                 />
                                 {errors.tamanoMaximo ? (
-                                    <span className="text-xs font-normal text-peligro" role="alert">
+                                    <span className="text-xs font-normal text-critico" role="alert">
                                         {errors.tamanoMaximo.message}
                                     </span>
                                 ) : null}
@@ -770,33 +770,33 @@ function FormularioCrearSalida({
                         </div>
 
                         {detallePaquete ? (
-                            <div className="rounded-control border border-borde bg-fondo/50 p-3.5 text-xs text-texto-suave flex flex-wrap gap-x-6 gap-y-1">
+                            <div className="rounded-control border border-linea bg-fondo/50 p-3.5 text-body-sm text-indigo-2 flex flex-wrap gap-x-6 gap-y-1">
                                 <span>
-                                    Sale desde: <strong className="text-texto">{detallePaquete.localidadGarantizada}</strong>
+                                    Sale desde: <strong className="text-indigo">{detallePaquete.localidadGarantizada}</strong>
                                 </span>
                                 <span>
-                                    Duración: <strong className="text-texto">{detallePaquete.circuito?.duracionDias ?? "—"} días</strong>
+                                    Duración: <strong className="text-indigo">{detallePaquete.circuito?.duracionDias ?? "—"} días</strong>
                                 </span>
                                 <span>
-                                    Cierre de venta del paquete: <strong className="text-texto">{detallePaquete.diasCierreVenta ?? 2} días antes</strong>
+                                    Cierre de venta del paquete: <strong className="text-indigo">{detallePaquete.diasCierreVenta ?? 2} días antes</strong>
                                 </span>
                                 {valorFechaInicio ? (
                                     tarifaDeLaFecha ? (
                                         <span>
                                             Precio para esa fecha:{" "}
-                                            <strong className="text-texto">
+                                            <strong className="text-indigo">
                                                 {tarifaDeLaFecha.moneda} {tarifaDeLaFecha.monto} / pasajero
                                             </strong>{" "}
                                             ({tarifaDeLaFecha.temporada?.nombre})
                                         </span>
                                     ) : (
-                                        <span className="font-semibold text-amber-800">
+                                        <span className="font-semibold text-espera">
                                             El paquete no tiene tarifa para una temporada activa en esa fecha: no se va a poder vender.
                                         </span>
                                     )
                                 ) : null}
                                 {detallePaquete.faltaTransporte ? (
-                                    <span className="font-semibold text-amber-800">
+                                    <span className="font-semibold text-espera">
                                         Este paquete no tiene transporte preasignado (podrás elegirlo en el paso 2).
                                     </span>
                                 ) : null}
@@ -808,53 +808,13 @@ function FormularioCrearSalida({
                 {/* PASO 2: Hotel y transporte */}
                 {pasoActual === 1 && opciones ? (
                     <div className="space-y-5">
-                        {/* Resumen superior */}
-                        <div className="grid gap-3 sm:grid-cols-3 text-xs">
-                            <div className="rounded-control border border-borde bg-fondo/50 p-3">
-                                <span className="font-semibold uppercase tracking-wide text-texto-suave">
-                                    Fechas y tarifa congelada
-                                </span>
-                                <p className="mt-1 text-sm font-bold text-navegacion">
-                                    {formatearRangoFechasUtc(valorFechaInicio, opciones.fechaFin)}
-                                </p>
-                                <p className="text-texto-suave">
-                                    USD {opciones.tarifa.monto} / pasajero ({opciones.tarifa.temporada})
-                                </p>
-                            </div>
-                            <div className="rounded-control border border-borde bg-fondo/50 p-3">
-                                <span className="font-semibold uppercase tracking-wide text-texto-suave">
-                                    Lugares totales estimados
-                                </span>
-                                <p className="mt-1 text-sm font-bold text-navegacion">
-                                    {opciones.totalLugares} personas
-                                </p>
-                                <p className="text-texto-suave">
-                                    {opciones.tamanoMaximo} turistas + {opciones.dotacion.guias} guía(s) + {opciones.dotacion.porteadores} porteador(es)
-                                </p>
-                            </div>
-                            <div className="rounded-control border border-borde bg-fondo/50 p-3">
-                                <span className="font-semibold uppercase tracking-wide text-texto-suave">
-                                    Cupo autoridad del parque
-                                </span>
-                                {opciones.requierePermiso === false ? (
-                                    <p className="mt-1 font-semibold text-emerald-700">
-                                        No requiere permiso (acceso libre)
-                                    </p>
-                                ) : opciones.cupoAutoridad === null ? (
-                                    <p className="mt-1 font-semibold text-amber-800">
-                                        No verificado (se validará al confirmar)
-                                    </p>
-                                ) : opciones.cupoAutoridad.alcanza ? (
-                                    <p className="mt-1 font-semibold text-emerald-700">
-                                        ✓ {opciones.cupoAutoridad.lugaresDisponibles} lugares libres
-                                    </p>
-                                ) : (
-                                    <p className="mt-1 font-semibold text-peligro">
-                                        Insuficiente ({opciones.cupoAutoridad.lugaresDisponibles} libres, necesita {opciones.totalLugares})
-                                    </p>
-                                )}
-                            </div>
-                        </div>
+                        <p className="text-body-md text-indigo-2">
+                            {plazasNecesarias > 0
+                                ? `Hacen falta ${plazasNecesarias} lugares de hotel y ${opciones.totalLugares} asientos de transporte`
+                                : `Hacen falta ${opciones.totalLugares} asientos de transporte`}{" "}
+                            ({opciones.tamanoMaximo} pasajeros, {opciones.dotacion.guias} {opciones.dotacion.guias === 1 ? "guía" : "guías"} y{" "}
+                            {opciones.dotacion.porteadores} porteadores).
+                        </p>
 
                         {cupoAutoridadInsuficiente ? (
                             <Alerta tipo="error" titulo="Cupo insuficiente ante la autoridad">
@@ -863,33 +823,34 @@ function FormularioCrearSalida({
                         ) : null}
 
                         {/* Hoteles (B10) */}
-                        <div className="space-y-2.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <h3 className="text-sm font-bold text-navegacion">
-                                        Hoteles de la salida
-                                    </h3>
-                                    <p className="text-xs text-texto-suave">
-                                        Podés combinar más de un hotel si ninguno cubre todas las plazas solo.
-                                    </p>
-                                </div>
-                                {plazasNecesarias > 0 ? (
-                                    <span
-                                        className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
-                                            plazasCubiertasOk
-                                                ? "bg-emerald-100 text-emerald-900"
-                                                : "bg-amber-100 text-amber-900"
-                                        }`}
-                                    >
-                                        {algunHotelASolicitud
-                                            ? `Cubiertas ${plazasNecesarias} de ${plazasNecesarias} plazas (incluye hotel a solicitud)`
-                                            : `Cubiertas ${Math.min(plazasCubiertasBloqueo, plazasNecesarias)} de ${plazasNecesarias} plazas`}
-                                    </span>
-                                ) : null}
+                        <div className="space-y-4 rounded-2xl border border-linea bg-white p-6">
+                            <div>
+                                <h3 className="font-display text-headline-sm font-bold text-indigo">
+                                    Hoteles de la salida
+                                </h3>
+                                <p className="text-body-sm text-indigo-2">
+                                    Si un hotel no alcanza, sumá otro: cada uno aporta los lugares libres que tiene esas noches.
+                                </p>
                             </div>
+                            {plazasNecesarias > 0 ? (
+                                <div className="space-y-1.5" role="status">
+                                    <span className={`inline-flex items-center gap-1.5 text-body-sm font-bold ${plazasCubiertasOk ? "text-chilca" : "text-espera"}`}>
+                                        <span aria-hidden="true" className={`size-2 rounded-full ${plazasCubiertasOk ? "bg-chilca" : "bg-espera"}`} />
+                                        {algunHotelASolicitud
+                                            ? `${plazasNecesarias} de ${plazasNecesarias} lugares cubiertos (con un hotel a solicitud)`
+                                            : `${Math.min(plazasCubiertasBloqueo, plazasNecesarias)} de ${plazasNecesarias} lugares cubiertos${hotelesElegidosObjetos.length > 1 ? ` con ${hotelesElegidosObjetos.length} hoteles` : ""}`}
+                                    </span>
+                                    <div className="h-2 overflow-hidden rounded-full bg-indigo-claro">
+                                        <span
+                                            className={`block h-full rounded-full ${plazasCubiertasOk ? "bg-chilca" : "bg-espera"}`}
+                                            style={{ width: `${algunHotelASolicitud ? 100 : Math.min(100, Math.round((plazasCubiertasBloqueo / plazasNecesarias) * 100))}%` }}
+                                        />
+                                    </div>
+                                </div>
+                            ) : null}
 
                             {plazasNecesarias === 0 ? (
-                                <p className="rounded-control border border-borde bg-fondo/40 p-3 text-xs text-texto-suave">
+                                <p className="rounded-control border border-linea bg-fondo/40 p-3 text-body-sm text-indigo-2">
                                     Este paquete no incluye noches de hotel.
                                 </p>
                             ) : esSinHotelFA3 ? (
@@ -901,7 +862,7 @@ function FormularioCrearSalida({
                                     No se encontraron alojamientos activos que cumplan la garantía del paquete.
                                 </Alerta>
                             ) : (
-                                <div className="grid gap-2 sm:grid-cols-2">
+                                <div className="divide-y divide-linea overflow-hidden rounded-xl border border-linea">
                                     {opciones.alojamientos.map((hotel) => {
                                         const marcado = hotelesSeleccionados.includes(hotel.idservicio);
                                         const esSolicitud = hotel.modalidadConfirmacion === "A_SOLICITUD";
@@ -911,12 +872,12 @@ function FormularioCrearSalida({
                                         return (
                                             <label
                                                 key={hotel.idservicio}
-                                                className={`flex items-start gap-3 rounded-control border p-3 transition-colors ${
+                                                className={`flex items-start gap-3 p-3.5 transition-colors ${
                                                     marcado
-                                                        ? "cursor-pointer border-marca bg-marca-suave/30"
+                                                        ? "cursor-pointer bg-indigo-claro/50"
                                                         : cubierto
-                                                          ? "cursor-not-allowed border-borde bg-slate-50 opacity-60"
-                                                          : "cursor-pointer border-borde bg-white hover:border-marca/40"
+                                                          ? "cursor-not-allowed bg-algodon opacity-60"
+                                                          : "cursor-pointer bg-white hover:bg-algodon"
                                                 }`}
                                             >
                                                 <input
@@ -924,18 +885,18 @@ function FormularioCrearSalida({
                                                     checked={marcado}
                                                     disabled={cubierto}
                                                     onChange={() => alternarHotel(hotel.idservicio)}
-                                                    className="mt-1 h-4 w-4 rounded border-borde text-marca focus:ring-marca"
+                                                    className="mt-1 h-4 w-4 rounded border-linea text-indigo focus:ring-marca"
                                                 />
-                                                <div className="flex-1 text-xs">
+                                                <div className="flex-1 text-body-sm">
                                                     <div className="flex flex-wrap items-center justify-between gap-1">
-                                                        <span className="font-bold text-sm text-navegacion">
+                                                        <span className="font-bold text-body-md text-indigo">
                                                             {hotel.nombreServicio}
                                                         </span>
                                                         <span
-                                                            className={`rounded px-2 py-0.5 font-semibold ${
+                                                            className={`rounded-full px-2.5 py-0.5 text-label-sm font-bold ${
                                                                 esSolicitud
-                                                                    ? "bg-amber-50 text-amber-900 border border-amber-200"
-                                                                    : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                                                    ? "bg-espera-tint text-espera"
+                                                                    : "bg-chilca-tint text-chilca"
                                                             }`}
                                                         >
                                                             {esSolicitud
@@ -943,19 +904,19 @@ function FormularioCrearSalida({
                                                                 : `${hotel.capacidadDisponible ?? 0} plazas libres`}
                                                         </span>
                                                     </div>
-                                                    <p className="mt-0.5 text-texto-suave">
+                                                    <p className="mt-0.5 text-indigo-2">
                                                         {hotel.localidad}
                                                         {hotel.categoria ? ` · ${hotel.categoria}` : ""}
                                                         {hotel.costoPorNoche != null ? ` · ${formatearMonto(hotel.costoPorNoche)} por noche` : ""}
                                                     </p>
                                                     {marcado && aporte !== undefined ? (
-                                                        <p className={`mt-0.5 font-semibold ${aporte > 0 ? "text-marca-oscura" : "text-peligro"}`}>
+                                                        <p className={`mt-0.5 font-semibold ${aporte > 0 ? "text-indigo" : "text-critico"}`}>
                                                             {aporte > 0
                                                                 ? `Aporta ${aporte} ${aporte === 1 ? "plaza" : "plazas"}`
                                                                 : "No aporta plazas: desmarcalo"}
                                                         </p>
                                                     ) : cubierto ? (
-                                                        <p className="mt-0.5 text-texto-suave">El grupo ya está cubierto</p>
+                                                        <p className="mt-0.5 text-indigo-2">El grupo ya está cubierto</p>
                                                     ) : null}
                                                 </div>
                                             </label>
@@ -966,9 +927,10 @@ function FormularioCrearSalida({
                         </div>
 
                         {/* Cierre de venta (B4) */}
-                        <div className="rounded-control border border-borde bg-fondo/40 p-3.5">
+                        <div className="space-y-3 rounded-2xl border border-linea bg-white p-6">
+                            <h3 className="font-display text-headline-sm font-bold text-indigo">Cierre de la venta</h3>
                             <div className="flex flex-wrap items-end justify-between gap-4">
-                                <label className="grid gap-1 text-xs font-semibold text-texto">
+                                <label className="grid gap-1 text-xs font-semibold text-indigo">
                                     Días de cierre de venta antes del inicio
                                     <input
                                         type="number"
@@ -978,10 +940,10 @@ function FormularioCrearSalida({
                                         onChange={(e) => {
                                             setDiasCierreVentaManual(Number(e.target.value));
                                         }}
-                                        className="w-32 rounded-control border border-borde bg-white px-3 py-1.5 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                        className="w-32 rounded-control border border-linea bg-white px-3 py-1.5 text-sm font-normal text-indigo outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                     />
                                 </label>
-                                <p className="text-xs text-texto-suave flex-1">
+                                <p className="text-body-sm text-indigo-2 flex-1">
                                     {algunHotelASolicitud
                                         ? `Se sugieren ${corteSugerido} días antes porque elegiste al menos un hotel a solicitud.`
                                         : esSinHotelFA3
@@ -992,7 +954,7 @@ function FormularioCrearSalida({
                                         : ""}
                                 </p>
                                 {ventaNaceCerrada && ultimoDiaVentaIso ? (
-                                    <p role="alert" className="w-full text-xs font-medium text-peligro">
+                                    <p role="alert" className="w-full text-xs font-medium text-critico">
                                         Con {diasCierreVenta} días de cierre, la venta habría terminado el{" "}
                                         {formatearFechaUtcCorta(ultimoDiaVentaIso)}: la salida nacería sin poder venderse.
                                         Bajá el cierre o elegí una fecha posterior.
@@ -1002,28 +964,28 @@ function FormularioCrearSalida({
                         </div>
 
                         {/* Transporte (B3, 12.4) */}
-                        <div className="space-y-2.5">
+                        <div className="space-y-4 rounded-2xl border border-linea bg-white p-6">
                             <div>
-                                <h3 className="text-sm font-bold text-navegacion">
+                                <h3 className="font-display text-headline-sm font-bold text-indigo">
                                     Transporte terrestre
                                 </h3>
-                                <p className="text-xs text-texto-suave">
+                                <p className="text-body-sm text-indigo-2">
                                     Debe tener al menos {opciones.totalLugares} asientos para pasajeros y personal.
                                 </p>
                             </div>
-                            <div className="grid gap-2 sm:grid-cols-2">
+                            <div className="divide-y divide-linea overflow-hidden rounded-xl border border-linea">
                                 {opciones.transportes.map((trans) => {
                                     const seleccionado = idtransporteSeleccionado === trans.idservicio;
                                     const bloqueado = !trans.libre || !trans.alcanza;
                                     return (
                                         <label
                                             key={trans.idservicio}
-                                            className={`flex items-start gap-3 rounded-control border p-3 transition-colors ${
+                                            className={`flex items-start gap-3 p-3.5 transition-colors ${
                                                 bloqueado
-                                                    ? "cursor-not-allowed border-borde bg-slate-50 opacity-60"
+                                                    ? "cursor-not-allowed bg-algodon opacity-60"
                                                     : seleccionado
-                                                      ? "cursor-pointer border-marca bg-marca-suave/30"
-                                                      : "cursor-pointer border-borde bg-white hover:border-marca/40"
+                                                      ? "cursor-pointer bg-indigo-claro/50"
+                                                      : "cursor-pointer bg-white hover:bg-algodon"
                                             }`}
                                         >
                                             <input
@@ -1032,32 +994,32 @@ function FormularioCrearSalida({
                                                 disabled={bloqueado}
                                                 checked={seleccionado}
                                                 onChange={() => setIdtransporteSeleccionado(trans.idservicio)}
-                                                className="mt-1 h-4 w-4 text-marca focus:ring-marca"
+                                                className="mt-1 h-4 w-4 text-indigo focus:ring-marca"
                                             />
-                                            <div className="flex-1 text-xs">
+                                            <div className="flex-1 text-body-sm">
                                                 <div className="flex flex-wrap items-center justify-between gap-1">
-                                                    <span className="font-bold text-sm text-navegacion">
+                                                    <span className="font-bold text-body-md text-indigo">
                                                         {trans.nombreServicio}
                                                     </span>
                                                     {trans.delPaquete ? (
-                                                        <span className="rounded bg-marca/10 px-2 py-0.5 font-semibold text-marca-oscura">
+                                                        <span className="rounded-full bg-indigo-claro px-2.5 py-0.5 text-label-sm font-bold text-indigo">
                                                             Del paquete
                                                         </span>
                                                     ) : null}
                                                 </div>
-                                                <p className="mt-0.5 text-texto-suave">
+                                                <p className="mt-0.5 text-indigo-2">
                                                     Capacidad: <strong>{trans.capacidadVehiculo} asientos</strong>
                                                     {!trans.libre ? (
-                                                        <span className="ml-2 font-semibold text-peligro">
+                                                        <span className="ml-2 font-semibold text-critico">
                                                             · Ocupado en esas fechas
                                                         </span>
                                                     ) : !trans.alcanza ? (
-                                                        <span className="ml-2 font-semibold text-peligro">
+                                                        <span className="ml-2 font-semibold text-critico">
                                                             · Insuficiente para {opciones.totalLugares} lugares
                                                         </span>
                                                     ) : trans.encarecePorPasajero ? (
                                                         <span
-                                                            className="ml-2 text-amber-800"
+                                                            className="ml-2 text-espera"
                                                             title="Cuesta más que el transporte del paquete: la diferencia por pasajero sale del margen"
                                                         >
                                                             · +{formatearMonto(trans.encarecePorPasajero)} por pasajero
@@ -1076,7 +1038,7 @@ function FormularioCrearSalida({
                 {/* PASO 3: Guías y porteadores */}
                 {pasoActual === 2 && opciones ? (
                     <div className="space-y-4">
-                        <p className="text-xs text-texto-suave">
+                        <p className="text-body-sm text-indigo-2">
                             Se muestran solo las personas aptas y libres en esas fechas, ordenadas de menor a mayor carga en el mes.
                         </p>
                         {transporteElegido ? (
@@ -1084,7 +1046,7 @@ function FormularioCrearSalida({
                                 className={`rounded-control border px-3 py-2 text-xs ${
                                     sinAsientoLibre
                                         ? "border-amber-300 bg-amber-50 text-amber-900"
-                                        : "border-borde bg-fondo/40 text-texto"
+                                        : "border-linea bg-fondo/40 text-indigo"
                                 }`}
                             >
                                 Asientos de {transporteElegido.nombreServicio}:{" "}
@@ -1101,41 +1063,41 @@ function FormularioCrearSalida({
 
                         <div className="grid gap-4 md:grid-cols-2">
                             {/* Guías */}
-                            <div className="rounded-control border border-borde p-4 space-y-3">
-                                <div className="flex items-center justify-between border-b border-borde pb-2">
+                            <div className="space-y-4 rounded-2xl border border-linea bg-white p-6">
+                                <div className="flex items-center justify-between border-b border-linea pb-2">
                                     <div>
-                                        <h3 className="text-sm font-bold text-navegacion">
+                                        <h3 className="font-display text-headline-sm font-bold text-indigo">
                                             Guías libres
                                         </h3>
-                                        <p className="text-xs text-texto-suave">
+                                        <p className="text-body-sm text-indigo-2">
                                             Mínimo requerido: {opciones.dotacion.guias}
                                         </p>
                                     </div>
                                     <span
                                         className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                                             guiasSeleccionadosIds.length >= opciones.dotacion.guias
-                                                ? "bg-emerald-100 text-emerald-900"
-                                                : "bg-amber-100 text-amber-900"
+                                                ? "bg-chilca-tint text-chilca"
+                                                : "bg-espera-tint text-espera"
                                         }`}
                                     >
                                         {guiasSeleccionadosIds.length} / {opciones.dotacion.guias}
                                     </span>
                                 </div>
                                 {opciones.personal.guias.length === 0 ? (
-                                    <p className="text-xs text-peligro">
+                                    <p className="text-xs text-critico">
                                         No hay guías aptos y libres para estas fechas.
                                     </p>
                                 ) : (
-                                    <ul className="space-y-1.5 max-h-60 overflow-y-auto">
+                                    <ul className="max-h-72 divide-y divide-linea overflow-y-auto rounded-xl border border-linea">
                                         {opciones.personal.guias.map((g) => {
                                             const marcado = personalSeleccionadoIds.includes(g.idpersonal);
                                             return (
                                                 <li key={g.idpersonal}>
                                                     <label
-                                                        className={`flex items-center justify-between rounded-control border px-3 py-2 text-xs cursor-pointer ${
+                                                        className={`flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-body-md ${
                                                             marcado
-                                                                ? "border-marca bg-marca-suave/30 font-semibold text-navegacion"
-                                                                : "border-borde hover:bg-slate-50"
+                                                                ? "bg-indigo-claro/50 font-bold text-indigo"
+                                                                : "bg-white hover:bg-algodon"
                                                         }`}
                                                     >
                                                         <span className="flex items-center gap-2">
@@ -1144,11 +1106,11 @@ function FormularioCrearSalida({
                                                                 checked={marcado}
                                                                 disabled={!marcado && sinAsientoLibre}
                                                                 onChange={() => alternarPersonal(g.idpersonal)}
-                                                                className="h-4 w-4 rounded border-borde text-marca disabled:opacity-40"
+                                                                className="h-4 w-4 rounded border-linea text-indigo disabled:opacity-40"
                                                             />
                                                             {g.nombreCompleto}
                                                         </span>
-                                                        <span className="text-texto-suave font-normal">
+                                                        <span className="text-indigo-2 font-normal">
                                                             {g.salidasEnElMes}{" "}
                                                             {g.salidasEnElMes === 1 ? "salida" : "salidas"} este mes
                                                         </span>
@@ -1161,43 +1123,43 @@ function FormularioCrearSalida({
                             </div>
 
                             {/* Porteadores */}
-                            <div className="rounded-control border border-borde p-4 space-y-3">
-                                <div className="flex items-center justify-between border-b border-borde pb-2">
+                            <div className="space-y-4 rounded-2xl border border-linea bg-white p-6">
+                                <div className="flex items-center justify-between border-b border-linea pb-2">
                                     <div>
-                                        <h3 className="text-sm font-bold text-navegacion">
+                                        <h3 className="font-display text-headline-sm font-bold text-indigo">
                                             Porteadores libres
                                         </h3>
-                                        <p className="text-xs text-texto-suave">
+                                        <p className="text-body-sm text-indigo-2">
                                             Mínimo para {opciones.tamanoMaximo} pax: {opciones.dotacion.porteadores}
                                         </p>
                                     </div>
                                     <span
                                         className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                                             porteadoresSeleccionadosIds.length >= opciones.dotacion.porteadores
-                                                ? "bg-emerald-100 text-emerald-900"
-                                                : "bg-amber-100 text-amber-900"
+                                                ? "bg-chilca-tint text-chilca"
+                                                : "bg-espera-tint text-espera"
                                         }`}
                                     >
                                         {porteadoresSeleccionadosIds.length} / {opciones.dotacion.porteadores}
                                     </span>
                                 </div>
                                 {opciones.personal.porteadores.length === 0 ? (
-                                    <p className="text-xs text-texto-suave">
+                                    <p className="text-body-sm text-indigo-2">
                                         {opciones.dotacion.porteadores === 0
                                             ? "Este circuito no requiere porteadores."
                                             : "No hay porteadores libres para estas fechas."}
                                     </p>
                                 ) : (
-                                    <ul className="space-y-1.5 max-h-60 overflow-y-auto">
+                                    <ul className="max-h-72 divide-y divide-linea overflow-y-auto rounded-xl border border-linea">
                                         {opciones.personal.porteadores.map((p) => {
                                             const marcado = personalSeleccionadoIds.includes(p.idpersonal);
                                             return (
                                                 <li key={p.idpersonal}>
                                                     <label
-                                                        className={`flex items-center justify-between rounded-control border px-3 py-2 text-xs cursor-pointer ${
+                                                        className={`flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-body-md ${
                                                             marcado
-                                                                ? "border-marca bg-marca-suave/30 font-semibold text-navegacion"
-                                                                : "border-borde hover:bg-slate-50"
+                                                                ? "bg-indigo-claro/50 font-bold text-indigo"
+                                                                : "bg-white hover:bg-algodon"
                                                         }`}
                                                     >
                                                         <span className="flex items-center gap-2">
@@ -1206,11 +1168,11 @@ function FormularioCrearSalida({
                                                                 checked={marcado}
                                                                 disabled={!marcado && sinAsientoLibre}
                                                                 onChange={() => alternarPersonal(p.idpersonal)}
-                                                                className="h-4 w-4 rounded border-borde text-marca disabled:opacity-40"
+                                                                className="h-4 w-4 rounded border-linea text-indigo disabled:opacity-40"
                                                             />
                                                             {p.nombreCompleto}
                                                         </span>
-                                                        <span className="text-texto-suave font-normal">
+                                                        <span className="text-indigo-2 font-normal">
                                                             {p.salidasEnElMes}{" "}
                                                             {p.salidasEnElMes === 1 ? "salida" : "salidas"} este mes
                                                         </span>
@@ -1228,36 +1190,36 @@ function FormularioCrearSalida({
                 {/* PASO 4: Revisión y stock proyectado */}
                 {pasoActual === 3 && opciones ? (
                     <div className="space-y-4">
-                        <div className="grid gap-3 sm:grid-cols-2 rounded-control border border-borde bg-fondo/40 p-4 text-xs">
+                        <div className="grid gap-5 sm:grid-cols-2 rounded-2xl border border-linea bg-white p-6 text-body-sm">
                             <div>
-                                <span className="text-texto-suave">Paquete</span>
-                                <p className="font-bold text-sm text-navegacion">
+                                <span className="text-indigo-2">Paquete</span>
+                                <p className="font-bold text-body-md text-indigo">
                                     {opciones.paquete.nombrePaquete}
                                 </p>
                             </div>
                             <div>
-                                <span className="text-texto-suave">Fechas y cierre de venta</span>
-                                <p className="font-bold text-sm text-navegacion">
+                                <span className="text-indigo-2">Fechas y cierre de venta</span>
+                                <p className="font-bold text-body-md text-indigo">
                                     {formatearRangoFechasUtc(valorFechaInicio, opciones.fechaFin)}
                                 </p>
-                                <p className="text-texto-suave">
+                                <p className="text-indigo-2">
                                     Cierra {diasCierreVenta} días antes (último día:{" "}
                                     {formatearFechaUtcCorta(sumarDiasIso(valorFechaInicio, -(diasCierreVenta + 1)))})
                                 </p>
                             </div>
                             <div>
-                                <span className="text-texto-suave">Grupo y bloqueo autoridad</span>
-                                <p className="font-semibold text-texto">
+                                <span className="text-indigo-2">Grupo y bloqueo autoridad</span>
+                                <p className="font-semibold text-indigo">
                                     {opciones.tamanoMaximo} pasajeros + {personalSeleccionadoIds.length} personal ={" "}
                                     <strong>{totalLugaresConPersonalElegido} lugares</strong>
                                 </p>
                             </div>
                             <div>
-                                <label className="text-texto-suave" htmlFor="precio-salida">
+                                <label className="text-indigo-2" htmlFor="precio-salida">
                                     Precio por pasajero (se congela al guardar)
                                 </label>
                                 <div className="mt-0.5 flex items-center gap-2">
-                                    <span className="font-semibold text-texto">USD</span>
+                                    <span className="font-semibold text-indigo">USD</span>
                                     <input
                                         id="precio-salida"
                                         type="number"
@@ -1265,14 +1227,14 @@ function FormularioCrearSalida({
                                         step="0.01"
                                         value={precioAjustado === "" ? opciones.tarifa.monto : precioAjustado}
                                         onChange={(e) => setPrecioAjustado(e.target.value)}
-                                        className="w-28 rounded-control border border-borde bg-white px-2 py-1 text-sm font-semibold text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                        className="w-28 rounded-control border border-linea bg-white px-2 py-1 text-sm font-semibold text-indigo outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
                                     />
                                 </div>
-                                <p className="text-xs text-texto-suave">
+                                <p className="text-body-sm text-indigo-2">
                                     Tarifa del paquete: USD {opciones.tarifa.monto} ({opciones.tarifa.temporada})
                                 </p>
                                 {extraLogistica > 0 ? (
-                                    <p className="mt-1 text-xs text-amber-800">
+                                    <p className="mt-1 text-xs text-espera">
                                         La logística elegida cuesta {formatearMonto(extraLogistica)} más por pasajero que la referencia del paquete
                                         {extraHotel > 0 && extraTransporte > 0
                                             ? ` (hotel ${formatearMonto(extraHotel)}, transporte ${formatearMonto(extraTransporte)})`
@@ -1285,42 +1247,42 @@ function FormularioCrearSalida({
                                             onClick={() =>
                                                 setPrecioAjustado(String(Math.round((opciones.tarifa!.monto + extraLogistica) * 100) / 100))
                                             }
-                                            className="font-semibold text-marca underline hover:text-marca-oscura"
+                                            className="font-semibold text-indigo underline hover:text-indigo"
                                         >
                                             Sumar al precio
                                         </button>
                                     </p>
                                 ) : null}
                                 {!precioValido ? (
-                                    <p className="text-xs font-semibold text-peligro">
+                                    <p className="text-xs font-semibold text-critico">
                                         El precio no puede ser menor a la tarifa del paquete (USD {opciones.tarifa.monto}).
                                     </p>
                                 ) : null}
-                                <p className="text-xs text-texto-suave">
+                                <p className="text-body-sm text-indigo-2">
                                     Si se llena: {opciones.tamanoMaximo} × {formatearMonto(precioFinal)} ={" "}
-                                    <strong className="text-texto">{formatearMonto(opciones.tamanoMaximo * precioFinal)}</strong>
+                                    <strong className="text-indigo">{formatearMonto(opciones.tamanoMaximo * precioFinal)}</strong>
                                 </p>
                             </div>
                             <div>
-                                <span className="text-texto-suave">Hoteles</span>
-                                <p className="font-semibold text-texto">
+                                <span className="text-indigo-2">Hoteles</span>
+                                <p className="font-semibold text-indigo">
                                     {hotelesElegidosObjetos.length > 0
                                         ? hotelesElegidosObjetos.map((h) => h.nombreServicio).join(", ")
                                         : "Sin noches de hotel"}
                                 </p>
                             </div>
                             <div>
-                                <span className="text-texto-suave">Transporte</span>
-                                <p className="font-semibold text-texto">
+                                <span className="text-indigo-2">Transporte</span>
+                                <p className="font-semibold text-indigo">
                                     {transporteElegido
                                         ? `${transporteElegido.nombreServicio} (${transporteElegido.capacidadVehiculo} asientos)`
                                         : "—"}
                                 </p>
                             </div>
                             {opciones.tren ? (
-                                <div className="sm:col-span-2 border-t border-borde/60 pt-2">
-                                    <span className="text-texto-suave">Tren incluido</span>
-                                    <p className="font-semibold text-texto">
+                                <div className="sm:col-span-2 border-t border-linea/60 pt-2">
+                                    <span className="text-indigo-2">Tren incluido</span>
+                                    <p className="font-semibold text-indigo">
                                         {opciones.tren.nombreServicio} · Sale {opciones.tren.horarioSalida}, llega{" "}
                                         {opciones.tren.horarioLlegada}
                                     </p>
@@ -1329,22 +1291,22 @@ function FormularioCrearSalida({
                         </div>
 
                         {/* Control proyectado de equipo (B3) */}
-                        <div className="space-y-2">
-                            <h3 className="text-sm font-bold text-navegacion">
+                        <div className="space-y-3 rounded-2xl border border-linea bg-white p-6">
+                            <h3 className="font-display text-headline-sm font-bold text-indigo">
                                 Stock proyectado de equipamiento
                             </h3>
-                            <p className="text-xs text-texto-suave">
+                            <p className="text-body-sm text-indigo-2">
                                 El equipo no se descuenta ahora: se descontará día por día a medida que ingresen compras.
                             </p>
 
                             {opciones.equipo.length === 0 ? (
-                                <p className="text-xs text-texto-suave">
+                                <p className="text-body-sm text-indigo-2">
                                     Este paquete no declara equipamiento propio.
                                 </p>
                             ) : (
-                                <div className="overflow-x-auto rounded-control border border-borde">
-                                    <table className="min-w-full divide-y divide-borde text-left text-xs">
-                                        <thead className="bg-slate-50 font-semibold text-texto-suave">
+                                <div className="overflow-x-auto rounded-xl border border-linea">
+                                    <table className="cifra min-w-full divide-y divide-linea text-left text-body-sm">
+                                        <thead className="bg-indigo-claro/60 font-bold text-indigo-2">
                                             <tr>
                                                 <th className="px-3 py-2">Equipo</th>
                                                 <th className="px-3 py-2">Regla</th>
@@ -1356,10 +1318,10 @@ function FormularioCrearSalida({
                                         <tbody className="divide-y divide-borde bg-white">
                                             {opciones.equipo.map((eq) => (
                                                 <tr key={eq.idservicio}>
-                                                    <td className="px-3 py-2 font-semibold text-texto">
+                                                    <td className="px-3 py-2 font-semibold text-indigo">
                                                         {eq.nombreServicio}
                                                     </td>
-                                                    <td className="px-3 py-2 text-texto-suave">
+                                                    <td className="px-3 py-2 text-indigo-2">
                                                         {eq.cadaPasajeros ? `${eq.cantidad} cada ${eq.cadaPasajeros} pax` : `${eq.cantidad} por salida`}
                                                     </td>
                                                     <td className="px-3 py-2 text-right font-semibold">
@@ -1368,18 +1330,18 @@ function FormularioCrearSalida({
                                                     <td className="px-3 py-2 text-right">
                                                         {eq.libre}
                                                         {eq.fechaCritica ? (
-                                                            <span className="block text-[11px] text-texto-suave">
+                                                            <span className="block text-[11px] text-indigo-2">
                                                                 mín. el {formatearFechaUtcCorta(eq.fechaCritica)}
                                                             </span>
                                                         ) : null}
                                                     </td>
                                                     <td className="px-3 py-2">
                                                         {eq.nivel === "OK" ? (
-                                                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+                                                            <span className="rounded-full bg-chilca-tint px-2.5 py-0.5 font-bold text-chilca">
                                                                 Alcanza
                                                             </span>
                                                         ) : eq.nivel === "RIESGO" ? (
-                                                            <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">
+                                                            <span className="rounded-full bg-espera-tint px-2.5 py-0.5 font-bold text-espera">
                                                                 Justo (50–100%)
                                                             </span>
                                                         ) : (
@@ -1433,7 +1395,7 @@ function FormularioCrearSalida({
                         </div>
 
                         {valorTamanoMaximo !== opciones.tamanoMaximo ? (
-                            <p className="text-xs text-amber-800">
+                            <p className="text-xs text-espera">
                                 El tamaño del grupo se modificó: volvé al paso 1 para recalcular las opciones.
                             </p>
                         ) : null}
