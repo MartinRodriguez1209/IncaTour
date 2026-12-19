@@ -1,3 +1,4 @@
+import { PasajerosSalida } from "./PasajerosSalida";
 import { useId, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Alerta from "./Alerta";
@@ -819,6 +820,20 @@ export function FormularioAsignarRecursos({
                     </div>
                 )}
             </div>
+
+            {/* Pasajeros y manifiesto: quiénes viajan y con qué pasaporte, antes de emitir los permisos */}
+            {pasajerosConfirmados > 0 ? (
+                <details className="group space-y-3 rounded-control border border-borde p-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold text-navegacion">
+                        <span>Pasajeros y manifiesto ({pasajerosConfirmados})</span>
+                        <span className="text-xs font-semibold text-texto-suave group-open:hidden">Ver detalle</span>
+                        <span className="hidden text-xs font-semibold text-texto-suave group-open:inline">Ocultar</span>
+                    </summary>
+                    <div className="pt-3">
+                        <PasajerosSalida idsalida={datos.salida.idsalida} />
+                    </div>
+                </details>
+            ) : null}
 
             {/* Acciones */}
             <div className="flex flex-wrap items-center justify-end gap-3 border-t border-borde pt-4">
