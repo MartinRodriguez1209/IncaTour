@@ -107,7 +107,7 @@ function ModalCalificarEvaluado({
           <button
             type="button"
             onClick={onCerrar}
-            className="rounded-lg p-1 text-texto-suave hover:bg-slate-100 hover:text-texto"
+            className="rounded-lg p-1 text-texto-suave hover:bg-indigo-claro hover:text-texto"
             aria-label="Cerrar"
           >
             <X className="h-4 w-4 shrink-0" aria-hidden />
@@ -134,7 +134,7 @@ function ModalCalificarEvaluado({
                     className={`flex flex-col items-center justify-center rounded-xl border py-2.5 px-2 text-center transition-colors ${
                       activo
                         ? "border-primario bg-primario text-white shadow-sm"
-                        : "border-borde bg-white text-texto hover:bg-slate-50"
+                        : "border-borde bg-white text-texto hover:bg-algodon"
                     }`}
                   >
                     <span className="text-base font-bold">{valor} ★</span>
@@ -167,7 +167,7 @@ function ModalCalificarEvaluado({
                   className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
                     comentario === sugerencia
                       ? "border-primario bg-marca-suave font-medium text-primario"
-                      : "border-borde bg-white text-texto-suave hover:bg-slate-100 hover:text-texto"
+                      : "border-borde bg-white text-texto-suave hover:bg-indigo-claro hover:text-texto"
                   }`}
                 >
                   {sugerencia}
@@ -309,7 +309,8 @@ export function EvaluacionesPage() {
       {/* Selector superior entre CU-43 y CU-42 */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-navegacion">Reseñas y evaluaciones</h1>
+          <p className="text-label-sm font-bold uppercase text-cochinilla">Después del viaje</p>
+          <h1 className="text-headline-lg font-extrabold text-indigo">Reseñas y evaluaciones</h1>
         </div>
         <div className="flex items-center gap-2 rounded-xl border border-borde bg-white p-1">
           <button
@@ -318,7 +319,7 @@ export function EvaluacionesPage() {
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               modoVista === "consultar"
                 ? "bg-primario text-white shadow-sm"
-                : "text-texto-suave hover:bg-slate-100 hover:text-texto"
+                : "text-texto-suave hover:bg-indigo-claro hover:text-texto"
             }`}
           >
             <span className="inline-flex items-center gap-1.5"><ChartColumn className="h-3.5 w-3.5 shrink-0" aria-hidden /> Consultar</span>
@@ -329,7 +330,7 @@ export function EvaluacionesPage() {
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               modoVista === "evaluar"
                 ? "bg-primario text-white shadow-sm"
-                : "text-texto-suave hover:bg-slate-100 hover:text-texto"
+                : "text-texto-suave hover:bg-indigo-claro hover:text-texto"
             }`}
           >
             <span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5 shrink-0" aria-hidden /> Evaluar salidas</span>
@@ -353,7 +354,7 @@ export function EvaluacionesPage() {
                 Promedio de reseñas
               </div>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-3xl font-bold text-navegacion">
+                <span className="text-headline-lg font-extrabold text-indigo">
                   {consulta?.resumen.promedio !== null && consulta?.resumen.promedio !== undefined
                     ? `${consulta.resumen.promedio} ★`
                     : "Sin reseñas"}
@@ -367,7 +368,7 @@ export function EvaluacionesPage() {
               <div className="text-sm font-semibold text-texto-suave">
                 Evaluaciones al personal
               </div>
-              <div className="mt-2 text-3xl font-bold text-navegacion">
+              <div className="mt-2 text-headline-lg font-extrabold text-indigo">
                 {consulta?.evaluaciones.personal.length ?? 0}
               </div>
             </div>
@@ -375,7 +376,7 @@ export function EvaluacionesPage() {
               <div className="text-sm font-semibold text-texto-suave">
                 Evaluaciones a proveedores
               </div>
-              <div className="mt-2 text-3xl font-bold text-navegacion">
+              <div className="mt-2 text-headline-lg font-extrabold text-indigo">
                 {consulta?.evaluaciones.proveedores.length ?? 0}
               </div>
             </div>
@@ -480,7 +481,7 @@ export function EvaluacionesPage() {
                     className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                       activo
                         ? "border-primario bg-primario text-white"
-                        : "border-borde bg-white text-texto-suave hover:bg-slate-100 hover:text-texto"
+                        : "border-borde bg-white text-texto-suave hover:bg-indigo-claro hover:text-texto"
                     }`}
                   >
                     {op.label}
@@ -519,7 +520,7 @@ export function EvaluacionesPage() {
                     className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                       pestana === p.id
                         ? "border-primario bg-primario text-white"
-                        : "border-borde bg-white text-texto-suave hover:bg-slate-100 hover:text-texto"
+                        : "border-borde bg-white text-texto-suave hover:bg-indigo-claro hover:text-texto"
                     }`}
                   >
                     {p.titulo} ({p.cantidad})
@@ -547,7 +548,7 @@ export function EvaluacionesPage() {
                   renderizar={(r) => (
                     <div
                       key={`${r.idcliente}-${r.idsalida}`}
-                      className="rounded-lg border border-borde bg-slate-50 p-3.5"
+                      className="rounded-lg border border-borde bg-algodon p-3.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -578,7 +579,7 @@ export function EvaluacionesPage() {
                   renderizar={(ev) => (
                     <div
                       key={`pers-${ev.idsalida}-${ev.idpersonal}`}
-                      className="rounded-lg border border-borde bg-slate-50 p-3.5"
+                      className="rounded-lg border border-borde bg-algodon p-3.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -610,7 +611,7 @@ export function EvaluacionesPage() {
                   renderizar={(ev) => (
                     <div
                       key={`prov-${ev.idsalida}-${ev.idproveedor}`}
-                      className="rounded-lg border border-borde bg-slate-50 p-3.5"
+                      className="rounded-lg border border-borde bg-algodon p-3.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -660,13 +661,13 @@ export function EvaluacionesPage() {
               </label>
             </div>
             {salidasFinalizadas.length === 0 ? (
-              <div className="rounded-lg border border-borde bg-slate-50 p-4 text-xs text-texto-suave">
+              <div className="rounded-lg border border-borde bg-algodon p-4 text-xs text-texto-suave">
                 No hay salidas en estado <strong>FINALIZADA</strong> en este momento. Recordá que
                 solo se puede calificar el desempeño una vez
                 que la salida ha concluido.
               </div>
             ) : salidasAEvaluar.length === 0 ? (
-              <div className="rounded-lg border border-borde bg-slate-50 p-4 text-xs text-texto-suave">
+              <div className="rounded-lg border border-borde bg-algodon p-4 text-xs text-texto-suave">
                 No quedan salidas con evaluaciones pendientes.
               </div>
             ) : (
@@ -686,7 +687,7 @@ export function EvaluacionesPage() {
                       className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors ${
                         activa
                           ? "border-primario bg-marca-suave/50 ring-1 ring-primario"
-                          : "border-borde bg-white hover:bg-slate-50"
+                          : "border-borde bg-white hover:bg-algodon"
                       }`}
                     >
                       <div className="flex w-full items-center justify-between">
@@ -694,7 +695,7 @@ export function EvaluacionesPage() {
                           {s.nroSalida}
                         </span>
                         {pendientes === undefined ? null : pendientes > 0 ? (
-                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-advertencia">
+                          <span className="rounded-full bg-espera-tint px-2 py-0.5 text-xs font-semibold text-advertencia">
                             {pendientes} pendiente{pendientes === 1 ? "" : "s"}
                           </span>
                         ) : (
@@ -757,7 +758,7 @@ export function EvaluacionesPage() {
                       {evaluablesSalida.personal.map((p) => (
                         <div
                           key={p.idpersonal}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-borde bg-slate-50 p-3.5"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-borde bg-algodon p-3.5"
                         >
                           <div>
                             <div className="flex items-center gap-2">
@@ -831,7 +832,7 @@ export function EvaluacionesPage() {
                       {evaluablesSalida.proveedores.map((prov) => (
                         <div
                           key={prov.idproveedor}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-borde bg-slate-50 p-3.5"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-borde bg-algodon p-3.5"
                         >
                           <div>
                             <div className="flex items-center gap-2">

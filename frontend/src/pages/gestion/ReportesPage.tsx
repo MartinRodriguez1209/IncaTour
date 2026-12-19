@@ -35,7 +35,7 @@ function Barras({ items, maximo }: GraficoDeReporte) {
                         <span className="text-texto">{item.etiqueta}</span>
                         <span className="shrink-0 font-semibold text-navegacion">{item.texto}</span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100">
+                    <div className="h-2 rounded-full bg-indigo-claro">
                         <div
                             className="h-2 rounded-full"
                             style={{ width: `${Math.max(0, (item.valor / tope) * 100)}%`, backgroundColor: COLORES_GRAFICO[0] }}
@@ -67,7 +67,7 @@ function Columnas({ items, maximo }: GraficoDeReporte) {
                         onMouseEnter={() => setActivo(i)}
                         onFocus={() => setActivo(i)}
                         onClick={() => setActivo(i)}
-                        className="flex min-w-0 flex-1 items-end hover:bg-slate-50"
+                        className="flex min-w-0 flex-1 items-end hover:bg-algodon"
                     >
                         <span
                             className="block w-full rounded-t"
@@ -218,7 +218,8 @@ function ReportesPage() {
     return (
         <div className="mx-auto max-w-7xl space-y-6">
             <div>
-                <h1 className="text-3xl font-bold text-navegacion">Reportes</h1>
+                <p className="text-label-sm font-bold uppercase text-cochinilla">Números del negocio</p>
+                <h1 className="text-headline-lg font-extrabold text-indigo">Reportes</h1>
                 <p className="text-sm text-texto-suave">{definicion.descripcion}</p>
             </div>
 
@@ -233,7 +234,7 @@ function ReportesPage() {
                         className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
                             r.tipo === tipo
                                 ? "border-primario bg-primario text-white"
-                                : "border-borde bg-white text-texto-suave hover:bg-slate-100"
+                                : "border-borde bg-white text-texto-suave hover:bg-indigo-claro"
                         }`}
                     >
                         {r.titulo}

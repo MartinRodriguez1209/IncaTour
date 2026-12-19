@@ -238,10 +238,10 @@ export function FormularioAsignarRecursos({
                     <span
                         className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
                             salida.ventaAbierta
-                                ? "bg-sky-100 text-sky-900"
+                                ? "bg-indigo-claro text-indigo"
                                 : habilitarConfirmacion
-                                  ? "bg-emerald-100 text-emerald-900"
-                                  : "bg-amber-100 text-amber-900"
+                                  ? "bg-chilca-tint text-chilca"
+                                  : "bg-espera-tint text-espera"
                         }`}
                     >
                         {salida.ventaAbierta
@@ -326,7 +326,7 @@ export function FormularioAsignarRecursos({
                         ) : null}
 
                         {/* Accesos directos para resolver cada pendiente en su pantalla correspondiente */}
-                        <div className="space-y-2 border-t border-rose-200/80 pt-2.5">
+                        <div className="space-y-2 border-t border-critico/30/80 pt-2.5">
                             {equipoConFalta.map((item) => {
                                 const rutaProveedor = item.idproveedor
                                     ? `/gestion/proveedores/${item.idproveedor}/servicios`
@@ -338,7 +338,7 @@ export function FormularioAsignarRecursos({
                                 return (
                                     <div
                                         key={item.idservicio}
-                                        className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-rose-200 bg-white/90 px-3 py-2 text-xs text-texto"
+                                        className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-critico/30 bg-white/90 px-3 py-2 text-xs text-texto"
                                     >
                                         <div className="min-w-0">
                                             <span className="font-bold text-navegacion">
@@ -363,7 +363,7 @@ export function FormularioAsignarRecursos({
                                 {reservasSinAlojamiento.length > 0 ? (
                                     <Link
                                         to={`/gestion/solicitudes?salida=${salida.nroSalida}`}
-                                        className="inline-flex items-center gap-1.5 rounded-control border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-navegacion shadow-2xs transition hover:border-marca hover:bg-marca-suave/40"
+                                        className="inline-flex items-center gap-1.5 rounded-control border border-espera/30 bg-white px-3 py-1.5 text-xs font-semibold text-navegacion shadow-2xs transition hover:border-marca hover:bg-marca-suave/40"
                                     >
                                         <span>
                                             Resolver solicitudes de hotel ({reservasSinAlojamiento.length})
@@ -406,7 +406,7 @@ export function FormularioAsignarRecursos({
 
             {/* Resumen numérico */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-                <div className="rounded-control border border-borde bg-slate-50/70 p-3">
+                <div className="rounded-control border border-borde bg-algodon/70 p-3">
                     <span className="font-semibold uppercase tracking-wide text-texto-suave">
                         Fechas
                     </span>
@@ -417,7 +417,7 @@ export function FormularioAsignarRecursos({
                         Cierre venta: {formatearFechaUtcCorta(salida.ultimoDiaVenta)}
                     </p>
                 </div>
-                <div className="rounded-control border border-borde bg-slate-50/70 p-3">
+                <div className="rounded-control border border-borde bg-algodon/70 p-3">
                     <span className="font-semibold uppercase tracking-wide text-texto-suave">
                         Pasajeros confirmados
                     </span>
@@ -428,7 +428,7 @@ export function FormularioAsignarRecursos({
                         Dotación mínima: {dotacionRequerida.guias} guía(s) · {dotacionRequerida.porteadores} porteador(es)
                     </p>
                 </div>
-                <div className="rounded-control border border-borde bg-slate-50/70 p-3">
+                <div className="rounded-control border border-borde bg-algodon/70 p-3">
                     <span className="font-semibold uppercase tracking-wide text-texto-suave">
                         Personal asignado
                     </span>
@@ -445,7 +445,7 @@ export function FormularioAsignarRecursos({
                               }`}
                     </p>
                 </div>
-                <div className="rounded-control border border-borde bg-slate-50/70 p-3">
+                <div className="rounded-control border border-borde bg-algodon/70 p-3">
                     <span className="font-semibold uppercase tracking-wide text-texto-suave">
                         {sinPermiso ? "Autoridad del parque" : "Lugares sobrantes"}
                     </span>
@@ -511,7 +511,7 @@ export function FormularioAsignarRecursos({
                 </div>
 
                 {salidaSinPersonal ? (
-                    <div className="space-y-3 rounded-control border border-amber-200 bg-amber-50/40 p-4">
+                    <div className="space-y-3 rounded-control border border-espera/30 bg-espera-tint/40 p-4">
                         <p className="text-xs text-texto-suave">
                             Esta salida fue creada sin personal asignado. Elegí al menos{" "}
                             <strong>{dotacionRequerida.guias} guía(s)</strong> y{" "}
@@ -533,8 +533,8 @@ export function FormularioAsignarRecursos({
                                         <span
                                             className={
                                                 guiasElegidosCount >= dotacionRequerida.guias
-                                                    ? "text-emerald-700"
-                                                    : "text-amber-800"
+                                                    ? "text-chilca"
+                                                    : "text-espera"
                                             }
                                         >
                                             {guiasElegidosCount} / {dotacionRequerida.guias}
@@ -545,7 +545,7 @@ export function FormularioAsignarRecursos({
                                             const marcado = personalElegidoIds.includes(g.idpersonal);
                                             return (
                                                 <li key={g.idpersonal}>
-                                                    <label className="flex items-center justify-between rounded border border-borde px-2.5 py-1.5 text-xs cursor-pointer hover:bg-slate-50">
+                                                    <label className="flex items-center justify-between rounded border border-borde px-2.5 py-1.5 text-xs cursor-pointer hover:bg-algodon">
                                                         <span className="flex items-center gap-2">
                                                             <input
                                                                 type="checkbox"
@@ -572,8 +572,8 @@ export function FormularioAsignarRecursos({
                                             className={
                                                 porteadoresElegidosCount >=
                                                 dotacionRequerida.porteadores
-                                                    ? "text-emerald-700"
-                                                    : "text-amber-800"
+                                                    ? "text-chilca"
+                                                    : "text-espera"
                                             }
                                         >
                                             {porteadoresElegidosCount} /{" "}
@@ -585,7 +585,7 @@ export function FormularioAsignarRecursos({
                                             const marcado = personalElegidoIds.includes(p.idpersonal);
                                             return (
                                                 <li key={p.idpersonal}>
-                                                    <label className="flex items-center justify-between rounded border border-borde px-2.5 py-1.5 text-xs cursor-pointer hover:bg-slate-50">
+                                                    <label className="flex items-center justify-between rounded border border-borde px-2.5 py-1.5 text-xs cursor-pointer hover:bg-algodon">
                                                         <span className="flex items-center gap-2">
                                                             <input
                                                                 type="checkbox"
@@ -616,7 +616,7 @@ export function FormularioAsignarRecursos({
                                 className={`flex items-start justify-between gap-2 rounded-control border p-3 text-xs ${
                                     p.apto
                                         ? "border-borde bg-white"
-                                        : "border-rose-300 bg-rose-50"
+                                        : "border-critico/30 bg-critico-tint"
                                 }`}
                             >
                                 <div>
@@ -633,8 +633,8 @@ export function FormularioAsignarRecursos({
                                 <span
                                     className={`rounded-full px-2 py-0.5 font-semibold ${
                                         p.apto
-                                            ? "bg-emerald-100 text-emerald-800"
-                                            : "bg-rose-200 text-rose-900"
+                                            ? "bg-chilca-tint text-chilca"
+                                            : "bg-rose-200 text-critico"
                                     }`}
                                 >
                                     {p.apto ? "Apto" : "No apto"}
@@ -678,7 +678,7 @@ export function FormularioAsignarRecursos({
                                                 : "—"}
                                         </p>
                                     </div>
-                                    <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-navegacion">
+                                    <span className="rounded bg-indigo-claro px-2 py-0.5 font-semibold text-navegacion">
                                         {h.pasajeros} pax
                                     </span>
                                 </li>
@@ -712,8 +712,8 @@ export function FormularioAsignarRecursos({
                             <span
                                 className={`inline-block rounded-full px-2 py-0.5 font-semibold ${
                                     transporte.alcanza
-                                        ? "bg-emerald-100 text-emerald-800"
-                                        : "bg-rose-100 text-rose-900"
+                                        ? "bg-chilca-tint text-chilca"
+                                        : "bg-critico-tint text-critico"
                                 }`}
                             >
                                 {transporte.alcanza
@@ -752,7 +752,7 @@ export function FormularioAsignarRecursos({
                 ) : (
                     <div className="overflow-x-auto rounded-control border border-borde">
                         <table className="min-w-full divide-y divide-borde text-left text-xs">
-                            <thead className="bg-slate-50 font-semibold text-texto-suave">
+                            <thead className="bg-algodon font-semibold text-texto-suave">
                                 <tr>
                                     <th className="px-3 py-2">Artículo</th>
                                     <th className="px-3 py-2">Regla</th>
@@ -787,7 +787,7 @@ export function FormularioAsignarRecursos({
                                             className={`px-3 py-2 text-right font-bold ${
                                                 item.falta > 0
                                                     ? "text-peligro"
-                                                    : "text-emerald-700"
+                                                    : "text-chilca"
                                             }`}
                                         >
                                             {item.falta > 0 ? (

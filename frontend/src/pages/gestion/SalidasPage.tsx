@@ -73,9 +73,9 @@ const ESTADOS_HISTORIAL = ["FINALIZADA", "CANCELADA"];
 // Tres tonos para todas las alertas de la tabla:
 // rojo = impide operar o ya está vencido · ámbar = resolver pronto, no bloquea · azul = el próximo paso normal
 const TONO_ALERTA = {
-    rojo: "inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-800",
-    ambar: "inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800",
-    azul: "inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800",
+    rojo: "inline-flex items-center gap-1 rounded border border-critico/30 bg-critico-tint px-2 py-0.5 text-xs font-semibold text-critico",
+    ambar: "inline-flex items-center gap-1 rounded border border-espera/30 bg-espera-tint px-2 py-0.5 text-xs font-semibold text-espera",
+    azul: "inline-flex items-center gap-1 rounded border border-linea bg-indigo-claro px-2 py-0.5 text-xs font-semibold text-indigo",
 };
 
 const ALERTAS_RECORRIDO: Record<string, string> = {
@@ -1103,7 +1103,7 @@ function SalidasPage() {
             renderizar: (fila: Salida) => (
                 <div className="space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="inline-flex items-center rounded bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-800">
+                        <span className="inline-flex items-center rounded bg-indigo-claro px-2 py-0.5 text-xs font-bold text-indigo">
                             {fila.nroSalida}
                         </span>
                     </div>
@@ -1129,13 +1129,13 @@ function SalidasPage() {
                 let badgeTiempo = null;
                 if (fila.estado === "FINALIZADA") {
                     badgeTiempo = (
-                        <span className="inline-block text-xs font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                        <span className="inline-block text-xs font-medium text-indigo-2 bg-indigo-claro px-1.5 py-0.5 rounded">
                             Concluida
                         </span>
                     );
                 } else if (fila.estado === "EN_CURSO") {
                     badgeTiempo = (
-                        <span className="inline-block text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                        <span className="inline-block text-xs font-semibold text-chilca bg-chilca-tint border border-chilca/30 px-1.5 py-0.5 rounded">
                             En curso
                         </span>
                     );
@@ -1143,7 +1143,7 @@ function SalidasPage() {
                     const dias = diasEntre(hoy, inicioStr);
                     if (dias > 0) {
                         badgeTiempo = (
-                            <span className="inline-block text-xs font-medium text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">
+                            <span className="inline-block text-xs font-medium text-indigo bg-indigo-claro border border-linea px-1.5 py-0.5 rounded">
                                 En {dias} {dias === 1 ? "día" : "días"}
                             </span>
                         );
@@ -1171,7 +1171,7 @@ function SalidasPage() {
                             </p>
                         ) : null}
                         {diasAntes > 0 ? (
-                            <p className="font-semibold text-amber-800">
+                            <p className="font-semibold text-espera">
                                 Finalizó {diasAntes} {diasAntes === 1 ? "día" : "días"} antes
                             </p>
                         ) : null}
@@ -1202,7 +1202,7 @@ function SalidasPage() {
                                 </span>
                             </span>
                         </div>
-                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                        <div className="w-full bg-indigo-claro rounded-full h-1.5 overflow-hidden">
                             <div
                                 className={`h-full ${colorBarra} transition-all duration-300`}
                                 style={{ width: `${porcentaje}%` }}
@@ -1229,10 +1229,10 @@ function SalidasPage() {
                                         {fila.stockLocal} {fila.stockLocal === 1 ? "libre" : "libres"}
                                     </span>
                                     {confirmados === 0 && (
-                                        <span className="text-amber-700 font-medium">Sin ventas</span>
+                                        <span className="text-espera font-medium">Sin ventas</span>
                                     )}
                                     {fila.stockLocal === 0 && (
-                                        <span className="text-rose-600 font-semibold">Completo</span>
+                                        <span className="text-critico font-semibold">Completo</span>
                                     )}
                                 </>
                             ) : (
@@ -1270,7 +1270,7 @@ function SalidasPage() {
                         </span>
                         {/* B4: la venta termina sola por fecha; la salida sigue Publicada hasta que el admin la confirma */}
                         {fila.estado === "PUBLICADA" && fila.ventaAbierta === false && !fila.alertas?.includes("PENDIENTE_CONFIRMAR") ? (
-                            <span className="block text-xs font-semibold text-amber-800">Venta terminada · falta confirmar</span>
+                            <span className="block text-xs font-semibold text-espera">Venta terminada · falta confirmar</span>
                         ) : null}
 
                         {fila.estado === "EN_CURSO" && (
@@ -1278,33 +1278,33 @@ function SalidasPage() {
                                 {desfasada ? (
                                     <div className="flex flex-col gap-0.5">
                                         <span
-                                            className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900"
+                                            className="inline-flex items-center gap-1 rounded border border-espera/30 bg-espera-tint px-2 py-0.5 text-xs font-semibold text-espera"
                                             title="Discrepancia entre la etapa informada por el guía y la etapa esperada según itinerario"
                                         >
                                             <span>
                                                 {informada !== null ? `Etapa ${informada}` : "Sin informe"}
                                             </span>
                                             {textoEsperada && (
-                                                <span className="font-normal text-amber-700">
+                                                <span className="font-normal text-espera">
                                                     · {textoEsperada}
                                                 </span>
                                             )}
                                         </span>
-                                        <span className="text-xs font-semibold text-amber-700">
+                                        <span className="text-xs font-semibold text-espera">
                                             Desfasada
                                         </span>
                                     </div>
                                 ) : (
                                     <div className="flex flex-col gap-0.5">
-                                        <span className="inline-flex items-center rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                                        <span className="inline-flex items-center rounded border border-chilca/30 bg-chilca-tint px-2 py-0.5 text-xs font-medium text-chilca">
                                             {informada !== null ? `Etapa ${informada}` : "Iniciada"}
                                             {textoEsperada && (
-                                                <span className="ml-1 text-emerald-600">
+                                                <span className="ml-1 text-chilca">
                                                     · {textoEsperada}
                                                 </span>
                                             )}
                                         </span>
-                                        <span className="text-xs text-emerald-700 font-medium">
+                                        <span className="text-xs text-chilca font-medium">
                                             Al día
                                         </span>
                                     </div>
@@ -1339,7 +1339,7 @@ function SalidasPage() {
                 if (totalPersonal === 0) {
                     return (
                         <div className="space-y-1 text-xs">
-                            <span className="inline-flex items-center rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                            <span className="inline-flex items-center rounded bg-indigo-claro px-2 py-0.5 text-xs font-medium text-indigo-2">
                                 Sin asignar
                             </span>
                         </div>
@@ -1460,7 +1460,7 @@ function SalidasPage() {
                             <Link
                                 to={`/gestion/solicitudes?salida=${fila.nroSalida}`}
                                 title="Solicitudes de alojamiento pendientes en salida próxima (< 7 días)"
-                                className={`${TONO_ALERTA.azul} hover:bg-sky-100 transition-colors`}
+                                className={`${TONO_ALERTA.azul} hover:bg-indigo-claro transition-colors`}
                             >
                                 <span>
                                     {cantSolicitudes !== undefined && cantSolicitudes > 0
@@ -1546,7 +1546,8 @@ function SalidasPage() {
             ) : (
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-navegacion">Salidas</h1>
+                    <p className="text-label-sm font-bold uppercase text-cochinilla">Operación</p>
+                    <h1 className="text-headline-lg font-extrabold text-indigo">Salidas</h1>
                 </div>
                 {esAdmin ? (
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -1592,7 +1593,7 @@ function SalidasPage() {
                             </Boton>
                         </div>
                         {mensajeExito.advertencias && mensajeExito.advertencias.length > 0 ? (
-                            <ul className="list-disc pl-5 text-xs font-medium text-amber-900">
+                            <ul className="list-disc pl-5 text-xs font-medium text-espera">
                                 {mensajeExito.advertencias.map((adv, idx) => (
                                     <li key={idx}>{adv}</li>
                                 ))}
@@ -1685,9 +1686,9 @@ function SalidasPage() {
                             </Boton>
                         </div>
 
-                        <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-emerald-200/70 text-xs">
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-chilca/30/70 text-xs">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Permisos
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
@@ -1699,15 +1700,15 @@ function SalidasPage() {
                                                   : "permisos nominales"
                                           }`}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     {resultadoAsignacion.requierePermiso === false
                                         ? "Circuito de acceso libre"
                                         : "Emitidos ante la autoridad gubernamental"}
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     {resultadoAsignacion.requierePermiso === false
                                         ? "Bloqueo de cupo"
                                         : "Lugares liberados"}
@@ -1721,15 +1722,15 @@ function SalidasPage() {
                                                   : "lugares liberados"
                                           }`}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     {resultadoAsignacion.requierePermiso === false
                                         ? "No interviene la autoridad del parque"
                                         : "Cupos sobrantes devueltos del bloqueo"}
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Estado de la salida
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950 flex items-center gap-1.5">
@@ -1741,7 +1742,7 @@ function SalidasPage() {
                                         {formatearEstadoSalida(resultadoAsignacion.estado)}
                                     </span>
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Venta cerrada y cupo local en 0
                                 </p>
                             </div>
@@ -1801,20 +1802,20 @@ function SalidasPage() {
                             .
                         </p>
 
-                        <div className="rounded-control border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-1">
+                        <div className="rounded-control border border-espera/30 bg-espera-tint p-3 text-xs text-amber-950 space-y-1">
                             <p className="font-bold">Detalle de la advertencia externa:</p>
                             <p>{resultadoAsignacion.advertencia}</p>
                         </div>
 
                         {errorLiberacionSobrantes ? (
-                            <div className="rounded-control border border-rose-300 bg-rose-50 p-2.5 text-xs text-rose-900">
+                            <div className="rounded-control border border-critico/30 bg-critico-tint p-2.5 text-xs text-critico">
                                 <p className="font-bold">No se pudo reintentar la liberación:</p>
                                 <p>{errorLiberacionSobrantes}</p>
                             </div>
                         ) : null}
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-amber-300/60">
-                            <p className="text-xs text-amber-900 font-medium">
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-espera/30/60">
+                            <p className="text-xs text-espera font-medium">
                                 Podés reintentar la liberación de los lugares sobrantes ante la autoridad ahora:
                             </p>
                             <div className="flex items-center gap-2">
@@ -1874,53 +1875,53 @@ function SalidasPage() {
                             </Boton>
                         </div>
 
-                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 pt-1 border-t border-emerald-200/70 text-xs">
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 pt-1 border-t border-chilca/30/70 text-xs">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Personal saliente
                                 </span>
                                 <p className="mt-0.5 text-sm font-extrabold text-emerald-950">
                                     {resultadoReemplazo.sale.nombreCompleto}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Desvinculado de la salida
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Personal ingresante
                                 </span>
                                 <p className="mt-0.5 text-sm font-extrabold text-emerald-950">
                                     {resultadoReemplazo.entra.nombreCompleto}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Asignado como reemplazante
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Permiso anterior
                                 </span>
                                 <p className="mt-0.5 text-sm font-extrabold text-emerald-950">
                                     {resultadoReemplazo.permisoDadoDeBaja ?? "Sin permiso / N/A"}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     {resultadoReemplazo.permisoDadoDeBaja
                                         ? "Baja informada a la autoridad"
                                         : "No había permiso que dar de baja"}
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Nuevo permiso emitido
                                 </span>
                                 <p className="mt-0.5 text-sm font-extrabold text-emerald-950">
                                     {resultadoReemplazo.permisoNuevo ?? "No emitido"}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     {resultadoReemplazo.permisoNuevo
                                         ? "Emitido para el reemplazante"
                                         : "El reemplazante no recibió permiso"}
@@ -1963,8 +1964,8 @@ function SalidasPage() {
                         </div>
 
                         {resultadoModificarLogistica.advertencias.length > 0 && (
-                            <div className="rounded bg-amber-100/70 border border-amber-300 p-2.5 text-xs text-amber-950 space-y-1">
-                                <span className="font-bold uppercase tracking-wider text-[11px] block text-amber-900">
+                            <div className="rounded bg-espera-tint/70 border border-espera/30 p-2.5 text-xs text-amber-950 space-y-1">
+                                <span className="font-bold uppercase tracking-wider text-[11px] block text-espera">
                                     Requerimientos pendientes informados por el sistema:
                                 </span>
                                 <ul className="list-disc list-inside space-y-0.5 font-medium">
@@ -2099,22 +2100,22 @@ function SalidasPage() {
                             </Boton>
                         </div>
 
-                        <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-emerald-200/70 text-xs">
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-chilca/30/70 text-xs">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Artículos devueltos
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
                                     {resultadoDevolucion.detalle.length}{" "}
                                     {resultadoDevolucion.detalle.length === 1 ? "artículo" : "artículos"}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Registrado en auditoría #{resultadoDevolucion.auditoriaId}
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Reintegradas a stock
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
@@ -2124,13 +2125,13 @@ function SalidasPage() {
                                     )}{" "}
                                     unidades
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Reintegradas al stock del proveedor
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Dañadas o extraviadas
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
@@ -2140,7 +2141,7 @@ function SalidasPage() {
                                     )}{" "}
                                     unidades
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     No reintegradas (con registro de inspección)
                                 </p>
                             </div>
@@ -2159,7 +2160,7 @@ function SalidasPage() {
                                 <span className="font-bold text-navegacion">
                                     {resultadoCancelacion.nroSalida}
                                 </span>{" "}
-                                pasó al estado <span className="font-bold text-rose-700">Cancelada</span>.
+                                pasó al estado <span className="font-bold text-critico">Cancelada</span>.
                                 {resultadoCancelacion.reservasCanceladas !== undefined && (
                                     <>
                                         {" "}Se dieron de baja{" "}
@@ -2187,7 +2188,7 @@ function SalidasPage() {
                         </div>
 
                         {resultadoCancelacion.notificaciones && (
-                            <p className="text-xs text-emerald-900 font-medium">
+                            <p className="text-xs text-chilca font-medium">
                                 Notificaciones por correo a titulares:{" "}
                                 {resultadoCancelacion.notificaciones.enviadas}{" "}
                                 {resultadoCancelacion.notificaciones.enviadas === 1
@@ -2204,7 +2205,7 @@ function SalidasPage() {
                         )}
 
                         {resultadoCancelacion.nota && (
-                            <p className="text-xs text-slate-600 italic">
+                            <p className="text-xs text-indigo-2 italic">
                                 {resultadoCancelacion.nota}
                             </p>
                         )}
@@ -2265,7 +2266,7 @@ function SalidasPage() {
                     }}
                     className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         filtroEstado === "EN_CURSO"
-                            ? "border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20"
+                            ? "border-emerald-500 bg-chilca-tint/50 ring-2 ring-emerald-500/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
@@ -2273,12 +2274,12 @@ function SalidasPage() {
                         <p className="text-sm font-semibold text-texto-suave">
                             En curso ahora
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-navegacion">
+                        <p className="mt-2 text-headline-lg font-extrabold text-indigo">
                             {metricas.enCurso}
                         </p>
                         <p className="mt-1 text-xs text-texto-suave">
                             {metricas.desfasadas > 0 ? (
-                                <span className="font-semibold text-amber-700">
+                                <span className="font-semibold text-espera">
                                     {metricas.desfasadas}{" "}
                                     {metricas.desfasadas === 1 ? "desfasada" : "desfasadas"}
                                 </span>
@@ -2296,7 +2297,7 @@ function SalidasPage() {
                     }}
                     className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         !buscaEnTodas && vista === "alertas"
-                            ? "border-rose-400 bg-rose-50/40 ring-2 ring-rose-400/20"
+                            ? "border-rose-400 bg-critico-tint/40 ring-2 ring-rose-400/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
@@ -2304,12 +2305,12 @@ function SalidasPage() {
                         <p className="text-sm font-semibold text-texto-suave">
                             Requieren atención
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-navegacion">
+                        <p className="mt-2 text-headline-lg font-extrabold text-indigo">
                             {metricas.conAlertas}
                         </p>
                         <p className="mt-1 text-xs text-texto-suave">
                             {metricas.conAlertas > 0 ? (
-                                <span className="font-semibold text-rose-700">
+                                <span className="font-semibold text-critico">
                                     Alertas, permisos o devoluciones
                                 </span>
                             ) : null}
@@ -2334,7 +2335,7 @@ function SalidasPage() {
                         <p className="text-sm font-semibold text-texto-suave">
                             Listas para confirmar
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-navegacion">
+                        <p className="mt-2 text-headline-lg font-extrabold text-indigo">
                             {metricas.paraConfirmar}
                         </p>
                         <p className="mt-1 text-xs text-texto-suave">
@@ -2356,7 +2357,7 @@ function SalidasPage() {
                     }}
                     className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         filtroEstado === "PUBLICADA"
-                            ? "border-sky-500 bg-sky-50/40 ring-2 ring-sky-500/20"
+                            ? "border-sky-500 bg-indigo-claro/40 ring-2 ring-sky-500/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
@@ -2364,7 +2365,7 @@ function SalidasPage() {
                         <p className="text-sm font-semibold text-texto-suave">
                             Publicadas abiertas
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-navegacion">
+                        <p className="mt-2 text-headline-lg font-extrabold text-indigo">
                             {metricas.publicadasAbiertas}
                         </p>
                     </div>
@@ -2405,7 +2406,7 @@ function SalidasPage() {
                                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${
                                     activo
                                         ? "border-primario bg-primario text-white"
-                                        : "border-borde bg-white text-texto-suave hover:bg-slate-100"
+                                        : "border-borde bg-white text-texto-suave hover:bg-indigo-claro"
                                 }`}
                             >
                                 <span>{tab.etiqueta}</span>
@@ -2414,7 +2415,7 @@ function SalidasPage() {
                                         className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
                                             activo
                                                 ? "bg-white/20 text-white"
-                                                : "bg-rose-100 text-rose-800"
+                                                : "bg-critico-tint text-critico"
                                         }`}
                                     >
                                         {tab.contador}
@@ -2478,7 +2479,7 @@ function SalidasPage() {
                             );
                             setPaginaActual(1);
                         }}
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-slate-50"
+                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-algodon"
                     >
                         <option value="">Todos los circuitos</option>
                         {circuitos.map((c) => (
@@ -2504,7 +2505,7 @@ function SalidasPage() {
                             );
                             setPaginaActual(1);
                         }}
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-slate-50"
+                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-algodon"
                     >
                         <option value="">Todos los paquetes</option>
                         {paquetesFiltro.map((p) => (
@@ -2587,7 +2588,7 @@ function SalidasPage() {
                             );
                             setPaginaActual(1);
                         }}
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-slate-50"
+                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-algodon"
                     >
                         <option value="">Todos los guías</option>
                         {personalGuias.map((g) => (

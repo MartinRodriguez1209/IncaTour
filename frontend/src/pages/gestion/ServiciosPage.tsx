@@ -248,7 +248,8 @@ function ServiciosPage() {
                     >
                         ← Volver a proveedores
                     </Link>
-                    <h1 className="text-3xl font-bold text-navegacion">
+                    <p className="text-label-sm font-bold uppercase text-cochinilla">Recursos</p>
+                    <h1 className="text-headline-lg font-extrabold text-indigo">
                         {proveedor?.razonSocial ?? "Servicios"}
                     </h1>
                     <p className="mt-2 text-sm text-texto-suave">

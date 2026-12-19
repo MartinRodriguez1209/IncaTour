@@ -39,7 +39,7 @@ function esGarantiaEstablecimiento(tipoGarantia: string): boolean {
 function estiloEstado(estado: Paquete["estado"]): string {
     return estado === "ACTIVO"
         ? "bg-green-50 text-exito"
-        : "bg-slate-100 text-texto-suave";
+        : "bg-indigo-claro text-texto-suave";
 }
 
 function obtenerGaleriaPaquete(paquete: Paquete): string[] {
@@ -392,7 +392,8 @@ function PaquetesPage() {
         <section className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-navegacion">
+                    <p className="text-label-sm font-bold uppercase text-cochinilla">Catálogo</p>
+                    <h1 className="text-headline-lg font-extrabold text-indigo">
                         Paquetes turísticos
                     </h1>
                 </div>
@@ -591,7 +592,7 @@ function PaquetesPage() {
                                                         {paquete.nombrePaquete}
                                                     </button>
                                                     {paquete.faltaTransporte ? (
-                                                        <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                                                        <span className="rounded-full border border-espera/30 bg-espera-tint px-2 py-0.5 text-xs font-semibold text-espera">
                                                             Falta transporte
                                                         </span>
                                                     ) : null}
@@ -826,7 +827,7 @@ function PaquetesPage() {
                                                     className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                                         paqueteVistaPrevia.tieneImagenesPropias
                                                             ? "bg-green-50 text-exito"
-                                                            : "bg-slate-100 text-texto-suave"
+                                                            : "bg-indigo-claro text-texto-suave"
                                                     }`}
                                                 >
                                                     {paqueteVistaPrevia.tieneImagenesPropias

@@ -30,7 +30,7 @@ const ELEMENTOS_POR_PAGINA = 5;
 function estiloEstado(estado: Temporada["estado"]): string {
     return estado === "ACTIVO"
         ? "bg-green-50 text-exito"
-        : "bg-slate-100 text-texto-suave";
+        : "bg-indigo-claro text-texto-suave";
 }
 
 function TemporadasPage() {
@@ -173,7 +173,8 @@ function TemporadasPage() {
 
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-navegacion">
+                    <p className="text-label-sm font-bold uppercase text-cochinilla">Catálogo</p>
+                    <h1 className="text-headline-lg font-extrabold text-indigo">
                         Temporadas
                     </h1>
                 </div>

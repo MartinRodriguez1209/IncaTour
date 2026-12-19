@@ -454,7 +454,7 @@ export function FormularioModificarLogistica({
             {/* ========================================================== */}
             {/* SECCIÓN 1: TRANSPORTE                                     */}
             {/* ========================================================== */}
-            <div className="rounded-lg border border-borde p-4 space-y-4 bg-slate-50/50">
+            <div className="rounded-lg border border-borde p-4 space-y-4 bg-algodon/50">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-3">
                     <div className="flex items-center gap-2">
                         <Bus className="h-5 w-5 text-marca shrink-0" aria-hidden />
@@ -479,7 +479,7 @@ export function FormularioModificarLogistica({
                             <button
                                 type="button"
                                 onClick={() => setModoTransporte("quitar")}
-                                className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-critico hover:underline cursor-pointer"
                             >
                                 Desasignar
                             </button>
@@ -523,17 +523,17 @@ export function FormularioModificarLogistica({
                                     <p className="text-texto-suave">Proveedor: {transActual.proveedor.razonSocial}</p>
                                     <p className="text-texto-suave">
                                         Comprobante de reserva:{" "}
-                                        <span className="font-mono font-medium text-slate-800">
+                                        <span className="font-mono font-medium text-indigo">
                                             {transActual.comprobanteReserva || "No informado"}
                                         </span>
                                     </p>
                                 </div>
-                                <span className="inline-flex items-center rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                                <span className="inline-flex items-center rounded bg-chilca-tint border border-chilca/30 px-2 py-0.5 text-xs font-semibold text-chilca">
                                     Asignado actualmente
                                 </span>
                             </div>
                         ) : (
-                            <div className="p-3 bg-amber-50 rounded border border-amber-200 text-xs text-amber-900 font-medium">
+                            <div className="p-3 bg-espera-tint rounded border border-espera/30 text-xs text-espera font-medium">
                                 No cuenta con servicio de transporte asignado.
                             </div>
                         )}
@@ -542,16 +542,16 @@ export function FormularioModificarLogistica({
 
                 {/* Vista cuando se marca para quitar (desasignar) */}
                 {modoTransporte === "quitar" && transActual && (
-                    <div className="p-3 bg-rose-50 rounded border border-rose-200 space-y-2 text-xs">
+                    <div className="p-3 bg-critico-tint rounded border border-critico/30 space-y-2 text-xs">
                         <div className="flex items-center justify-between">
-                            <span className="font-bold text-rose-800">
+                            <span className="font-bold text-critico">
                                 Se desasignará: {transActual.nombreServicio} ({transActual.proveedor.razonSocial})
                             </span>
-                            <span className="inline-flex items-center rounded bg-rose-100 border border-rose-300 px-2 py-0.5 text-xs font-bold text-rose-900">
+                            <span className="inline-flex items-center rounded bg-critico-tint border border-critico/30 px-2 py-0.5 text-xs font-bold text-critico">
                                 Pendiente de baja
                             </span>
                         </div>
-                        <p className="text-rose-700">
+                        <p className="text-critico">
                             La salida quedará sin transporte. Deberá cubrirse este requerimiento antes del inicio de la salida.
                         </p>
                     </div>
@@ -567,9 +567,9 @@ export function FormularioModificarLogistica({
                             {cargandoTransportes ? (
                                 <p className="text-xs text-texto-suave">Consultando transportes disponibles...</p>
                             ) : errorTransportes ? (
-                                <p className="text-xs text-rose-600">Error al cargar proveedores de transporte.</p>
+                                <p className="text-xs text-critico">Error al cargar proveedores de transporte.</p>
                             ) : transportes.length === 0 ? (
-                                <p className="text-xs text-amber-700 bg-amber-50 p-2 rounded border border-amber-200 font-medium">
+                                <p className="text-xs text-espera bg-espera-tint p-2 rounded border border-espera/30 font-medium">
                                     No hay servicios de transporte activos disponibles con capacidad suficiente para los pasajeros confirmados de esta salida.
                                 </p>
                             ) : (
@@ -592,7 +592,7 @@ export function FormularioModificarLogistica({
                         {idTransporteNuevo && (
                             <div className="space-y-1">
                                 <label htmlFor={`${idSeccion}-comprobante`} className="block text-xs font-bold text-texto uppercase tracking-wide">
-                                    Comprobante de reserva externa <span className="text-rose-600">*</span>
+                                    Comprobante de reserva externa <span className="text-critico">*</span>
                                 </label>
                                 <input
                                     id={`${idSeccion}-comprobante`}
@@ -610,7 +610,7 @@ export function FormularioModificarLogistica({
                         )}
 
                         {errorValidacionTransporte && (
-                            <p className="text-xs text-rose-600 font-semibold">{errorValidacionTransporte}</p>
+                            <p className="text-xs text-critico font-semibold">{errorValidacionTransporte}</p>
                         )}
                     </div>
                 )}
@@ -619,7 +619,7 @@ export function FormularioModificarLogistica({
             {/* ========================================================== */}
             {/* SECCIÓN 2: EQUIPAMIENTO                                   */}
             {/* ========================================================== */}
-            <div className="rounded-lg border border-borde p-4 space-y-4 bg-slate-50/50">
+            <div className="rounded-lg border border-borde p-4 space-y-4 bg-algodon/50">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-3">
                     <div className="flex items-center gap-2">
                         <Backpack className="h-5 w-5 text-marca shrink-0" aria-hidden />
@@ -640,7 +640,7 @@ export function FormularioModificarLogistica({
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs text-texto bg-white rounded border border-borde">
-                            <thead className="bg-slate-100 text-texto-suave font-semibold border-b border-borde">
+                            <thead className="bg-indigo-claro text-texto-suave font-semibold border-b border-borde">
                                 <tr>
                                     <th className="p-2.5">Servicio</th>
                                     <th className="p-2.5">Proveedor</th>
@@ -660,17 +660,17 @@ export function FormularioModificarLogistica({
                                     return (
                                         <tr
                                             key={eq.idservicio}
-                                            className={estaQuitado ? "bg-rose-50/70 text-rose-900" : undefined}
+                                            className={estaQuitado ? "bg-critico-tint/70 text-critico" : undefined}
                                         >
                                             <td className="p-2.5 font-medium">
                                                 {eq.nombreServicio}
                                                 {estaQuitado && (
-                                                    <span className="ml-2 inline-flex items-center rounded bg-rose-100 px-1.5 py-0.2 text-xs font-bold text-rose-800">
+                                                    <span className="ml-2 inline-flex items-center rounded bg-critico-tint px-1.5 py-0.2 text-xs font-bold text-critico">
                                                         Baja
                                                     </span>
                                                 )}
                                                 {!estaQuitado && cantidadActual !== eq.cantidad && (
-                                                    <span className="ml-2 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.2 text-xs font-bold text-amber-800">
+                                                    <span className="ml-2 inline-flex items-center rounded bg-espera-tint px-1.5 py-0.2 text-xs font-bold text-espera">
                                                         Modificado
                                                     </span>
                                                 )}
@@ -748,8 +748,8 @@ export function FormularioModificarLogistica({
                                                     onClick={() => manejarAlternarQuitarOriginal(eq.idservicio, eq.cantidad)}
                                                     className={`font-semibold cursor-pointer text-xs ${
                                                         estaQuitado
-                                                            ? "text-emerald-700 hover:underline"
-                                                            : "text-rose-600 hover:underline"
+                                                            ? "text-chilca hover:underline"
+                                                            : "text-critico hover:underline"
                                                     }`}
                                                 >
                                                     {estaQuitado ? "Restaurar" : "Quitar"}
@@ -767,12 +767,12 @@ export function FormularioModificarLogistica({
                 {/* Equipamientos nuevos agregados en esta sesión */}
                 {nuevosEquipamientos.length > 0 && (
                     <div className="space-y-2">
-                        <h4 className="text-xs font-bold text-emerald-800 uppercase tracking-wide">
+                        <h4 className="text-xs font-bold text-chilca uppercase tracking-wide">
                             Equipamiento a incorporar
                         </h4>
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs text-texto bg-emerald-50/40 rounded border border-emerald-200">
-                                <thead className="bg-emerald-100/60 text-emerald-900 font-semibold border-b border-emerald-200">
+                            <table className="w-full text-left text-xs text-texto bg-chilca-tint/40 rounded border border-chilca/30">
+                                <thead className="bg-chilca-tint/60 text-chilca font-semibold border-b border-chilca/30">
                                     <tr>
                                         <th className="p-2.5">Servicio</th>
                                         <th className="p-2.5">Proveedor</th>
@@ -784,11 +784,11 @@ export function FormularioModificarLogistica({
                                 <tbody className="divide-y divide-emerald-200">
                                     {nuevosEquipamientos.map((nuevo) => (
                                         <tr key={nuevo.idservicio}>
-                                            <td className="p-2.5 font-bold text-emerald-900">
+                                            <td className="p-2.5 font-bold text-chilca">
                                                 {nuevo.nombreServicio}
                                             </td>
-                                            <td className="p-2.5 text-emerald-800">{nuevo.proveedor}</td>
-                                            <td className="p-2.5 text-emerald-800">{nuevo.tipoEquipamiento || "—"}</td>
+                                            <td className="p-2.5 text-chilca">{nuevo.proveedor}</td>
+                                            <td className="p-2.5 text-chilca">{nuevo.tipoEquipamiento || "—"}</td>
                                             <td className="p-2.5 text-center">
                                                 <input
                                                     type="number"
@@ -798,15 +798,15 @@ export function FormularioModificarLogistica({
                                                     onChange={(e) =>
                                                         manejarCambiarCantidadNuevo(nuevo.idservicio, Number(e.target.value))
                                                     }
-                                                    className="w-16 rounded border border-emerald-300 p-1 text-center font-bold text-xs bg-white focus:border-marca focus:outline-none"
+                                                    className="w-16 rounded border border-chilca/30 p-1 text-center font-bold text-xs bg-white focus:border-marca focus:outline-none"
                                                 />
-                                                <span className="ml-1 text-xs text-emerald-700">/ {nuevo.stockMaximo}</span>
+                                                <span className="ml-1 text-xs text-chilca">/ {nuevo.stockMaximo}</span>
                                             </td>
                                             <td className="p-2.5 text-right">
                                                 <button
                                                     type="button"
                                                     onClick={() => manejarQuitarNuevoEquipamiento(nuevo.idservicio)}
-                                                    className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                                                    className="text-xs font-semibold text-critico hover:underline cursor-pointer"
                                                 >
                                                     Eliminar
                                                 </button>
@@ -832,7 +832,7 @@ export function FormularioModificarLogistica({
                     {cargandoEquipamientos ? (
                         <p className="text-xs text-texto-suave">Cargando servicios de equipamiento disponibles...</p>
                     ) : errorEquipamientos ? (
-                        <p className="text-xs text-rose-600">Error al consultar equipamientos disponibles.</p>
+                        <p className="text-xs text-critico">Error al consultar equipamientos disponibles.</p>
                     ) : opcionesEquipamientoDisponibles.length === 0 ? (
                         <p className="text-xs text-texto-suave">
                             No hay otros servicios de equipamiento con stock disponible en este momento.
@@ -877,7 +877,7 @@ export function FormularioModificarLogistica({
                                     value={cantidadAAgregar}
                                     onChange={(e) => setCantidadAAgregar(Math.max(1, Number(e.target.value)))}
                                     disabled={!idEquipamientoAAgregar}
-                                    className="w-full rounded border border-borde p-2 text-xs text-center font-semibold text-texto focus:border-marca focus:outline-none disabled:bg-slate-100"
+                                    className="w-full rounded border border-borde p-2 text-xs text-center font-semibold text-texto focus:border-marca focus:outline-none disabled:bg-indigo-claro"
                                 />
                             </div>
                             <Boton
@@ -902,7 +902,7 @@ export function FormularioModificarLogistica({
                     <label htmlFor={`${idSeccion}-motivo`} className="text-xs font-bold text-texto uppercase tracking-wide">
                         Motivo de la modificación (Opcional)
                     </label>
-                    <span className={`text-xs font-mono ${motivo.length > 300 ? "text-rose-600 font-bold" : "text-texto-suave"}`}>
+                    <span className={`text-xs font-mono ${motivo.length > 300 ? "text-critico font-bold" : "text-texto-suave"}`}>
                         {motivo.length}/300
                     </span>
                 </div>
@@ -922,11 +922,11 @@ export function FormularioModificarLogistica({
             {/* ========================================================== */}
             <footer className="border-t border-borde pt-4 space-y-4">
                 {hayCambiosEfectivos ? (
-                    <div className="bg-amber-50/60 border border-amber-200 rounded p-3 text-xs space-y-1.5">
-                        <span className="font-bold text-amber-900 uppercase tracking-wide text-[11px] block">
+                    <div className="bg-espera-tint/60 border border-espera/30 rounded p-3 text-xs space-y-1.5">
+                        <span className="font-bold text-espera uppercase tracking-wide text-[11px] block">
                             Modificaciones pendientes ({resumenCambios.length}):
                         </span>
-                        <ul className="list-disc list-inside space-y-0.5 text-amber-900 font-medium">
+                        <ul className="list-disc list-inside space-y-0.5 text-espera font-medium">
                             {resumenCambios.map((r, i) => (
                                 <li key={i}>{r.detalle}</li>
                             ))}

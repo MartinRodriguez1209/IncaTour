@@ -131,7 +131,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
                 Resolver solicitud
               </h2>
               {esReintento && (
-                <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                <span className="inline-flex rounded-full bg-espera-tint px-2.5 py-0.5 text-xs font-medium text-espera">
                   Reintento automático
                 </span>
               )}
@@ -144,7 +144,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
           <button
             type="button"
             onClick={onCerrar}
-            className="rounded-lg p-1 text-texto-suave hover:bg-slate-100 hover:text-texto"
+            className="rounded-lg p-1 text-texto-suave hover:bg-indigo-claro hover:text-texto"
             aria-label="Cerrar"
           >
             <X className="h-4 w-4 shrink-0" aria-hidden />
@@ -152,7 +152,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
         </div>
 
         {/* Resumen de la reserva y garantía */}
-        <div className="mb-5 rounded-xl border border-borde bg-slate-50 p-4">
+        <div className="mb-5 rounded-xl border border-borde bg-algodon p-4">
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
             <div>
               <span className="block text-texto-suave">Reserva / Cliente</span>
@@ -220,7 +220,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
         {errorOpciones instanceof Error && (
           <div className="space-y-4">
             <Alerta tipo="error">{errorOpciones.message}</Alerta>
-            <div className="rounded-lg border border-borde bg-slate-50 p-3 text-xs text-texto-suave">
+            <div className="rounded-lg border border-borde bg-algodon p-3 text-xs text-texto-suave">
               Todos los alojamientos activos con esta categoría, localidad y tipo de habitación ya
               registraron un rechazo para esta reserva, o el paquete no posee criterios genéricos.
             </div>
@@ -257,7 +257,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
                       className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors ${
                         activo
                           ? "border-primario bg-marca-suave/50 ring-1 ring-primario"
-                          : "border-borde bg-white hover:bg-slate-50"
+                          : "border-borde bg-white hover:bg-algodon"
                       }`}
                     >
                       <div className="flex w-full items-center justify-between gap-2">
@@ -275,7 +275,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
                       <span className="mt-1 text-xs text-texto-suave">
                         Proveedor: <strong className="text-texto">{op.proveedor}</strong>
                       </span>
-                      <span className="mt-1 inline-flex rounded bg-slate-100 px-2 py-0.5 text-xs text-texto-suave">
+                      <span className="mt-1 inline-flex rounded bg-indigo-claro px-2 py-0.5 text-xs text-texto-suave">
                         Canal: {op.canalContacto}
                       </span>
                     </button>
@@ -302,7 +302,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
                   className={`rounded-xl border p-3.5 text-left transition-colors ${
                     resolucion === "ACEPTADA"
                       ? "border-exito bg-green-50 ring-1 ring-exito"
-                      : "border-borde bg-white hover:bg-slate-50"
+                      : "border-borde bg-white hover:bg-algodon"
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-sm font-semibold text-texto">
@@ -323,7 +323,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
                   className={`rounded-xl border p-3.5 text-left transition-colors ${
                     resolucion === "RECHAZADA"
                       ? "border-peligro bg-red-50 ring-1 ring-peligro"
-                      : "border-borde bg-white hover:bg-slate-50"
+                      : "border-borde bg-white hover:bg-algodon"
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-sm font-semibold text-texto">
@@ -339,7 +339,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
 
             {/* Motivo del rechazo con sugerencias en 1 clic */}
             {resolucion === "RECHAZADA" && (
-              <div className="rounded-xl border border-borde bg-slate-50 p-4 space-y-2.5">
+              <div className="rounded-xl border border-borde bg-algodon p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label htmlFor="motivo-rechazo" className="text-xs font-semibold text-texto">
                     Motivo del rechazo (obligatorio)
@@ -357,7 +357,7 @@ function ModalResolucionSolicitud({ solicitud, onCerrar, onResuelta }: ModalReso
                       className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
                         motivoRechazo === sugerencia
                           ? "border-primario bg-primario text-white font-medium"
-                          : "border-borde bg-white text-texto-suave hover:bg-slate-100 hover:text-texto"
+                          : "border-borde bg-white text-texto-suave hover:bg-indigo-claro hover:text-texto"
                       }`}
                     >
                       {sugerencia}
@@ -452,7 +452,8 @@ export function SolicitudesPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-navegacion">Solicitudes de alojamiento</h1>
+          <p className="text-label-sm font-bold uppercase text-cochinilla">Hoteles</p>
+          <h1 className="text-headline-lg font-extrabold text-indigo">Solicitudes de alojamiento</h1>
         </div>
       </div>
 
@@ -460,15 +461,15 @@ export function SolicitudesPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
           <div className="text-sm font-semibold text-texto-suave">Solicitudes pendientes</div>
-          <div className="mt-2 text-3xl font-bold text-navegacion">{solicitudes.length}</div>
+          <div className="mt-2 text-headline-lg font-extrabold text-indigo">{solicitudes.length}</div>
         </div>
         <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
           <div className="text-sm font-semibold text-texto-suave">En reintento</div>
-          <div className={`mt-2 text-3xl font-bold ${cantidadReintentos > 0 ? "text-amber-700" : "text-navegacion"}`}>{cantidadReintentos}</div>
+          <div className={`mt-2 text-3xl font-bold ${cantidadReintentos > 0 ? "text-espera" : "text-navegacion"}`}>{cantidadReintentos}</div>
         </div>
         <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
           <div className="text-sm font-semibold text-texto-suave">Plazas a confirmar</div>
-          <div className="mt-2 text-3xl font-bold text-navegacion">{totalPlazasPendientes}</div>
+          <div className="mt-2 text-headline-lg font-extrabold text-indigo">{totalPlazasPendientes}</div>
         </div>
       </div>
 
@@ -521,7 +522,7 @@ export function SolicitudesPage() {
                           {s.cantidadPlazas} {s.cantidadPlazas === 1 ? "plaza" : "plazas"}
                         </span>
                         {esReintento && (
-                          <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                          <span className="inline-flex rounded-full bg-espera-tint px-2 py-0.5 text-xs font-medium text-espera">
                             Reintento
                           </span>
                         )}
@@ -574,10 +575,10 @@ export function SolicitudesPage() {
                       <span className="inline-flex rounded-full bg-marca-suave px-2 py-0.5 text-xs font-medium text-primario">
                         {g.localidad ?? "Sin especificar"}
                       </span>
-                      <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs text-texto">
+                      <span className="inline-flex rounded-full bg-indigo-claro px-2 py-0.5 text-xs text-texto">
                         {g.categoria ?? "Sin especificar"}
                       </span>
-                      <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs text-texto">
+                      <span className="inline-flex rounded-full bg-indigo-claro px-2 py-0.5 text-xs text-texto">
                         Hab. {g.tipoHabitacion ?? "Sin especificar"}
                       </span>
                     </div>
@@ -588,7 +589,7 @@ export function SolicitudesPage() {
                 clave: "estado",
                 titulo: "Estado",
                 renderizar: (s) => (
-                  <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                  <span className="inline-flex rounded-full bg-espera-tint px-2.5 py-0.5 text-xs font-medium text-espera">
                     {etiquetaEstadoSolicitud(s.estado)}
                   </span>
                 ),
