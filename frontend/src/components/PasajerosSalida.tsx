@@ -2,9 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import Alerta from "./Alerta";
-import Boton from "./Boton";
 import EstadoListado from "./EstadoListado";
-import Modal from "./Modal";
 import { formatearMontoUsd } from "../services/clientePortalService";
 import { formatearFechaUtcCorta } from "../services/formato";
 import { descargarManifiestoPdf } from "../services/pdf";
@@ -12,7 +10,7 @@ import { obtenerPasajerosSalida } from "../services/salidaService";
 
 const normalizar = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-/** Punto 6: quiénes viajan en la salida, con búsqueda y manifiesto en PDF. Va en la ficha de la salida o dentro del modal. */
+/** Punto 6: quiénes viajan en la salida, con búsqueda y manifiesto en PDF. Va en la pestaña de la ficha de la salida. */
 export function PasajerosSalida({ idsalida }: { idsalida: number }) {
     const [busqueda, setBusqueda] = useState("");
     const [errorPdf, setErrorPdf] = useState<string | null>(null);
@@ -189,23 +187,3 @@ export function PasajerosSalida({ idsalida }: { idsalida: number }) {
         </div>
     );
 }
-
-function ModalPasajerosSalida({ idsalida, onCerrar }: { idsalida: number; onCerrar: () => void }) {
-    return (
-        <Modal onCerrar={onCerrar} etiquetaId="titulo-pasajeros-salida" tamano="xl">
-            <section className="space-y-4 p-6">
-                <header className="flex items-start justify-between gap-3">
-                    <h2 id="titulo-pasajeros-salida" className="text-xl font-bold text-navegacion">
-                        Pasajeros y manifiesto
-                    </h2>
-                    <Boton variante="fantasma" onClick={onCerrar}>
-                        Cerrar
-                    </Boton>
-                </header>
-                <PasajerosSalida idsalida={idsalida} />
-            </section>
-        </Modal>
-    );
-}
-
-export default ModalPasajerosSalida;

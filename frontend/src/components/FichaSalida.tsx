@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { PasajerosSalida } from "./ModalPasajerosSalida";
+import { PasajerosSalida } from "./PasajerosSalida";
 import EstadoListado from "./EstadoListado";
 import MenuAcciones, { type AccionMenu } from "./MenuAcciones";
 import { etiquetasTipoIncidente, fechaLocalHoy, formatearEstadoSalida, formatearFechaHora, useIncidentes } from "../services/guiaService";
