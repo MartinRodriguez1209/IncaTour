@@ -132,7 +132,8 @@ function CuentasGuiaPage() {
                     >
                         ← Volver a personal operativo
                     </Link>
-                    <h1 className="text-3xl font-bold text-navegacion">Cuentas de guía</h1>
+                    <p className="text-label-sm font-bold uppercase text-cochinilla">Equipo humano</p>
+                    <h1 className="text-headline-lg font-extrabold text-indigo">Cuentas de guía</h1>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">

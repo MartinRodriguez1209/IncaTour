@@ -78,7 +78,7 @@ function Modal({
             onMouseDown={(evento) => {
                 if (evento.target === evento.currentTarget && !bloqueado) onCerrar();
             }}
-            className={`fixed inset-0 m-0 flex size-full max-h-none max-w-none items-center justify-center border-0 bg-slate-950/50 text-texto ${pantallaCompleta ? "p-0 md:p-4" : "p-4"}`}
+            className={`fixed inset-0 m-0 flex size-full max-h-none max-w-none items-center justify-center border-0 bg-slate-950/50 text-texto admin:bg-indigo/45 ${pantallaCompleta ? "p-0 md:p-4" : "p-4"}`}
         >
             <div
                 className={`w-full overflow-y-auto bg-white shadow-tarjeta ${anchoPorTamano[tamano]} ${pantallaCompleta ? "h-full md:h-auto md:max-h-[90vh] md:rounded-tarjeta" : "max-h-full rounded-tarjeta"} ${className}`}

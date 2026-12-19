@@ -7,7 +7,6 @@ import MenuAcciones from "../../components/MenuAcciones";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import FormularioCircuito from "../../components/FormularioCircuito";
-import Modal from "../../components/Modal";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
 import {
@@ -34,13 +33,13 @@ function estiloDificultad(dificultad: string): string {
     if (clave.includes("BAJA")) {
         return "bg-green-50 text-exito";
     }
-    return "bg-amber-50 text-advertencia";
+    return "bg-espera-tint text-advertencia";
 }
 
 function estiloEstado(estado: Circuito["estado"]): string {
     return estado === "ACTIVO"
         ? "bg-green-50 text-exito"
-        : "bg-slate-100 text-texto-suave";
+        : "bg-indigo-claro text-texto-suave";
 }
 
 function CircuitosPage() {
@@ -89,6 +88,7 @@ function CircuitosPage() {
     }
 
     function abrirFormulario(circuito?: Circuito) {
+        window.scrollTo({ top: 0 });
         setCircuitoEnEdicion(circuito ?? null);
         setErrorFormulario("");
         setErrorBaja("");
@@ -215,6 +215,23 @@ function CircuitosPage() {
         !sinCircuitosRegistrados &&
         circuitosFiltrados.length === 0;
 
+    // Rediseño: el alta y la edición son una página; el listado vuelve al cerrar
+    if (formularioAbierto) {
+        return (
+            <section className="mx-auto max-w-[1160px]">
+                <FormularioCircuito
+                enPagina
+                    key={circuitoEnEdicion?.idcircuito ?? "nuevo"}
+                    circuitoEnEdicion={circuitoEnEdicion}
+                    alGuardar={guardarCircuito}
+                    alCancelar={cerrarFormulario}
+                    guardando={guardando}
+                    errorServidor={errorFormulario}
+                />
+            </section>
+        );
+    }
+
     return (
         <section className="mx-auto max-w-7xl space-y-6">
             <div className="flex flex-wrap items-center gap-2 border-b border-borde pb-3">
@@ -234,7 +251,8 @@ function CircuitosPage() {
 
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-navegacion">
+                    <p className="text-label-sm font-bold uppercase text-cochinilla">Catálogo</p>
+                    <h1 className="text-headline-lg font-extrabold text-indigo">
                         Circuitos
                     </h1>
                 </div>
@@ -244,27 +262,6 @@ function CircuitosPage() {
                 </Boton>
             </header>
 
-            {formularioAbierto ? (
-                <Modal
-                    onCerrar={cerrarFormulario}
-                    bloqueado={guardando}
-                    tamano="lg"
-                    etiqueta={
-                        circuitoEnEdicion
-                            ? "Editar circuito turístico"
-                            : "Registrar circuito turístico"
-                    }
-                >
-                    <FormularioCircuito
-                        key={circuitoEnEdicion?.idcircuito ?? "nuevo"}
-                        circuitoEnEdicion={circuitoEnEdicion}
-                        alGuardar={guardarCircuito}
-                        alCancelar={cerrarFormulario}
-                        guardando={guardando}
-                        errorServidor={errorFormulario}
-                    />
-                </Modal>
-            ) : null}
 
             {errorBaja ? (
                 <Alerta

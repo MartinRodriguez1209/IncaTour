@@ -35,7 +35,9 @@ export class FiltrosReservaDto {
     public estado?: string,
     public limite: number = 50,
     public pagina: number = 1,
-    public numero?: string
+    public numero?: string,
+    /** Búsqueda única de la pantalla: localizador, salida, titular, pasajero o paquete */
+    public q?: string
   ) {}
 
   public static create(query: { [key: string]: any }): [string | undefined, FiltrosReservaDto?] {
@@ -71,7 +73,7 @@ export class FiltrosReservaDto {
       undefined,
       new FiltrosReservaDto(
         textoOpcional(query.titular), textoOpcional(query.pasajero), idpaquete, fechaDesde, fechaHasta, query.estado, limite, pagina,
-        textoOpcional(query.numero)
+        textoOpcional(query.numero), textoOpcional(query.q)
       ),
     ];
   }

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* admin:… aplica una clase solo dentro del administrador (rediseño de Stitch); el cliente y el guía no la ven */
+@custom-variant admin (&:where(.tema-admin, .tema-admin *));
+
 @theme {
     --color-navegacion: #123d70;
     --color-marca: #079dcc;
@@ -17,12 +20,104 @@
 
     --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
+    /* Rediseño del administrador (Stitch, "Cordillera viva"): paleta textil andina */
+    --color-indigo: #232850;
+    --color-indigo-hover: #1b1f40;
+    --color-indigo-2: #4b5170;
+    --color-indigo-claro: #ecedf5;
+    --color-cochinilla: #a3123a;
+    --color-cochinilla-hover: #870e30;
+    --color-qolle: #e8a817;
+    --color-chilca: #2f6b2c;
+    --color-chilca-tint: #ebf4eb;
+    --color-espera: #8a5f00;
+    --color-espera-tint: #fef6e0;
+    --color-riesgo: #9c4a00;
+    --color-riesgo-tint: #fff0e5;
+    --color-critico: #a3123a;
+    --color-critico-tint: #fbeaee;
+    --color-algodon: #faf9f7;
+    --color-linea: #e1e2ec;
+
+    --font-display: "Alegreya", Georgia, serif;
+    --font-body: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+
+    --text-headline-lg: 34px;
+    --text-headline-lg--line-height: 1.15;
+    --text-headline-md: 24px;
+    --text-headline-md--line-height: 1.2;
+    --text-headline-sm: 19px;
+    --text-headline-sm--line-height: 1.25;
+    --text-body-lg: 17px;
+    --text-body-lg--line-height: 1.5;
+    --text-body-md: 15px;
+    --text-body-md--line-height: 1.45;
+    --text-body-sm: 14px;
+    --text-body-sm--line-height: 1.4;
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 1.3;
+    --text-label-sm--letter-spacing: 0.07em;
+
     --radius-control: 0.4375rem;
     --radius-tarjeta: 0.875rem;
     --shadow-tarjeta: 0 6px 18px rgb(26 64 94 / 0.045);
 }
 
+/*
+ * El administrador usa la paleta nueva. Los tokens viejos se reasignan solo dentro de .tema-admin,
+ * así los componentes compartidos (Boton, Tabla, Modal, Alerta) toman el diseño nuevo sin tocar
+ * al cliente ni al guía, que siguen con la paleta anterior hasta su rediseño.
+ */
+.tema-admin {
+    --color-navegacion: var(--color-indigo);
+    --color-marca: var(--color-indigo);
+    --color-marca-oscura: var(--color-indigo-hover);
+    --color-marca-activa: var(--color-indigo-claro);
+    --color-marca-suave: var(--color-indigo-claro);
+    --color-primario: var(--color-indigo);
+    --color-fondo: var(--color-algodon);
+    --color-peligro: var(--color-cochinilla);
+    --color-exito: var(--color-chilca);
+    --color-advertencia: var(--color-espera);
+    --color-texto: var(--color-indigo);
+    --color-texto-suave: var(--color-indigo-2);
+    --color-borde: var(--color-linea);
+    --font-sans: var(--font-body);
+    /* Formas de Stitch: tarjetas de 16 px sin sombra, campos de 12 px */
+    --radius-tarjeta: 1rem;
+    --radius-control: 0.75rem;
+    --shadow-tarjeta: none;
+    font-family: var(--font-body);
+    font-variant-numeric: lining-nums;
+}
+
+.tema-admin :focus-visible {
+    outline: 3px solid var(--color-qolle);
+    outline-offset: 2px;
+}
+
+.cifra {
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
 @layer base {
+    /* Campos del administrador sobre algodón, como en Stitch; una clase bg-* del componente sigue mandando */
+    .tema-admin :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) {
+        background-color: var(--color-algodon);
+        border-color: var(--color-linea);
+    }
+
+    /* Mismo alto para todos los campos de una línea */
+    .tema-admin :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select) {
+        min-height: 2.75rem;
+    }
+
+    /* Títulos de página y de sección en Alegreya, como en Stitch */
+    .tema-admin :is(h1, h2) {
+        font-family: var(--font-display);
+        letter-spacing: -0.01em;
+    }
+
     html,
     body {
         background-color: var(--color-fondo);

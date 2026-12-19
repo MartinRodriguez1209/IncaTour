@@ -40,6 +40,8 @@ describe("CU-31: Filtros de reservas", () => {
   });
 
   it("pagina el listado de admin: arranca en la 1 y rechaza valores inválidos", () => {
+    expect(FiltrosReservaDto.create({ q: "  RES-69 " })[1]?.q).toBe("RES-69");
+    expect(FiltrosReservaDto.create({ q: "   " })[1]?.q).toBeUndefined();
     expect(FiltrosReservaDto.create({})[1]?.pagina).toBe(1);
     expect(FiltrosReservaDto.create({ pagina: "3" })[1]?.pagina).toBe(3);
     expect(FiltrosReservaDto.create({ pagina: "0" })[0]).toMatch("pagina");

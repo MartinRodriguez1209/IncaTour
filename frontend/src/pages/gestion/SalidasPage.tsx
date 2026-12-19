@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Alerta from "../../components/Alerta";
 import Boton, { BotonFila } from "../../components/Boton";
@@ -8,7 +8,6 @@ import EstadoListado from "../../components/EstadoListado";
 import Modal from "../../components/Modal";
 import Paginacion from "../../components/Paginacion";
 import Tabla from "../../components/Tabla";
-import ModalPasajerosSalida from "../../components/ModalPasajerosSalida";
 import MenuAcciones, {
     type AccionMenu,
 } from "../../components/MenuAcciones";
@@ -18,6 +17,7 @@ import FormularioReemplazarPersonal from "../../components/FormularioReemplazarP
 import FormularioModificarLogistica from "../../components/FormularioModificarLogistica";
 import ModalCancelarSalida from "../../components/ModalCancelarSalida";
 import CalendarioSalidas from "../../components/CalendarioSalidas";
+import FichaSalida from "../../components/FichaSalida";
 import ModalDevolucionEquipamiento from "../../components/ModalDevolucionEquipamiento";
 import { ErrorApi } from "../../services/clienteApi";
 import { useCircuitos } from "../../services/circuitoService";
@@ -73,9 +73,9 @@ const ESTADOS_HISTORIAL = ["FINALIZADA", "CANCELADA"];
 // Tres tonos para todas las alertas de la tabla:
 // rojo = impide operar o ya está vencido · ámbar = resolver pronto, no bloquea · azul = el próximo paso normal
 const TONO_ALERTA = {
-    rojo: "inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-800",
-    ambar: "inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800",
-    azul: "inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800",
+    rojo: "inline-flex items-center gap-1 rounded border border-critico/30 bg-critico-tint px-2 py-0.5 text-xs font-semibold text-critico",
+    ambar: "inline-flex items-center gap-1 rounded border border-espera/30 bg-espera-tint px-2 py-0.5 text-xs font-semibold text-espera",
+    azul: "inline-flex items-center gap-1 rounded border border-linea bg-indigo-claro px-2 py-0.5 text-xs font-semibold text-indigo",
 };
 
 const ALERTAS_RECORRIDO: Record<string, string> = {
@@ -177,9 +177,9 @@ function SalidasPage() {
     const [searchParams, setSearchParams] = useSearchParams();
 
     // Estados para la creación de salidas (CU-36)
-    const [formularioAbierto, setFormularioAbierto] = useState(false);
+    // Hoy enlaza acá con ?nueva=1, ?vista=calendario|alertas|confirmar y ?buscar=SAL-...
+    const [formularioAbierto, setFormularioAbierto] = useState(() => searchParams.get("nueva") === "1");
     // Punto 6: pasajeros de la salida (modal con búsqueda y manifiesto)
-    const [idSalidaPasajeros, setIdSalidaPasajeros] = useState<number | null>(null);
     const [errorCreacion, setErrorCreacion] = useState("");
     const [errorDetalleEquipo, setErrorDetalleEquipo] = useState<DetalleFaltaEquipo | null>(null);
     const [mensajeExito, setMensajeExito] = useState<{
@@ -288,6 +288,7 @@ function SalidasPage() {
 
     function abrirFormulario() {
         setFormularioAbierto(true);
+        window.scrollTo({ top: 0 });
         setSalidaParaAsignar(null);
         setSalidaParaReemplazar(null);
         setSalidaParaModificarLogistica(null);
@@ -310,6 +311,13 @@ function SalidasPage() {
 
     function cerrarFormulario() {
         setFormularioAbierto(false);
+        // Si vino de Hoy con ?nueva=1, se saca para que recargar no lo vuelva a abrir
+        if (searchParams.has("nueva")) {
+            setSearchParams((p) => {
+                p.delete("nueva");
+                return p;
+            }, { replace: true });
+        }
         setErrorCreacion("");
         setErrorDetalleEquipo(null);
     }
@@ -733,10 +741,13 @@ function SalidasPage() {
     const [filtroDesde, setFiltroDesde] = useState<string>("");
     const [filtroHasta, setFiltroHasta] = useState<string>("");
     const [filtroGuia, setFiltroGuia] = useState<number | "">("");
-    const [vista, setVista] = useState<VistaSalidas>("vigentes");
-    const [busqueda, setBusqueda] = useState("");
+    const [vista, setVista] = useState<VistaSalidas>(() => {
+        const desdeUrl = searchParams.get("vista");
+        return desdeUrl === "alertas" || desdeUrl === "confirmar" ? desdeUrl : "vigentes";
+    });
+    const [busqueda, setBusqueda] = useState(() => searchParams.get("buscar") ?? "");
     const [paginaActual, setPaginaActual] = useState(1);
-    const [verCalendario, setVerCalendario] = useState(false);
+    const [verCalendario, setVerCalendario] = useState(() => searchParams.get("vista") === "calendario");
 
     // Opciones para los selectores de filtros
     // FE-50: los filtros también ofrecen circuitos y paquetes dados de baja; para crear salidas, solo los activos
@@ -761,7 +772,13 @@ function SalidasPage() {
     };
 
     // Mantiene estables los contadores KPI cuando se aplican filtros en la tabla
-    const { data: todasLasSalidas = [] } = useSalidas();
+    const { data: todasLasSalidas = [], isPending: cargandoTodas } = useSalidas();
+    // Ficha de una salida (/gestion/salidas/:idsalida): la misma página, con todos sus paneles y modales
+    const { idsalida: idFichaTexto } = useParams();
+    const idFicha = Number(idFichaTexto) || null;
+    const salidaFicha = idFicha ? todasLasSalidas.find((s) => s.idsalida === idFicha) : undefined;
+    const cargandoFicha = Boolean(idFicha) && cargandoTodas;
+    const navegar = useNavigate();
     const {
         data: salidas = [],
         isPending,
@@ -878,6 +895,207 @@ function SalidasPage() {
     );
     const sinResultados = estadoListado === "exito" && salidasVisibles.length === 0;
 
+    // Qué se puede hacer con una salida: la acción pendiente (una sola, destacada) y el resto en el menú.
+    // Lo usan la fila de la tabla y la ficha de la salida.
+    function accionesDe(fila: Salida) {
+        // FE-44: una salida cancelada ya no tiene solicitudes para gestionar
+        const tieneSolicitudes =
+            fila.estado !== "CANCELADA" &&
+            ((solicitudesPorSalida.get(fila.idsalida) ?? 0) > 0 ||
+                fila.alertas?.includes("SOLICITUD_PENDIENTE"));
+        const esFinalizada = fila.estado === "FINALIZADA";
+
+        // CU-40: Confirmar salida (revisar en cualquier momento mientras esté PUBLICADA, confirmar tras el corte)
+        const fechaFutura = fila.fechaInicio.slice(0, 10) > fechaLocalHoy();
+        const cantPersonal =
+            typeof fila.cantidadPersonal === "number"
+                ? fila.cantidadPersonal
+                : Array.isArray(fila.personalAsignado)
+                ? fila.personalAsignado.length
+                : 0;
+        const sinPersonal = cantPersonal === 0;
+        const tieneAdvertenciaPendiente =
+            resultadoAsignacion?.advertencia !== undefined &&
+            resultadoAsignacion?.idsalida === fila.idsalida;
+
+        const esPublicadaFutura =
+            esAdmin &&
+            fila.estado === "PUBLICADA" &&
+            fechaFutura &&
+            !tieneAdvertenciaPendiente;
+
+        const ventaCerradaConPasajeros =
+            esPublicadaFutura &&
+            (fila.puedeConfirmar === true || fila.ventaAbierta === false) &&
+            fila.pasajerosConfirmados > 0;
+        const tieneBloqueoConfirmacion =
+            tieneSolicitudes ||
+            Boolean(fila.alertas?.includes("FALTA_RECURSO")) ||
+            Boolean(fila.alertas?.includes("PERSONAL_NO_APTO"));
+        const listaParaEmitirPermisos =
+            ventaCerradaConPasajeros && !tieneBloqueoConfirmacion;
+        const faltaResolverParaConfirmar =
+            esPublicadaFutura && !listaParaEmitirPermisos;
+
+        const tieneSobrantesPendientes = (fila.lugaresPorLiberar ?? 0) > 0;
+        const puedeLiberarSobrantes =
+            esAdmin && fila.estado === "CERRADA" && tieneSobrantesPendientes;
+
+        // CU-38: Reemplazar personal
+        const estadoReemplazable =
+            fila.estado === "PUBLICADA" || fila.estado === "CERRADA";
+        const puedeReemplazarPersonal =
+            esAdmin &&
+            estadoReemplazable &&
+            fechaFutura &&
+            !sinPersonal;
+
+        // CU-39: Modificar logística (también en PUBLICADA — §9.2)
+        const puedeModificarLogistica =
+            esAdmin &&
+            (fila.estado === "PUBLICADA" || fila.estado === "CERRADA") &&
+            fechaFutura;
+
+        // CU-37: Cancelar salida
+        const estadoCancelable =
+            fila.estado === "PUBLICADA" ||
+            fila.estado === "CERRADA";
+        // Se cancela mientras el guía no la inició, aunque haya pasado la fecha
+        const puedeCancelarSalida = esAdmin && estadoCancelable;
+        // Pasó la fecha y nadie la confirmó ni la inició: lo único que queda es cancelarla
+        const vencidaSinIniciar = puedeCancelarSalida && fila.fechaInicio.slice(0, 10) < fechaLocalHoy();
+
+        // Salida ya cancelada con bloqueo pendiente de liberación ante la autoridad (por 503 previo)
+        const tieneBloqueoCanceladaPendiente =
+            esAdmin &&
+            fila.estado === "CANCELADA" &&
+            Boolean(fila.idbloqueo);
+
+        // CU-41: Devolver equipamiento
+        const yaConcluyo =
+            esFinalizada || fila.fechaFin.slice(0, 10) <= fechaLocalHoy();
+        const tieneEquipamiento = fila.tieneEquipamientoAsignado !== false;
+        const equipamientoDevuelto = fila.equipamientoDevuelto === true;
+        const puedeDevolverEquipamiento =
+            esAdmin &&
+            fila.estado !== "CANCELADA" &&
+            yaConcluyo &&
+            tieneEquipamiento &&
+            !equipamientoDevuelto;
+        const mostrarEquipoDevuelto =
+            fila.estado !== "CANCELADA" &&
+            yaConcluyo &&
+            equipamientoDevuelto;
+
+        const tienePasajeros = (fila.pasajerosConfirmados ?? 0) > 0;
+        if (
+            !tienePasajeros &&
+            !tieneSolicitudes &&
+            !esFinalizada &&
+            !listaParaEmitirPermisos &&
+            !faltaResolverParaConfirmar &&
+            !puedeLiberarSobrantes &&
+            !puedeReemplazarPersonal &&
+            !puedeModificarLogistica &&
+            !puedeCancelarSalida &&
+            !tieneBloqueoCanceladaPendiente &&
+            !puedeDevolverEquipamiento &&
+            !mostrarEquipoDevuelto
+        ) {
+            return null;
+        }
+
+        const estaLiberandoEstaSalida =
+            liberarSobrantesMutation.isPending && idSalidaLiberando === fila.idsalida;
+
+        const algunaMutacionPendiente =
+            confirmarAsignacionMutation.isPending ||
+            liberarSobrantesMutation.isPending ||
+            confirmarReemplazoMutation.isPending ||
+            modificarLogisticaMutation.isPending ||
+            cancelarSalidaMutation.isPending;
+
+        // Menú desplegable "Editar": agrupa logística, personal, solicitudes y cancelación
+        const accionesEditar: AccionMenu[] = [];
+
+
+        if (puedeModificarLogistica) {
+            accionesEditar.push({
+                tipo: "boton",
+                id: "modificar-logistica",
+                etiqueta: "Modificar logística",
+                deshabilitado: algunaMutacionPendiente,
+                onClick: () => abrirModificarLogistica(fila),
+            });
+        }
+        if (puedeReemplazarPersonal) {
+            accionesEditar.push({
+                tipo: "boton",
+                id: "reemplazar-personal",
+                etiqueta: "Reemplazar personal",
+                deshabilitado: algunaMutacionPendiente,
+                onClick: () => abrirReemplazo(fila),
+            });
+        }
+        if (tieneSolicitudes) {
+            accionesEditar.push({
+                tipo: "enlace",
+                id: "solicitudes",
+                etiqueta: "Ver solicitudes",
+                to: `/gestion/solicitudes?salida=${fila.nroSalida}`,
+            });
+        }
+        if (esFinalizada) {
+            accionesEditar.push({
+                tipo: "enlace",
+                id: "evaluar",
+                etiqueta: "Evaluar salida",
+                to: "/gestion/evaluaciones",
+            });
+        }
+        if (puedeCancelarSalida) {
+            accionesEditar.push({
+                tipo: "boton",
+                id: "cancelar-salida",
+                etiqueta: "Cancelar salida",
+                tono: "peligro",
+                deshabilitado: algunaMutacionPendiente,
+                onClick: () => abrirCancelarSalida(fila),
+            });
+        }
+
+        const principal: { etiqueta: string; ariaLabel: string; onClick: () => void; tono: "destacado" | "bloqueado" | "normal" } | null =
+            vencidaSinIniciar
+                ? { etiqueta: "Cancelar salida", ariaLabel: `Cancelar la salida vencida ${fila.nroSalida}`, onClick: () => abrirCancelarSalida(fila), tono: "bloqueado" }
+                : listaParaEmitirPermisos
+                  ? { etiqueta: "Confirmar salida", ariaLabel: `Confirmar salida ${fila.nroSalida}`, onClick: () => abrirAsignacion(fila), tono: "destacado" }
+                  : faltaResolverParaConfirmar
+                    ? {
+                          etiqueta: ventaCerradaConPasajeros ? "Confirmar salida" : "Qué falta confirmar",
+                          ariaLabel: `Ver qué falta para confirmar la salida ${fila.nroSalida}`,
+                          onClick: () => abrirAsignacion(fila),
+                          tono: ventaCerradaConPasajeros ? "bloqueado" : "normal",
+                      }
+                    : puedeLiberarSobrantes
+                      ? {
+                            etiqueta: estaLiberandoEstaSalida ? "Liberando…" : "Liberar sobrantes",
+                            ariaLabel: `Liberar lugares sobrantes de la salida ${fila.nroSalida}`,
+                            onClick: () => manejarReintentarLiberacion(fila.idsalida, fila.nroSalida),
+                            tono: "destacado",
+                        }
+                      : tieneBloqueoCanceladaPendiente
+                        ? {
+                              etiqueta: cancelarSalidaMutation.isPending && idSalidaReintentandoCupos === fila.idsalida ? "Liberando…" : "Liberar cupos",
+                              ariaLabel: `Reintentar liberar cupos de la salida ${fila.nroSalida}`,
+                              onClick: () => manejarReintentarLiberacionCupos(fila.idsalida, fila.nroSalida),
+                              tono: "destacado",
+                          }
+                        : puedeDevolverEquipamiento
+                          ? { etiqueta: "Devolver equipo", ariaLabel: `Devolver equipamiento de la salida ${fila.nroSalida}`, onClick: () => abrirDevolucionEquipamiento(fila), tono: "destacado" }
+                          : null;
+        return { principal, menu: accionesEditar, deshabilitado: algunaMutacionPendiente, equipoDevuelto: mostrarEquipoDevuelto, puedeCancelarSalida, puedeModificarLogistica, puedeReemplazarPersonal, tieneSolicitudes };
+    }
+
     const columnas = [
         {
             clave: "nroSalida" as const,
@@ -885,7 +1103,7 @@ function SalidasPage() {
             renderizar: (fila: Salida) => (
                 <div className="space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="inline-flex items-center rounded bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-800">
+                        <span className="inline-flex items-center rounded bg-indigo-claro px-2 py-0.5 text-xs font-bold text-indigo">
                             {fila.nroSalida}
                         </span>
                     </div>
@@ -911,13 +1129,13 @@ function SalidasPage() {
                 let badgeTiempo = null;
                 if (fila.estado === "FINALIZADA") {
                     badgeTiempo = (
-                        <span className="inline-block text-xs font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                        <span className="inline-block text-xs font-medium text-indigo-2 bg-indigo-claro px-1.5 py-0.5 rounded">
                             Concluida
                         </span>
                     );
                 } else if (fila.estado === "EN_CURSO") {
                     badgeTiempo = (
-                        <span className="inline-block text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                        <span className="inline-block text-xs font-semibold text-chilca bg-chilca-tint border border-chilca/30 px-1.5 py-0.5 rounded">
                             En curso
                         </span>
                     );
@@ -925,7 +1143,7 @@ function SalidasPage() {
                     const dias = diasEntre(hoy, inicioStr);
                     if (dias > 0) {
                         badgeTiempo = (
-                            <span className="inline-block text-xs font-medium text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">
+                            <span className="inline-block text-xs font-medium text-indigo bg-indigo-claro border border-linea px-1.5 py-0.5 rounded">
                                 En {dias} {dias === 1 ? "día" : "días"}
                             </span>
                         );
@@ -953,7 +1171,7 @@ function SalidasPage() {
                             </p>
                         ) : null}
                         {diasAntes > 0 ? (
-                            <p className="font-semibold text-amber-800">
+                            <p className="font-semibold text-espera">
                                 Finalizó {diasAntes} {diasAntes === 1 ? "día" : "días"} antes
                             </p>
                         ) : null}
@@ -984,7 +1202,7 @@ function SalidasPage() {
                                 </span>
                             </span>
                         </div>
-                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                        <div className="w-full bg-indigo-claro rounded-full h-1.5 overflow-hidden">
                             <div
                                 className={`h-full ${colorBarra} transition-all duration-300`}
                                 style={{ width: `${porcentaje}%` }}
@@ -1011,10 +1229,10 @@ function SalidasPage() {
                                         {fila.stockLocal} {fila.stockLocal === 1 ? "libre" : "libres"}
                                     </span>
                                     {confirmados === 0 && (
-                                        <span className="text-amber-700 font-medium">Sin ventas</span>
+                                        <span className="text-espera font-medium">Sin ventas</span>
                                     )}
                                     {fila.stockLocal === 0 && (
-                                        <span className="text-rose-600 font-semibold">Completo</span>
+                                        <span className="text-critico font-semibold">Completo</span>
                                     )}
                                 </>
                             ) : (
@@ -1052,7 +1270,7 @@ function SalidasPage() {
                         </span>
                         {/* B4: la venta termina sola por fecha; la salida sigue Publicada hasta que el admin la confirma */}
                         {fila.estado === "PUBLICADA" && fila.ventaAbierta === false && !fila.alertas?.includes("PENDIENTE_CONFIRMAR") ? (
-                            <span className="block text-xs font-semibold text-amber-800">Venta terminada · falta confirmar</span>
+                            <span className="block text-xs font-semibold text-espera">Venta terminada · falta confirmar</span>
                         ) : null}
 
                         {fila.estado === "EN_CURSO" && (
@@ -1060,33 +1278,33 @@ function SalidasPage() {
                                 {desfasada ? (
                                     <div className="flex flex-col gap-0.5">
                                         <span
-                                            className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900"
+                                            className="inline-flex items-center gap-1 rounded border border-espera/30 bg-espera-tint px-2 py-0.5 text-xs font-semibold text-espera"
                                             title="Discrepancia entre la etapa informada por el guía y la etapa esperada según itinerario"
                                         >
                                             <span>
                                                 {informada !== null ? `Etapa ${informada}` : "Sin informe"}
                                             </span>
                                             {textoEsperada && (
-                                                <span className="font-normal text-amber-700">
+                                                <span className="font-normal text-espera">
                                                     · {textoEsperada}
                                                 </span>
                                             )}
                                         </span>
-                                        <span className="text-xs font-semibold text-amber-700">
+                                        <span className="text-xs font-semibold text-espera">
                                             Desfasada
                                         </span>
                                     </div>
                                 ) : (
                                     <div className="flex flex-col gap-0.5">
-                                        <span className="inline-flex items-center rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                                        <span className="inline-flex items-center rounded border border-chilca/30 bg-chilca-tint px-2 py-0.5 text-xs font-medium text-chilca">
                                             {informada !== null ? `Etapa ${informada}` : "Iniciada"}
                                             {textoEsperada && (
-                                                <span className="ml-1 text-emerald-600">
+                                                <span className="ml-1 text-chilca">
                                                     · {textoEsperada}
                                                 </span>
                                             )}
                                         </span>
-                                        <span className="text-xs text-emerald-700 font-medium">
+                                        <span className="text-xs text-chilca font-medium">
                                             Al día
                                         </span>
                                     </div>
@@ -1121,7 +1339,7 @@ function SalidasPage() {
                 if (totalPersonal === 0) {
                     return (
                         <div className="space-y-1 text-xs">
-                            <span className="inline-flex items-center rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                            <span className="inline-flex items-center rounded bg-indigo-claro px-2 py-0.5 text-xs font-medium text-indigo-2">
                                 Sin asignar
                             </span>
                         </div>
@@ -1242,7 +1460,7 @@ function SalidasPage() {
                             <Link
                                 to={`/gestion/solicitudes?salida=${fila.nroSalida}`}
                                 title="Solicitudes de alojamiento pendientes en salida próxima (< 7 días)"
-                                className={`${TONO_ALERTA.azul} hover:bg-sky-100 transition-colors`}
+                                className={`${TONO_ALERTA.azul} hover:bg-indigo-claro transition-colors`}
                             >
                                 <span>
                                     {cantSolicitudes !== undefined && cantSolicitudes > 0
@@ -1259,251 +1477,39 @@ function SalidasPage() {
             clave: "idsalida" as const,
             titulo: "Acciones",
             renderizar: (fila: Salida) => {
-                // FE-44: una salida cancelada ya no tiene solicitudes para gestionar
-                const tieneSolicitudes =
-                    fila.estado !== "CANCELADA" &&
-                    ((solicitudesPorSalida.get(fila.idsalida) ?? 0) > 0 ||
-                        fila.alertas?.includes("SOLICITUD_PENDIENTE"));
-                const esFinalizada = fila.estado === "FINALIZADA";
-
-                // CU-40: Confirmar salida (revisar en cualquier momento mientras esté PUBLICADA, confirmar tras el corte)
-                const fechaFutura = fila.fechaInicio.slice(0, 10) > fechaLocalHoy();
-                const cantPersonal =
-                    typeof fila.cantidadPersonal === "number"
-                        ? fila.cantidadPersonal
-                        : Array.isArray(fila.personalAsignado)
-                        ? fila.personalAsignado.length
-                        : 0;
-                const sinPersonal = cantPersonal === 0;
-                const tieneAdvertenciaPendiente =
-                    resultadoAsignacion?.advertencia !== undefined &&
-                    resultadoAsignacion?.idsalida === fila.idsalida;
-
-                const esPublicadaFutura =
-                    esAdmin &&
-                    fila.estado === "PUBLICADA" &&
-                    fechaFutura &&
-                    !tieneAdvertenciaPendiente;
-
-                const ventaCerradaConPasajeros =
-                    esPublicadaFutura &&
-                    (fila.puedeConfirmar === true || fila.ventaAbierta === false) &&
-                    fila.pasajerosConfirmados > 0;
-                const tieneBloqueoConfirmacion =
-                    tieneSolicitudes ||
-                    Boolean(fila.alertas?.includes("FALTA_RECURSO")) ||
-                    Boolean(fila.alertas?.includes("PERSONAL_NO_APTO"));
-                const listaParaEmitirPermisos =
-                    ventaCerradaConPasajeros && !tieneBloqueoConfirmacion;
-                const faltaResolverParaConfirmar =
-                    esPublicadaFutura && !listaParaEmitirPermisos;
-
-                const tieneSobrantesPendientes = (fila.lugaresPorLiberar ?? 0) > 0;
-                const puedeLiberarSobrantes =
-                    esAdmin && fila.estado === "CERRADA" && tieneSobrantesPendientes;
-
-                // CU-38: Reemplazar personal
-                const estadoReemplazable =
-                    fila.estado === "PUBLICADA" || fila.estado === "CERRADA";
-                const puedeReemplazarPersonal =
-                    esAdmin &&
-                    estadoReemplazable &&
-                    fechaFutura &&
-                    !sinPersonal;
-
-                // CU-39: Modificar logística (también en PUBLICADA — §9.2)
-                const puedeModificarLogistica =
-                    esAdmin &&
-                    (fila.estado === "PUBLICADA" || fila.estado === "CERRADA") &&
-                    fechaFutura;
-
-                // CU-37: Cancelar salida
-                const estadoCancelable =
-                    fila.estado === "PUBLICADA" ||
-                    fila.estado === "CERRADA";
-                // Se cancela mientras el guía no la inició, aunque haya pasado la fecha
-                const puedeCancelarSalida = esAdmin && estadoCancelable;
-                // Pasó la fecha y nadie la confirmó ni la inició: lo único que queda es cancelarla
-                const vencidaSinIniciar = puedeCancelarSalida && fila.fechaInicio.slice(0, 10) < fechaLocalHoy();
-
-                // Salida ya cancelada con bloqueo pendiente de liberación ante la autoridad (por 503 previo)
-                const tieneBloqueoCanceladaPendiente =
-                    esAdmin &&
-                    fila.estado === "CANCELADA" &&
-                    Boolean(fila.idbloqueo);
-
-                // CU-41: Devolver equipamiento
-                const yaConcluyo =
-                    esFinalizada || fila.fechaFin.slice(0, 10) <= fechaLocalHoy();
-                const tieneEquipamiento = fila.tieneEquipamientoAsignado !== false;
-                const equipamientoDevuelto = fila.equipamientoDevuelto === true;
-                const puedeDevolverEquipamiento =
-                    esAdmin &&
-                    fila.estado !== "CANCELADA" &&
-                    yaConcluyo &&
-                    tieneEquipamiento &&
-                    !equipamientoDevuelto;
-                const mostrarEquipoDevuelto =
-                    fila.estado !== "CANCELADA" &&
-                    yaConcluyo &&
-                    equipamientoDevuelto;
-
-                const tienePasajeros = (fila.pasajerosConfirmados ?? 0) > 0;
-                if (
-                    !tienePasajeros &&
-                    !tieneSolicitudes &&
-                    !esFinalizada &&
-                    !listaParaEmitirPermisos &&
-                    !faltaResolverParaConfirmar &&
-                    !puedeLiberarSobrantes &&
-                    !puedeReemplazarPersonal &&
-                    !puedeModificarLogistica &&
-                    !puedeCancelarSalida &&
-                    !tieneBloqueoCanceladaPendiente &&
-                    !puedeDevolverEquipamiento &&
-                    !mostrarEquipoDevuelto
-                ) {
-                    return <span className="text-xs text-texto-suave">—</span>;
+                const a = accionesDe(fila);
+                const verSalida = `/gestion/salidas/${fila.idsalida}`;
+                if (!a) {
+                    return (
+                        <div className="flex justify-end">
+                            <Link to={verSalida} className="inline-flex h-8 items-center whitespace-nowrap rounded-full border border-indigo px-3.5 text-body-sm font-bold text-indigo hover:bg-indigo-claro">
+                                Ver salida
+                            </Link>
+                        </div>
+                    );
                 }
-
-                const estaLiberandoEstaSalida =
-                    liberarSobrantesMutation.isPending && idSalidaLiberando === fila.idsalida;
-
-                const algunaMutacionPendiente =
-                    confirmarAsignacionMutation.isPending ||
-                    liberarSobrantesMutation.isPending ||
-                    confirmarReemplazoMutation.isPending ||
-                    modificarLogisticaMutation.isPending ||
-                    cancelarSalidaMutation.isPending;
-
-                // Menú desplegable "Editar": agrupa logística, personal, solicitudes y cancelación
-                const accionesEditar: AccionMenu[] = [];
-
-                if (tienePasajeros) {
-                    accionesEditar.push({
-                        tipo: "boton",
-                        id: "pasajeros",
-                        etiqueta: "Pasajeros y manifiesto",
-                        onClick: () => setIdSalidaPasajeros(fila.idsalida),
-                    });
-                }
-
-                if (puedeModificarLogistica) {
-                    accionesEditar.push({
-                        tipo: "boton",
-                        id: "modificar-logistica",
-                        etiqueta: "Modificar logística",
-                        deshabilitado: algunaMutacionPendiente,
-                        onClick: () => abrirModificarLogistica(fila),
-                    });
-                }
-                if (puedeReemplazarPersonal) {
-                    accionesEditar.push({
-                        tipo: "boton",
-                        id: "reemplazar-personal",
-                        etiqueta: "Reemplazar personal",
-                        deshabilitado: algunaMutacionPendiente,
-                        onClick: () => abrirReemplazo(fila),
-                    });
-                }
-                if (tieneSolicitudes) {
-                    accionesEditar.push({
-                        tipo: "enlace",
-                        id: "solicitudes",
-                        etiqueta: "Ver solicitudes",
-                        to: `/gestion/solicitudes?salida=${fila.nroSalida}`,
-                    });
-                }
-                if (esFinalizada) {
-                    accionesEditar.push({
-                        tipo: "enlace",
-                        id: "evaluar",
-                        etiqueta: "Evaluar salida",
-                        to: "/gestion/evaluaciones",
-                    });
-                }
-                if (puedeCancelarSalida) {
-                    accionesEditar.push({
-                        tipo: "boton",
-                        id: "cancelar-salida",
-                        etiqueta: "Cancelar salida",
-                        tono: "peligro",
-                        deshabilitado: algunaMutacionPendiente,
-                        onClick: () => abrirCancelarSalida(fila),
-                    });
-                }
-
-                // Una acción visible (la pendiente, destacada) y el resto en el menú
+                // Prioridad: a la vista va "Ver salida", salvo que esté lista para confirmar.
+                // Lo demás (lo que falta, liberar, devolver y cancelar) queda en el menú.
+                const paraConfirmar = a.principal?.tono === "destacado" && a.principal.etiqueta === "Confirmar salida";
+                const menu: AccionMenu[] = [
+                    ...(paraConfirmar ? [{ tipo: "enlace" as const, id: "ver-salida", etiqueta: "Ver salida", to: verSalida }] : []),
+                    ...(a.principal && !paraConfirmar && a.principal.etiqueta !== "Cancelar salida"
+                        ? [{ tipo: "boton" as const, id: "principal", etiqueta: a.principal.etiqueta, onClick: a.principal.onClick, deshabilitado: a.deshabilitado }]
+                        : []),
+                    ...a.menu,
+                ];
                 return (
                     <div className="flex items-center justify-end gap-1.5">
-                        {vencidaSinIniciar ? (
-                            <BotonFila
-                                bloqueado
-                                aria-label={`Cancelar la salida vencida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => abrirCancelarSalida(fila)}
-                            >
-                                Cancelar salida
-                            </BotonFila>
-                        ) : listaParaEmitirPermisos ? (
-                            <BotonFila
-                                destacado
-                                aria-label={`Confirmar salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => abrirAsignacion(fila)}
-                            >
+                        {paraConfirmar ? (
+                            <BotonFila destacado aria-label={a.principal!.ariaLabel} disabled={a.deshabilitado} onClick={a.principal!.onClick}>
                                 Confirmar salida
                             </BotonFila>
-                        ) : faltaResolverParaConfirmar ? (
-                            // Venta terminada pero con algo pendiente: la misma acción, en rojo porque todavía no se puede
-                            <BotonFila
-                                bloqueado={ventaCerradaConPasajeros}
-                                aria-label={`Ver qué falta para confirmar la salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => abrirAsignacion(fila)}
-                            >
-                                {ventaCerradaConPasajeros ? "Confirmar salida" : "Qué falta confirmar"}
-                            </BotonFila>
-                        ) : puedeLiberarSobrantes ? (
-                            <BotonFila
-                                destacado
-                                aria-label={`Liberar lugares sobrantes de la salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => manejarReintentarLiberacion(fila.idsalida, fila.nroSalida)}
-                            >
-                                {estaLiberandoEstaSalida ? "Liberando…" : "Liberar sobrantes"}
-                            </BotonFila>
-                        ) : tieneBloqueoCanceladaPendiente ? (
-                            <BotonFila
-                                destacado
-                                aria-label={`Reintentar liberar cupos de la salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => manejarReintentarLiberacionCupos(fila.idsalida, fila.nroSalida)}
-                            >
-                                {cancelarSalidaMutation.isPending && idSalidaReintentandoCupos === fila.idsalida
-                                    ? "Liberando…"
-                                    : "Liberar cupos"}
-                            </BotonFila>
-                        ) : puedeDevolverEquipamiento ? (
-                            <BotonFila
-                                destacado
-                                aria-label={`Devolver equipamiento de la salida ${fila.nroSalida}`}
-                                disabled={algunaMutacionPendiente}
-                                onClick={() => abrirDevolucionEquipamiento(fila)}
-                            >
-                                Devolver equipo
-                            </BotonFila>
-                        ) : mostrarEquipoDevuelto ? (
-                            <span className="text-xs text-texto-suave whitespace-nowrap">Equipo devuelto</span>
-                        ) : null}
-
-                        {accionesEditar.length > 0 ? (
-                            <MenuAcciones
-                                titulo={fila.nroSalida}
-                                acciones={accionesEditar}
-                                deshabilitado={algunaMutacionPendiente}
-                            />
-                        ) : null}
+                        ) : (
+                            <Link to={verSalida} className="inline-flex h-8 items-center whitespace-nowrap rounded-full border border-indigo px-3.5 text-body-sm font-bold text-indigo hover:bg-indigo-claro">
+                                Ver salida
+                            </Link>
+                        )}
+                        {menu.length > 0 ? <MenuAcciones titulo={fila.nroSalida} acciones={menu} deshabilitado={a.deshabilitado} /> : null}
                     </div>
                 );
             },
@@ -1512,9 +1518,36 @@ function SalidasPage() {
 
     return (
         <section className="mx-auto max-w-7xl space-y-6">
+            {idFicha ? (
+                <FichaSalida
+                    salida={salidaFicha}
+                    cargando={cargandoFicha}
+                    acciones={salidaFicha ? accionesDe(salidaFicha) : null}
+                    onCancelar={() => salidaFicha && abrirCancelarSalida(salidaFicha)}
+                    onModificarLogistica={() => salidaFicha && abrirModificarLogistica(salidaFicha)}
+                    onReemplazarPersonal={() => salidaFicha && abrirReemplazo(salidaFicha)}
+                />
+            ) : formularioAbierto ? (
+                // Rediseño: el alta es una página, con los pasos arriba y el resumen al costado
+                <FormularioCrearSalida
+                    enPagina
+                    paquetes={paquetes}
+                    creando={crearSalidaMutation.isPending}
+                    errorServidor={errorCreacion || undefined}
+                    errorDetalleEquipo={errorDetalleEquipo}
+                    errorEsAutoridad={
+                        Boolean(errorCreacion) &&
+                        crearSalidaMutation.error instanceof ErrorApi &&
+                        crearSalidaMutation.error.estado === 503
+                    }
+                    alConfirmarCreacion={manejarConfirmarCreacion}
+                    alCancelar={cerrarFormulario}
+                />
+            ) : (
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-navegacion">Salidas</h1>
+                    <p className="text-label-sm font-bold uppercase text-cochinilla">Operación</p>
+                    <h1 className="text-headline-lg font-extrabold text-indigo">Salidas</h1>
                 </div>
                 {esAdmin ? (
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -1530,6 +1563,7 @@ function SalidasPage() {
                     </div>
                 ) : null}
             </header>
+            )}
 
             {mensajeExito ? (
                 <Alerta tipo="exito" titulo={mensajeExito.titulo}>
@@ -1559,7 +1593,7 @@ function SalidasPage() {
                             </Boton>
                         </div>
                         {mensajeExito.advertencias && mensajeExito.advertencias.length > 0 ? (
-                            <ul className="list-disc pl-5 text-xs font-medium text-amber-900">
+                            <ul className="list-disc pl-5 text-xs font-medium text-espera">
                                 {mensajeExito.advertencias.map((adv, idx) => (
                                     <li key={idx}>{adv}</li>
                                 ))}
@@ -1612,32 +1646,7 @@ function SalidasPage() {
                 </Alerta>
             ) : null}
 
-            {idSalidaPasajeros !== null ? (
-                <ModalPasajerosSalida idsalida={idSalidaPasajeros} onCerrar={() => setIdSalidaPasajeros(null)} />
-            ) : null}
 
-            {formularioAbierto ? (
-                <Modal
-                    onCerrar={cerrarFormulario}
-                    bloqueado={crearSalidaMutation.isPending}
-                    tamano="xl"
-                    etiqueta="Nueva salida planificada"
-                >
-                    <FormularioCrearSalida
-                        paquetes={paquetes}
-                        creando={crearSalidaMutation.isPending}
-                        errorServidor={errorCreacion || undefined}
-                        errorDetalleEquipo={errorDetalleEquipo}
-                        errorEsAutoridad={
-                            Boolean(errorCreacion) &&
-                            crearSalidaMutation.error instanceof ErrorApi &&
-                            crearSalidaMutation.error.estado === 503
-                        }
-                        alConfirmarCreacion={manejarConfirmarCreacion}
-                        alCancelar={cerrarFormulario}
-                    />
-                </Modal>
-            ) : null}
 
             {mensajeSalidaYaAsignada ? (
                 <Alerta tipo="informacion" titulo="Salida ya asignada">
@@ -1677,9 +1686,9 @@ function SalidasPage() {
                             </Boton>
                         </div>
 
-                        <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-emerald-200/70 text-xs">
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-chilca/30/70 text-xs">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Permisos
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
@@ -1691,15 +1700,15 @@ function SalidasPage() {
                                                   : "permisos nominales"
                                           }`}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     {resultadoAsignacion.requierePermiso === false
                                         ? "Circuito de acceso libre"
                                         : "Emitidos ante la autoridad gubernamental"}
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     {resultadoAsignacion.requierePermiso === false
                                         ? "Bloqueo de cupo"
                                         : "Lugares liberados"}
@@ -1713,15 +1722,15 @@ function SalidasPage() {
                                                   : "lugares liberados"
                                           }`}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     {resultadoAsignacion.requierePermiso === false
                                         ? "No interviene la autoridad del parque"
                                         : "Cupos sobrantes devueltos del bloqueo"}
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Estado de la salida
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950 flex items-center gap-1.5">
@@ -1733,7 +1742,7 @@ function SalidasPage() {
                                         {formatearEstadoSalida(resultadoAsignacion.estado)}
                                     </span>
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Venta cerrada y cupo local en 0
                                 </p>
                             </div>
@@ -1793,20 +1802,20 @@ function SalidasPage() {
                             .
                         </p>
 
-                        <div className="rounded-control border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-1">
+                        <div className="rounded-control border border-espera/30 bg-espera-tint p-3 text-xs text-amber-950 space-y-1">
                             <p className="font-bold">Detalle de la advertencia externa:</p>
                             <p>{resultadoAsignacion.advertencia}</p>
                         </div>
 
                         {errorLiberacionSobrantes ? (
-                            <div className="rounded-control border border-rose-300 bg-rose-50 p-2.5 text-xs text-rose-900">
+                            <div className="rounded-control border border-critico/30 bg-critico-tint p-2.5 text-xs text-critico">
                                 <p className="font-bold">No se pudo reintentar la liberación:</p>
                                 <p>{errorLiberacionSobrantes}</p>
                             </div>
                         ) : null}
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-amber-300/60">
-                            <p className="text-xs text-amber-900 font-medium">
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-espera/30/60">
+                            <p className="text-xs text-espera font-medium">
                                 Podés reintentar la liberación de los lugares sobrantes ante la autoridad ahora:
                             </p>
                             <div className="flex items-center gap-2">
@@ -1866,53 +1875,53 @@ function SalidasPage() {
                             </Boton>
                         </div>
 
-                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 pt-1 border-t border-emerald-200/70 text-xs">
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 pt-1 border-t border-chilca/30/70 text-xs">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Personal saliente
                                 </span>
                                 <p className="mt-0.5 text-sm font-extrabold text-emerald-950">
                                     {resultadoReemplazo.sale.nombreCompleto}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Desvinculado de la salida
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Personal ingresante
                                 </span>
                                 <p className="mt-0.5 text-sm font-extrabold text-emerald-950">
                                     {resultadoReemplazo.entra.nombreCompleto}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Asignado como reemplazante
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Permiso anterior
                                 </span>
                                 <p className="mt-0.5 text-sm font-extrabold text-emerald-950">
                                     {resultadoReemplazo.permisoDadoDeBaja ?? "Sin permiso / N/A"}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     {resultadoReemplazo.permisoDadoDeBaja
                                         ? "Baja informada a la autoridad"
                                         : "No había permiso que dar de baja"}
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Nuevo permiso emitido
                                 </span>
                                 <p className="mt-0.5 text-sm font-extrabold text-emerald-950">
                                     {resultadoReemplazo.permisoNuevo ?? "No emitido"}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     {resultadoReemplazo.permisoNuevo
                                         ? "Emitido para el reemplazante"
                                         : "El reemplazante no recibió permiso"}
@@ -1955,8 +1964,8 @@ function SalidasPage() {
                         </div>
 
                         {resultadoModificarLogistica.advertencias.length > 0 && (
-                            <div className="rounded bg-amber-100/70 border border-amber-300 p-2.5 text-xs text-amber-950 space-y-1">
-                                <span className="font-bold uppercase tracking-wider text-[11px] block text-amber-900">
+                            <div className="rounded bg-espera-tint/70 border border-espera/30 p-2.5 text-xs text-amber-950 space-y-1">
+                                <span className="font-bold uppercase tracking-wider text-[11px] block text-espera">
                                     Requerimientos pendientes informados por el sistema:
                                 </span>
                                 <ul className="list-disc list-inside space-y-0.5 font-medium">
@@ -2091,22 +2100,22 @@ function SalidasPage() {
                             </Boton>
                         </div>
 
-                        <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-emerald-200/70 text-xs">
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-chilca/30/70 text-xs">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Artículos devueltos
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
                                     {resultadoDevolucion.detalle.length}{" "}
                                     {resultadoDevolucion.detalle.length === 1 ? "artículo" : "artículos"}
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Registrado en auditoría #{resultadoDevolucion.auditoriaId}
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Reintegradas a stock
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
@@ -2116,13 +2125,13 @@ function SalidasPage() {
                                     )}{" "}
                                     unidades
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     Reintegradas al stock del proveedor
                                 </p>
                             </div>
 
-                            <div className="rounded bg-emerald-100/60 p-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                            <div className="rounded bg-chilca-tint/60 p-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-chilca">
                                     Dañadas o extraviadas
                                 </span>
                                 <p className="mt-0.5 text-base font-extrabold text-emerald-950">
@@ -2132,7 +2141,7 @@ function SalidasPage() {
                                     )}{" "}
                                     unidades
                                 </p>
-                                <p className="text-xs text-emerald-800 mt-0.5">
+                                <p className="text-xs text-chilca mt-0.5">
                                     No reintegradas (con registro de inspección)
                                 </p>
                             </div>
@@ -2151,7 +2160,7 @@ function SalidasPage() {
                                 <span className="font-bold text-navegacion">
                                     {resultadoCancelacion.nroSalida}
                                 </span>{" "}
-                                pasó al estado <span className="font-bold text-rose-700">Cancelada</span>.
+                                pasó al estado <span className="font-bold text-critico">Cancelada</span>.
                                 {resultadoCancelacion.reservasCanceladas !== undefined && (
                                     <>
                                         {" "}Se dieron de baja{" "}
@@ -2179,7 +2188,7 @@ function SalidasPage() {
                         </div>
 
                         {resultadoCancelacion.notificaciones && (
-                            <p className="text-xs text-emerald-900 font-medium">
+                            <p className="text-xs text-chilca font-medium">
                                 Notificaciones por correo a titulares:{" "}
                                 {resultadoCancelacion.notificaciones.enviadas}{" "}
                                 {resultadoCancelacion.notificaciones.enviadas === 1
@@ -2196,7 +2205,7 @@ function SalidasPage() {
                         )}
 
                         {resultadoCancelacion.nota && (
-                            <p className="text-xs text-slate-600 italic">
+                            <p className="text-xs text-indigo-2 italic">
                                 {resultadoCancelacion.nota}
                             </p>
                         )}
@@ -2244,6 +2253,8 @@ function SalidasPage() {
                 </Alerta>
             ) : null}
 
+            {idFicha || formularioAbierto ? null : (
+            <>
             {/* 4 TARJETAS KPI CLICABLES (ordenan alertas y contadores sin ruido visual) */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <button
@@ -2255,7 +2266,7 @@ function SalidasPage() {
                     }}
                     className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         filtroEstado === "EN_CURSO"
-                            ? "border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20"
+                            ? "border-emerald-500 bg-chilca-tint/50 ring-2 ring-emerald-500/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
@@ -2263,12 +2274,12 @@ function SalidasPage() {
                         <p className="text-sm font-semibold text-texto-suave">
                             En curso ahora
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-navegacion">
+                        <p className="mt-2 text-headline-lg font-extrabold text-indigo">
                             {metricas.enCurso}
                         </p>
                         <p className="mt-1 text-xs text-texto-suave">
                             {metricas.desfasadas > 0 ? (
-                                <span className="font-semibold text-amber-700">
+                                <span className="font-semibold text-espera">
                                     {metricas.desfasadas}{" "}
                                     {metricas.desfasadas === 1 ? "desfasada" : "desfasadas"}
                                 </span>
@@ -2286,7 +2297,7 @@ function SalidasPage() {
                     }}
                     className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         !buscaEnTodas && vista === "alertas"
-                            ? "border-rose-400 bg-rose-50/40 ring-2 ring-rose-400/20"
+                            ? "border-rose-400 bg-critico-tint/40 ring-2 ring-rose-400/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
@@ -2294,12 +2305,12 @@ function SalidasPage() {
                         <p className="text-sm font-semibold text-texto-suave">
                             Requieren atención
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-navegacion">
+                        <p className="mt-2 text-headline-lg font-extrabold text-indigo">
                             {metricas.conAlertas}
                         </p>
                         <p className="mt-1 text-xs text-texto-suave">
                             {metricas.conAlertas > 0 ? (
-                                <span className="font-semibold text-rose-700">
+                                <span className="font-semibold text-critico">
                                     Alertas, permisos o devoluciones
                                 </span>
                             ) : null}
@@ -2324,7 +2335,7 @@ function SalidasPage() {
                         <p className="text-sm font-semibold text-texto-suave">
                             Listas para confirmar
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-navegacion">
+                        <p className="mt-2 text-headline-lg font-extrabold text-indigo">
                             {metricas.paraConfirmar}
                         </p>
                         <p className="mt-1 text-xs text-texto-suave">
@@ -2346,7 +2357,7 @@ function SalidasPage() {
                     }}
                     className={`group flex cursor-pointer items-start justify-between rounded-tarjeta border p-5 text-left shadow-tarjeta transition ${
                         filtroEstado === "PUBLICADA"
-                            ? "border-sky-500 bg-sky-50/40 ring-2 ring-sky-500/20"
+                            ? "border-sky-500 bg-indigo-claro/40 ring-2 ring-sky-500/20"
                             : "border-borde bg-white hover:border-navegacion/25 hover:shadow-xs"
                     }`}
                 >
@@ -2354,7 +2365,7 @@ function SalidasPage() {
                         <p className="text-sm font-semibold text-texto-suave">
                             Publicadas abiertas
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-navegacion">
+                        <p className="mt-2 text-headline-lg font-extrabold text-indigo">
                             {metricas.publicadasAbiertas}
                         </p>
                     </div>
@@ -2395,7 +2406,7 @@ function SalidasPage() {
                                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${
                                     activo
                                         ? "border-primario bg-primario text-white"
-                                        : "border-borde bg-white text-texto-suave hover:bg-slate-100"
+                                        : "border-borde bg-white text-texto-suave hover:bg-indigo-claro"
                                 }`}
                             >
                                 <span>{tab.etiqueta}</span>
@@ -2404,7 +2415,7 @@ function SalidasPage() {
                                         className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
                                             activo
                                                 ? "bg-white/20 text-white"
-                                                : "bg-rose-100 text-rose-800"
+                                                : "bg-critico-tint text-critico"
                                         }`}
                                     >
                                         {tab.contador}
@@ -2468,7 +2479,7 @@ function SalidasPage() {
                             );
                             setPaginaActual(1);
                         }}
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-slate-50"
+                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-algodon"
                     >
                         <option value="">Todos los circuitos</option>
                         {circuitos.map((c) => (
@@ -2494,7 +2505,7 @@ function SalidasPage() {
                             );
                             setPaginaActual(1);
                         }}
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-slate-50"
+                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-algodon"
                     >
                         <option value="">Todos los paquetes</option>
                         {paquetesFiltro.map((p) => (
@@ -2577,7 +2588,7 @@ function SalidasPage() {
                             );
                             setPaginaActual(1);
                         }}
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-slate-50"
+                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-algodon"
                     >
                         <option value="">Todos los guías</option>
                         {personalGuias.map((g) => (
@@ -2606,12 +2617,7 @@ function SalidasPage() {
             {verCalendario && estadoListado === "exito" ? (
                 <CalendarioSalidas
                     salidas={salidas}
-                    onElegir={(s) => {
-                        // vuelve a la lista con esa salida sola, con sus acciones a mano
-                        setBusqueda(s.nroSalida);
-                        setPaginaActual(1);
-                        setVerCalendario(false);
-                    }}
+                    onElegir={(s) => navegar(`/gestion/salidas/${s.idsalida}`)}
                 />
             ) : estadoListado !== "exito" ? (
                 <EstadoListado
@@ -2651,6 +2657,9 @@ function SalidasPage() {
                         onCambiarPagina={(nuevaPagina) => setPaginaActual(nuevaPagina)}
                     />
                 </div>
+            )}
+
+            </>
             )}
 
             <DialogoConfirmacion

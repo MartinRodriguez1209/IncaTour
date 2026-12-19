@@ -9,10 +9,10 @@ type AlertaProps = {
 };
 
 const estilosPorTipo: Record<AlertaTipo, string> = {
-    informacion: "border-marca/30 bg-marca-suave text-texto",
-    exito: "border-exito/30 bg-exito/15 text-texto",
-    advertencia: "border-advertencia/30 bg-advertencia/15 text-texto",
-    error: "border-peligro/30 bg-peligro/10 text-texto",
+    informacion: "border-marca/30 bg-marca-suave text-texto admin:border-linea",
+    exito: "border-exito/30 bg-exito/15 text-texto admin:border-chilca/25 admin:bg-chilca-tint",
+    advertencia: "border-advertencia/30 bg-advertencia/15 text-texto admin:border-espera/25 admin:bg-espera-tint",
+    error: "border-peligro/30 bg-peligro/10 text-texto admin:border-critico/25 admin:bg-critico-tint",
 };
 
 function Alerta({
@@ -23,9 +23,9 @@ function Alerta({
     return (
         <div
             role={tipo === "error" ? "alert" : "status"}
-            className={`rounded-control border p-4 text-sm ${estilosPorTipo[tipo]}`}
+            className={`rounded-control border p-4 text-sm admin:text-body-md ${estilosPorTipo[tipo]}`}
         >
-            {titulo ? <p className="mb-1 font-semibold">{titulo}</p> : null}
+            {titulo ? <p className="mb-1 font-semibold admin:font-bold">{titulo}</p> : null}
             <div>{children}</div>
         </div>
     );

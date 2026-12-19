@@ -214,7 +214,8 @@ function PersonalPage() {
         <section className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-navegacion">Personal operativo</h1>
+                    <p className="text-label-sm font-bold uppercase text-cochinilla">Equipo humano</p>
+                    <h1 className="text-headline-lg font-extrabold text-indigo">Personal operativo</h1>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -308,7 +309,7 @@ function PersonalPage() {
                             const salidasBloq = extraerSalidasBloqueantes(darDeBaja.error);
                             if (salidasBloq.length === 0) return null;
                             return (
-                                <ul className="space-y-1.5 border-t border-rose-200 pt-2 text-xs">
+                                <ul className="space-y-1.5 border-t border-critico/30 pt-2 text-xs">
                                     {salidasBloq.map((s) => (
                                         <li
                                             key={s.idsalida}
@@ -320,7 +321,7 @@ function PersonalPage() {
                                             </span>
                                             <Link
                                                 to={`/gestion/salidas?reemplazarSalida=${s.idsalida}`}
-                                                className="rounded-control border border-rose-300 bg-white px-2.5 py-1 font-semibold text-rose-900 hover:bg-rose-100 transition-colors"
+                                                className="rounded-control border border-critico/30 bg-white px-2.5 py-1 font-semibold text-critico hover:bg-critico-tint transition-colors"
                                             >
                                                 Reemplazar en la salida
                                             </Link>
@@ -498,7 +499,7 @@ function PersonalPage() {
                                             {etiquetaEstadoRegistro(persona.estado)}
                                         </span>
                                         {persona.salidaEnCurso ? (
-                                            <span className="text-xs font-semibold text-emerald-700">
+                                            <span className="text-xs font-semibold text-chilca">
                                                 En salida {persona.salidaEnCurso}
                                             </span>
                                         ) : null}

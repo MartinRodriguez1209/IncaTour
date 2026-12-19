@@ -27,10 +27,13 @@ export type ReporteArmado = {
     tablas: TablaDeReporte[];
 };
 
-/** Paleta validada para daltonismo sobre fondo blanco. Cada parte conserva su color porque los items van en orden fijo */
-export const COLORES_GRAFICO = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"];
+/**
+ * Paleta del rediseño (Stitch). Cada parte conserva su color porque los items van en orden fijo.
+ * Los dos primeros (índigo oscuro y qolle claro) se distinguen también por luminosidad, para daltonismo.
+ */
+export const COLORES_GRAFICO = ["#232850", "#e8a817", "#2f6b2c", "#a3123a"];
 // Acá el color significa algo: un incidente crítico no puede salir en verde
-const COLORES_GRAVEDAD = ["#0ca30c", "#fab219", "#d03b3b"];
+const COLORES_GRAVEDAD = ["#2f6b2c", "#e8a817", "#a3123a"];
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const TOPE_BARRAS = 8;

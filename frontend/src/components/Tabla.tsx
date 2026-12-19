@@ -25,12 +25,12 @@ function Tabla<T extends { id: string | number }>({
     return (
         <div className="overflow-x-auto rounded-tarjeta border border-borde bg-white max-md:overflow-visible max-md:border-0 max-md:bg-transparent">
             <table className="w-full text-left max-md:block">
-                <thead className="bg-slate-800 text-white max-md:hidden">
+                <thead className="bg-slate-800 text-white max-md:hidden admin:bg-indigo-claro/60 admin:text-indigo-2">
                     <tr>
                         {columnas.map((columna) => (
                             <th
                                 key={`${String(columna.clave)}-${columna.titulo}`}
-                                className="px-4 py-3 text-xs font-bold uppercase tracking-wider"
+                                className="px-4 py-3 text-xs font-bold uppercase tracking-wider admin:px-4 admin:text-body-sm admin:normal-case admin:tracking-normal"
                             >
                                 {columna.titulo}
                             </th>
@@ -42,13 +42,13 @@ function Tabla<T extends { id: string | number }>({
                     {filas.map((fila) => (
                         <tr
                             key={fila.id}
-                            className={`border-t border-borde max-md:block max-md:rounded-tarjeta max-md:border max-md:bg-white max-md:p-3 ${claseFila ? claseFila(fila) ?? "" : ""}`.trimEnd()}
+                            className={`border-t border-borde admin:hover:bg-algodon max-md:block max-md:rounded-tarjeta max-md:border max-md:bg-white max-md:p-3 ${claseFila ? claseFila(fila) ?? "" : ""}`.trimEnd()}
                         >
                             {columnas.map((columna) => (
                                 <td
                                     key={`${String(columna.clave)}-${columna.titulo}`}
                                     data-titulo={columna.titulo}
-                                    className={`px-4 py-3 text-texto align-top max-md:flex max-md:gap-2 max-md:px-1 max-md:py-1 ${columna.sinTituloEnCelular ? "" : "max-md:before:w-20 max-md:before:shrink-0 max-md:before:pt-0.5 max-md:before:text-xs max-md:before:font-bold max-md:before:uppercase max-md:before:text-texto-suave max-md:before:content-[attr(data-titulo)]"} ${columna.ocultarEnCelular ? "max-md:hidden" : ""}`}
+                                    className={`px-4 py-3 text-texto align-top admin:px-4 admin:py-3.5 max-md:flex max-md:gap-2 max-md:px-1 max-md:py-1 ${columna.sinTituloEnCelular ? "" : "max-md:before:w-20 max-md:before:shrink-0 max-md:before:pt-0.5 max-md:before:text-xs max-md:before:font-bold max-md:before:uppercase max-md:before:text-texto-suave max-md:before:content-[attr(data-titulo)]"} ${columna.ocultarEnCelular ? "max-md:hidden" : ""}`}
                                 >
                                     <div className="min-w-0 flex-1 max-md:[overflow-wrap:anywhere] max-md:[&_*]:whitespace-normal max-md:[&_*]:flex-wrap">
                                         {columna.renderizar

@@ -39,7 +39,7 @@ function esGarantiaEstablecimiento(tipoGarantia: string): boolean {
 function estiloEstado(estado: Paquete["estado"]): string {
     return estado === "ACTIVO"
         ? "bg-green-50 text-exito"
-        : "bg-slate-100 text-texto-suave";
+        : "bg-indigo-claro text-texto-suave";
 }
 
 function obtenerGaleriaPaquete(paquete: Paquete): string[] {
@@ -140,6 +140,7 @@ function PaquetesPage() {
     }
 
     function abrirFormulario(paquete?: Paquete) {
+        window.scrollTo({ top: 0 });
         setPaqueteEnEdicion(paquete ?? null);
         setErrorFormulario("");
         setErrorBaja("");
@@ -360,11 +361,39 @@ function PaquetesPage() {
         !sinPaquetesRegistrados &&
         paquetesFiltrados.length === 0;
 
+    // Rediseño: el alta y la edición son una página; el listado vuelve al cerrar
+    if (formularioAbierto) {
+        return (
+            <section className="mx-auto max-w-[1160px]">
+                <FormularioPaquete
+                enPagina
+                    key={paqueteEnEdicion?.idpaquete ?? "nuevo"}
+                    paqueteEnEdicion={paqueteEnEdicion}
+                    circuitos={circuitosActivos}
+                    temporadas={temporadas}
+                    serviciosDisponibles={serviciosDisponibles}
+                    errorCargaServicios={
+                        errorServiciosCatalogo
+                            ? (detalleErrorServiciosCatalogo?.message ??
+                              "No se pudieron cargar los proveedores y servicios.")
+                            : undefined
+                    }
+                    alGuardarNuevo={guardarNuevoPaquete}
+                    alGuardarEdicion={guardarEdicionPaquete}
+                    alCancelar={cerrarFormulario}
+                    guardando={guardando}
+                    errorServidor={errorFormulario}
+                />
+            </section>
+        );
+    }
+
     return (
         <section className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-navegacion">
+                    <p className="text-label-sm font-bold uppercase text-cochinilla">Catálogo</p>
+                    <h1 className="text-headline-lg font-extrabold text-indigo">
                         Paquetes turísticos
                     </h1>
                 </div>
@@ -376,36 +405,6 @@ function PaquetesPage() {
                 </div>
             </header>
 
-            {formularioAbierto ? (
-                <Modal
-                    onCerrar={cerrarFormulario}
-                    etiquetaId="titulo-asistente-paquete"
-                    tamano="xl"
-                    className="p-6"
-                >
-                    <div id="titulo-asistente-paquete" className="sr-only">
-                        {paqueteEnEdicion ? "Editar paquete turístico" : "Nuevo paquete turístico"}
-                    </div>
-                    <FormularioPaquete
-                        key={paqueteEnEdicion?.idpaquete ?? "nuevo"}
-                        paqueteEnEdicion={paqueteEnEdicion}
-                        circuitos={circuitosActivos}
-                        temporadas={temporadas}
-                        serviciosDisponibles={serviciosDisponibles}
-                        errorCargaServicios={
-                            errorServiciosCatalogo
-                                ? (detalleErrorServiciosCatalogo?.message ??
-                                  "No se pudieron cargar los proveedores y servicios.")
-                                : undefined
-                        }
-                        alGuardarNuevo={guardarNuevoPaquete}
-                        alGuardarEdicion={guardarEdicionPaquete}
-                        alCancelar={cerrarFormulario}
-                        guardando={guardando}
-                        errorServidor={errorFormulario}
-                    />
-                </Modal>
-            ) : null}
 
             <input
                 ref={inputImagenRapidaRef}
@@ -593,7 +592,7 @@ function PaquetesPage() {
                                                         {paquete.nombrePaquete}
                                                     </button>
                                                     {paquete.faltaTransporte ? (
-                                                        <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                                                        <span className="rounded-full border border-espera/30 bg-espera-tint px-2 py-0.5 text-xs font-semibold text-espera">
                                                             Falta transporte
                                                         </span>
                                                     ) : null}
@@ -828,7 +827,7 @@ function PaquetesPage() {
                                                     className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                                         paqueteVistaPrevia.tieneImagenesPropias
                                                             ? "bg-green-50 text-exito"
-                                                            : "bg-slate-100 text-texto-suave"
+                                                            : "bg-indigo-claro text-texto-suave"
                                                     }`}
                                                 >
                                                     {paqueteVistaPrevia.tieneImagenesPropias

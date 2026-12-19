@@ -67,6 +67,10 @@ export class GestionReservaRoutes {
      *         name: pasajero
      *         schema: { type: string }
      *       - in: query
+     *         name: q
+     *         description: Búsqueda única por localizador, número de salida, paquete, titular o pasajero
+     *         schema: { type: string }
+     *       - in: query
      *         name: numero
      *         description: Parte del número de reserva o de salida
      *         schema: { type: string }

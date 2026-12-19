@@ -174,7 +174,7 @@ export function FormularioReemplazarPersonal({
             ) : null}
 
             {/* Resumen de la salida y logística */}
-            <div className="grid gap-4 rounded-control border border-borde bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+            <div className="grid gap-4 rounded-control border border-borde bg-algodon p-4 sm:grid-cols-2 lg:grid-cols-4 text-xs">
                 <div>
                     <span className="font-semibold text-texto-suave uppercase tracking-wider text-[11px]">
                         Salida
@@ -235,7 +235,7 @@ export function FormularioReemplazarPersonal({
                 ) : (
                     <div className="overflow-x-auto rounded-control border border-borde">
                         <table className="w-full text-left text-xs">
-                            <thead className="bg-slate-100 text-texto-suave font-semibold uppercase tracking-wider text-[11px]">
+                            <thead className="bg-indigo-claro text-texto-suave font-semibold uppercase tracking-wider text-[11px]">
                                 <tr>
                                     <th className="px-4 py-2.5">Acción</th>
                                     <th className="px-4 py-2.5">Nombre completo</th>
@@ -253,7 +253,7 @@ export function FormularioReemplazarPersonal({
                                             className={`cursor-pointer transition-colors ${
                                                 estaSeleccionado
                                                     ? "bg-marca-suave/40 font-semibold"
-                                                    : "hover:bg-slate-50"
+                                                    : "hover:bg-algodon"
                                             }`}
                                         >
                                             <td className="px-4 py-3">
@@ -268,17 +268,17 @@ export function FormularioReemplazarPersonal({
                                             </td>
                                             <td className="px-4 py-3 text-texto">{p.nombreCompleto}</td>
                                             <td className="px-4 py-3">
-                                                <span className="inline-flex items-center rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-800">
+                                                <span className="inline-flex items-center rounded bg-indigo-claro px-2 py-0.5 font-medium text-indigo">
                                                     {p.rol}
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3">
                                                 {p.permiso ? (
-                                                    <span className="inline-flex items-center rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-semibold text-emerald-800">
+                                                    <span className="inline-flex items-center rounded bg-chilca-tint border border-chilca/30 px-2 py-0.5 font-semibold text-chilca">
                                                         {p.permiso}
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center rounded bg-slate-50 border border-slate-200 px-2 py-0.5 text-texto-suave">
+                                                    <span className="inline-flex items-center rounded bg-algodon border border-linea px-2 py-0.5 text-texto-suave">
                                                         Sin permiso emitido
                                                     </span>
                                                 )}
@@ -300,7 +300,7 @@ export function FormularioReemplazarPersonal({
                     </h3>
 
                     {cargandoReemplazantes ? (
-                        <div className="flex items-center gap-2 p-4 text-xs text-texto-suave bg-slate-50 rounded-control border border-borde">
+                        <div className="flex items-center gap-2 p-4 text-xs text-texto-suave bg-algodon rounded-control border border-borde">
                             <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-marca border-t-transparent" />
                             <span>Buscando personal activo disponible del mismo rol y con habilitación vigente...</span>
                         </div>
@@ -346,7 +346,7 @@ export function FormularioReemplazarPersonal({
             {personaOriginal && (
                 <div className="space-y-2 pt-2 border-t border-borde">
                     <label htmlFor="motivo-reemplazo" className="block text-sm font-bold text-texto">
-                        3. Motivo del reemplazo <span className="text-rose-600">*</span>
+                        3. Motivo del reemplazo <span className="text-critico">*</span>
                     </label>
                     <p className="text-xs text-texto-suave">
                         Ingresá la justificación formal del reemplazo (entre 5 y 500 caracteres). Quedará registrada
@@ -365,7 +365,7 @@ export function FormularioReemplazarPersonal({
                         <span
                             className={
                                 motivoLimpio.length > 0 && motivoLimpio.length < 5
-                                    ? "text-rose-600 font-semibold"
+                                    ? "text-critico font-semibold"
                                     : "text-texto-suave"
                             }
                         >

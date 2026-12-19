@@ -48,16 +48,16 @@ export function formatearEstadoSalidaGuia(estado?: string | null): string {
 export function estilosEstadoSalida(estado?: string | null): string {
     switch (estado?.trim().toUpperCase()) {
         case "EN_CURSO":
-            return "bg-emerald-100 text-emerald-800";
+            return "bg-emerald-100 text-emerald-800 admin:bg-chilca-tint admin:text-chilca";
         case "PUBLICADA":
-            return "bg-blue-100 text-blue-800";
+            return "bg-blue-100 text-blue-800 admin:bg-indigo-claro admin:text-indigo";
         case "CERRADA":
         case "PROGRAMADA":
-            return "bg-amber-100 text-amber-800";
+            return "bg-amber-100 text-amber-800 admin:bg-chilca-tint admin:text-chilca";
         case "FINALIZADA":
-            return "bg-slate-100 text-slate-700";
+            return "bg-slate-100 text-slate-700 admin:bg-indigo-claro admin:text-indigo-2";
         case "CANCELADA":
-            return "bg-rose-100 text-rose-800";
+            return "bg-rose-100 text-rose-800 admin:bg-critico-tint admin:text-critico";
         default:
             return "bg-slate-100 text-slate-800";
     }

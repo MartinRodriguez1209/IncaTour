@@ -21,6 +21,14 @@ type AsistentePasosProps = {
     deshabilitarGuardar?: boolean;
     errorPaso?: string;
     errorServidor?: string;
+    /** Rediseño: "Salidas / Nueva salida" arriba de los pasos */
+    migas?: ReactNode;
+    /** Rediseño: resumen al costado que se actualiza mientras se completa (en pantallas anchas) */
+    resumen?: ReactNode;
+    /** Lo que ya se eligió en cada paso, para mostrarlo debajo de su nombre cuando quedó atrás */
+    resumenPasos?: (string | undefined)[];
+    /** En página: todo el paso en una sola tarjeta (si el paso no arma sus propias tarjetas) */
+    contenidoEnTarjeta?: boolean;
     children: ReactNode;
 };
 
@@ -42,53 +50,45 @@ function AsistentePasos({
     deshabilitarGuardar = false,
     errorPaso,
     errorServidor,
+    migas,
+    resumen,
+    resumenPasos,
+    contenidoEnTarjeta = false,
     children,
 }: AsistentePasosProps) {
     const esPrimero = pasoActual === 0;
     const esUltimo = pasoActual === pasos.length - 1;
 
     return (
-        <div className="space-y-5">
-            <header className="space-y-3 border-b border-borde pb-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                        <h2 className="text-xl font-bold text-navegacion">{titulo}</h2>
-                    </div>
-                </div>
-
-                <nav aria-label="Pasos del asistente">
-                    <ol className="grid gap-2 sm:grid-cols-2 md:flex md:flex-wrap">
+        <div className="space-y-8">
+            <header className="space-y-4">
+                {migas ? <p className="text-body-sm text-indigo-2">{migas}</p> : null}
+                <h2 className="sr-only">{titulo}</h2>
+                {/* Pasos como en Stitch: una barra por paso (hecho en verde, actual en índigo); los hechos se pueden volver a abrir */}
+                <nav aria-label={`Pasos: ${titulo}`}>
+                    <ol className="grid grid-cols-2 gap-3 md:grid-flow-col md:auto-cols-fr md:grid-cols-none">
                         {pasos.map((item, indice) => {
                             const completado = indice < pasoActual;
                             const activo = indice === pasoActual;
+                            const detalle = completado ? resumenPasos?.[indice] : undefined;
                             return (
-                                <li key={item.titulo} className="md:flex-1">
-                                    <button
-                                        type="button"
-                                        disabled={!completado}
-                                        onClick={() => completado && alCambiarPaso(indice)}
-                                        aria-current={activo ? "step" : undefined}
-                                        className={`flex w-full items-center gap-2 rounded-control border px-3 py-2 text-left text-xs font-semibold transition-colors ${
-                                            activo
-                                                ? "border-marca bg-marca-suave text-marca-oscura"
-                                                : completado
-                                                  ? "cursor-pointer border-emerald-200 bg-emerald-50 text-emerald-900 hover:border-emerald-300"
-                                                  : "cursor-default border-borde bg-fondo/50 text-texto-suave"
-                                        }`}
-                                    >
-                                        <span
-                                            className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                                                activo
-                                                    ? "bg-marca text-white"
-                                                    : completado
-                                                      ? "bg-emerald-600 text-white"
-                                                      : "bg-borde text-texto-suave"
-                                            }`}
-                                        >
-                                            {completado ? "✓" : indice + 1}
+                                <li
+                                    key={item.titulo}
+                                    aria-current={activo ? "step" : undefined}
+                                    className={`border-t-4 pt-2.5 ${completado ? "border-chilca" : activo ? "border-indigo" : "border-linea"}`}
+                                >
+                                    {completado ? (
+                                        <button type="button" onClick={() => alCambiarPaso(indice)} className="cursor-pointer text-left text-body-sm text-indigo-2 hover:text-indigo hover:underline">
+                                            {indice + 1}. {item.titulo}
+                                        </button>
+                                    ) : (
+                                        <span className="text-body-sm text-indigo-2">
+                                            {indice + 1}. {item.titulo}
                                         </span>
-                                        <span className="truncate">{item.titulo}</span>
-                                    </button>
+                                    )}
+                                    {detalle ? (
+                                        <strong className={`block ${completado || activo ? "font-bold text-indigo" : "font-semibold text-indigo-2"}`}>{detalle}</strong>
+                                    ) : null}
                                 </li>
                             );
                         })}
@@ -96,6 +96,8 @@ function AsistentePasos({
                 </nav>
             </header>
 
+            <div className={resumen ? "grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_336px]" : ""}>
+            <div className="space-y-5">
             {errorPaso ? (
                 <Alerta tipo="error" titulo="Revisá este paso antes de continuar">
                     {errorPaso}
@@ -108,9 +110,20 @@ function AsistentePasos({
                 </Alerta>
             ) : null}
 
-            <div className="space-y-4">{children}</div>
+            {migas || resumen ? (
+                // En página: el paso como pregunta y su contenido en una tarjeta
+                <div className="space-y-5">
+                    {pasos[pasoActual]?.descripcion ? (
+                        <h1 className="text-headline-lg font-extrabold text-indigo">{pasos[pasoActual].descripcion}</h1>
+                    ) : null}
+                    {/* Cada sección del paso trae su propia tarjeta */}
+                    <div className={contenidoEnTarjeta ? "space-y-4 rounded-2xl border border-linea bg-white p-6" : "space-y-6"}>{children}</div>
+                </div>
+            ) : (
+                <div className="space-y-4">{children}</div>
+            )}
 
-            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-borde pt-4">
+            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-linea pt-5">
                 <Boton
                     type="button"
                     variante="fantasma"
@@ -156,6 +169,9 @@ function AsistentePasos({
                     )}
                 </div>
             </footer>
+            </div>
+            {resumen ? <aside className="xl:sticky xl:top-6">{resumen}</aside> : null}
+            </div>
         </div>
     );
 }

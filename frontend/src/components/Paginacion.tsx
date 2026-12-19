@@ -35,7 +35,7 @@ function Paginacion({
             aria-label="Paginación de resultados"
             className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
         >
-            <span className="text-sm text-slate-600">
+            <span className="text-sm text-slate-600 admin:text-indigo-2">
                 Página {paginaActual} de {totalPaginas}
                 {total === undefined ? "" : ` · ${total} en total`}
             </span>

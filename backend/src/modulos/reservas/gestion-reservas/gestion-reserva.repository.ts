@@ -40,6 +40,41 @@ export class GestionReservaRepository {
   async findConFiltros(f: FiltrosReservaDto) {
     const where = {
         ...(f.estado && { estado: f.estado }),
+        // Rediseño: un solo buscador que mira todo lo que el admin puede tener a mano
+        ...(f.q && {
+          AND: [
+            {
+              OR: [
+                { nroReserva: { contains: f.q, mode: "insensitive" } },
+                { salida: { nroSalida: { contains: f.q, mode: "insensitive" } } },
+                { salida: { paquete: { nombrePaquete: { contains: f.q, mode: "insensitive" } } } },
+                {
+                  cliente: {
+                    usuario: {
+                      OR: [
+                        { nombre: { contains: f.q, mode: "insensitive" } },
+                        { apellido: { contains: f.q, mode: "insensitive" } },
+                        { email: { contains: f.q, mode: "insensitive" } },
+                      ],
+                    },
+                  },
+                },
+                {
+                  pasajeros: {
+                    some: {
+                      pasajero: {
+                        OR: [
+                          { nombreCompleto: { contains: f.q, mode: "insensitive" } },
+                          { nroPasaporte: { contains: f.q, mode: "insensitive" } },
+                        ],
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        }),
         // Número de reserva o de salida: lo que el admin tiene a mano cuando le consultan
         ...(f.numero && {
           OR: [
