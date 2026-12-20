@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { ChevronDown, WifiOff } from "lucide-react";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import {
     limpiarSesion,
@@ -33,6 +34,22 @@ function leerSalidaSeleccionada(clave: string): number | null {
         return Number.isInteger(n) && n > 0 ? n : null;
     } catch {
         return null;
+    }
+}
+
+function estilosPastillaEstadoSalidaGuia(estado?: string | null): string {
+    switch (estado?.trim().toUpperCase()) {
+        case "EN_CURSO":
+            return "border border-chilca/25 bg-chilca-tint text-chilca";
+        case "CERRADA":
+        case "PROGRAMADA":
+            return "border border-espera/25 bg-espera-tint text-espera";
+        case "PUBLICADA":
+            return "border border-linea bg-indigo-claro text-indigo";
+        case "CANCELADA":
+            return "border border-critico/25 bg-critico-tint text-critico-ink";
+        default:
+            return "border border-linea bg-piedra text-indigo-2";
     }
 }
 
@@ -106,12 +123,18 @@ export default function PortalGuiaPage() {
         null;
 
     const proximaSalida =
-        pendientes.find((s) => s !== salidaActual && s.estado !== "EN_CURSO" && s.fechaInicio.slice(0, 10) >= fechaLocalHoy()) ?? null;
+        pendientes.find(
+            (s) =>
+                s !== salidaActual &&
+                s.estado !== "EN_CURSO" &&
+                s.fechaInicio.slice(0, 10) >= fechaLocalHoy(),
+        ) ?? null;
 
     // FE-38: la cola de avances se sincroniza al entrar al portal y al volver la señal, en cualquier vista
     const sincronizacion = useSincronizacionAvances(salidaActual?.idsalida ?? 0);
     const sincronizacionIncidentes = useSincronizacionIncidentes(salidaActual?.idsalida ?? 0);
-    const pendientesDeEnvio = sincronizacion.pendientes.length + sincronizacionIncidentes.pendientes.length;
+    const pendientesDeEnvio =
+        sincronizacion.pendientes.length + sincronizacionIncidentes.pendientes.length;
     // Novedades ya muestra los avances pendientes y su aviso
     const enNovedades = seccionActiva === "novedades";
 
@@ -152,121 +175,234 @@ export default function PortalGuiaPage() {
         navegar("/login", { replace: true });
     }
 
+    const etapasTotales = detalleSalida?.itinerario?.length ?? 0;
+    const etapasCompletadas =
+        detalleSalida?.itinerario?.filter((e) => e.estadoTramo === "COMPLETADO").length ?? 0;
+    const cantidadPasajeros = detalleSalida?.nomina.length ?? salidaActual?.pasajeros ?? 0;
+    const cantidadPersonal = detalleSalida?.personal?.length ?? 0;
+
     return (
-        <div className="flex min-h-screen flex-col bg-[#f4f7f8] md:flex-row">
-            {/* Barra lateral / navegación */}
+        <div className="portal-moderna flex min-h-screen flex-col bg-algodon text-indigo">
+            {/* Cabecera superior + barra inferior móvil */}
             <BarraLateralGuia
                 seccionActiva={seccionActiva}
                 onCambiarSeccion={manejarCambioSeccion}
                 onAbrirSalir={() => setModalSalirAbierto(true)}
                 usuario={usuario}
+                pendientesDeEnvio={pendientesDeEnvio}
+                avancesPendientesCount={sincronizacion.pendientes.length}
+                incidentesPendientesCount={sincronizacionIncidentes.pendientes.length}
             />
 
-            {/* Área de contenido */}
-            <main className="flex-1 overflow-x-hidden p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-8">
-                <div className="mx-auto max-w-6xl"><LimiteDeError>
-                    {/* Barra Superior / Contexto Global de Salida Operativa */}
-                    <header className="mb-6 rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
-                        {salidas.length > 1 ? (
-                            <label htmlFor="selector-salida-global" className="grid gap-1 text-xs font-bold text-texto-suave">
-                                Salida
-                                <select
-                                    id="selector-salida-global"
-                                    value={salidaActual?.idsalida ?? ""}
-                                    onChange={(e) => cambiarSalidaGlobal(Number(e.target.value))}
-                                    className="min-h-11 w-full min-w-0 rounded-control border border-borde bg-white px-3 py-1.5 text-base font-bold text-texto outline-none focus:border-marca md:max-w-md"
-                                >
-                                    {[...pendientes, ...historial].map((s) => (
-                                        <option key={s.idsalida} value={s.idsalida}>
-                                            {formatearFechaSalida(s.fechaInicio)} · {s.circuito} ({formatearEstadoSalidaGuia(s.estado)})
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                        ) : salidaActual ? (
-                            <p className="text-sm font-bold text-navegacion">
-                                {formatearFechaSalida(salidaActual.fechaInicio)} · {salidaActual.circuito}
-                            </p>
-                        ) : (
-                            <p className="text-sm font-medium text-texto-suave">
-                                {cargandoSalidas ? "Cargando salidas asignadas…" : "Sin salidas asignadas"}
-                            </p>
+            {/* Área de contenido móvil-primero */}
+            <main className="flex-1 overflow-x-hidden px-3.5 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 lg:pb-10">
+                <div className="mx-auto max-w-3xl space-y-4">
+                    <LimiteDeError>
+                        {/* TARJETA DE CONTEXTO GLOBAL DE SALIDA OPERATIVA */}
+                        <section
+                            aria-label="Salida operativa seleccionada"
+                            className="rounded-3xl border border-linea bg-white p-4 shadow-[0_10px_26px_rgba(35,40,80,0.05)] sm:p-5"
+                        >
+                            {seccionActiva === "inicio" ? (
+                                <h1 className="mb-3 font-headline text-2xl font-bold tracking-tight text-indigo sm:text-3xl">
+                                    {usuario?.nombre ? `Hola, ${usuario.nombre}` : "Hola"}
+                                </h1>
+                            ) : null}
+
+                            {salidas.length > 1 ? (
+                                <div className="space-y-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <label
+                                            htmlFor="selector-salida-global"
+                                            className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-indigo-2"
+                                        >
+                                            Salida
+                                        </label>
+                                        {salidaActual ? (
+                                            <span
+                                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${estilosPastillaEstadoSalidaGuia(
+                                                    salidaActual.estado,
+                                                )}`}
+                                            >
+                                                {salidaActual.estado === "EN_CURSO" ? (
+                                                    <span
+                                                        className="size-1.5 rounded-full bg-chilca"
+                                                        aria-hidden
+                                                    />
+                                                ) : null}
+                                                <span>
+                                                    {formatearEstadoSalidaGuia(salidaActual.estado)}
+                                                </span>
+                                            </span>
+                                        ) : null}
+                                    </div>
+
+                                    <div className="relative">
+                                        <select
+                                            id="selector-salida-global"
+                                            aria-label="Salida"
+                                            value={salidaActual?.idsalida ?? ""}
+                                            onChange={(e) =>
+                                                cambiarSalidaGlobal(Number(e.target.value))
+                                            }
+                                            className="cifra min-h-[46px] w-full min-w-0 appearance-none rounded-full border border-piedra-borde/60 bg-algodon py-2 pr-10 pl-4 text-sm font-bold text-indigo outline-none transition focus:border-indigo focus:bg-white focus:ring-2 focus:ring-indigo/15 sm:text-base"
+                                        >
+                                            {[...pendientes, ...historial].map((s) => (
+                                                <option key={s.idsalida} value={s.idsalida}>
+                                                    {formatearFechaSalida(s.fechaInicio)} ·{" "}
+                                                    {s.circuito} (
+                                                    {formatearEstadoSalidaGuia(s.estado)})
+                                                </option>
+                                            ))}
+                                        </select>
+                                        <ChevronDown
+                                            className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-indigo-2"
+                                            aria-hidden
+                                        />
+                                    </div>
+
+                                    {salidaActual ? (
+                                        <p className="cifra flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-indigo-2">
+                                            <span className="font-bold text-indigo">
+                                                {salidaActual.nroSalida}
+                                            </span>
+                                            <span aria-hidden>·</span>
+                                            <span>
+                                                {cantidadPasajeros}{" "}
+                                                {cantidadPasajeros === 1 ? "pasajero" : "pasajeros"}
+                                            </span>
+                                            {etapasTotales > 0 ? (
+                                                <>
+                                                    <span aria-hidden>·</span>
+                                                    <span>
+                                                        Etapa {Math.min(etapasCompletadas + 1, etapasTotales)} de{" "}
+                                                        {etapasTotales}
+                                                    </span>
+                                                </>
+                                            ) : null}
+                                            {cantidadPersonal > 0 ? (
+                                                <>
+                                                    <span aria-hidden>·</span>
+                                                    <span>{cantidadPersonal} en equipo</span>
+                                                </>
+                                            ) : null}
+                                        </p>
+                                    ) : null}
+                                </div>
+                            ) : salidaActual ? (
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-indigo-2">
+                                            Salida seleccionada
+                                        </p>
+                                        <p className="cifra mt-0.5 text-sm font-bold text-indigo">
+                                            {formatearFechaSalida(salidaActual.fechaInicio)} ·{" "}
+                                            {salidaActual.circuito} ({salidaActual.nroSalida})
+                                        </p>
+                                    </div>
+                                    <span
+                                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold ${estilosPastillaEstadoSalidaGuia(
+                                            salidaActual.estado,
+                                        )}`}
+                                    >
+                                        {formatearEstadoSalidaGuia(salidaActual.estado)}
+                                    </span>
+                                </div>
+                            ) : (
+                                <p className="text-sm font-medium text-indigo-2">
+                                    {cargandoSalidas
+                                        ? "Cargando salidas asignadas…"
+                                        : "Sin salidas asignadas"}
+                                </p>
+                            )}
+                        </section>
+
+                        {errorSalidas ? (
+                            <div className="rounded-3xl border border-critico/30 bg-critico-tint p-5 text-sm text-critico-ink">
+                                <p className="font-bold">{mensajeErrorSalidas}</p>
+                                <p className="mt-1 text-xs opacity-90">
+                                    Si sigue pasando, avisale al administrador.
+                                </p>
+                            </div>
+                        ) : null}
+
+                        {pendientesDeEnvio > 0 && !enNovedades ? (
+                            <div
+                                role="status"
+                                className="flex items-start gap-3 rounded-2xl border border-espera/35 bg-espera-tint p-4 text-sm font-semibold text-espera"
+                            >
+                                <WifiOff className="mt-0.5 size-4.5 shrink-0" aria-hidden />
+                                <p>
+                                    Tenés {pendientesDeEnvio} registro(s) sin enviar. Se envían solos
+                                    cuando vuelva la señal.
+                                </p>
+                            </div>
+                        ) : null}
+
+                        {sincronizacion.mensaje && !enNovedades ? (
+                            <div>
+                                <Alerta tipo={sincronizacion.mensaje.tipo}>
+                                    {sincronizacion.mensaje.texto}
+                                </Alerta>
+                            </div>
+                        ) : null}
+
+                        {sincronizacionIncidentes.mensaje ? (
+                            <div>
+                                <Alerta tipo={sincronizacionIncidentes.mensaje.tipo}>
+                                    {sincronizacionIncidentes.mensaje.texto}
+                                </Alerta>
+                            </div>
+                        ) : null}
+
+                        {seccionActiva === "inicio" && (
+                            <VistaInicio
+                                salidaActual={salidaActual}
+                                proximaSalida={proximaSalida}
+                                detalleSalida={detalleSalida}
+                                cargando={cargandoSalidas || cargandoDetalle}
+                            />
                         )}
-                    </header>
-                    {errorSalidas ? (
-                        <div className="mb-6 rounded-tarjeta border border-peligro/30 bg-peligro/10 p-5 text-sm text-texto">
-                            <p className="font-bold text-peligro">
-                                {mensajeErrorSalidas}
-                            </p>
-                            <p className="mt-1 text-xs text-texto-suave">
-                                Si sigue pasando, avisale al administrador.
-                            </p>
-                        </div>
-                    ) : null}
 
-                    {pendientesDeEnvio > 0 && !enNovedades ? (
-                        <div className="mb-4">
-                            <Alerta tipo="advertencia">
-                                Tenés {pendientesDeEnvio} registro(s) sin enviar. Se envían solos cuando vuelva la señal.
-                            </Alerta>
-                        </div>
-                    ) : null}
-                    {sincronizacion.mensaje && !enNovedades ? (
-                        <div className="mb-4">
-                            <Alerta tipo={sincronizacion.mensaje.tipo}>{sincronizacion.mensaje.texto}</Alerta>
-                        </div>
-                    ) : null}
-                    {sincronizacionIncidentes.mensaje ? (
-                        <div className="mb-4">
-                            <Alerta tipo={sincronizacionIncidentes.mensaje.tipo}>{sincronizacionIncidentes.mensaje.texto}</Alerta>
-                        </div>
-                    ) : null}
+                        {seccionActiva === "salidas" && (
+                            <VistaSalidas
+                                salidaActual={salidaActual}
+                                detalleSalida={detalleSalida}
+                                salidas={salidas}
+                                onSeleccionarSalida={seleccionarSalida}
+                                cargando={cargandoSalidas || cargandoDetalle}
+                            />
+                        )}
 
-                    {seccionActiva === "inicio" && (
-                        <VistaInicio
-                            salidaActual={salidaActual}
-                            proximaSalida={proximaSalida}
-                            detalleSalida={detalleSalida}
-                            nombreGuia={usuario?.nombre}
-                            cargando={cargandoSalidas || cargandoDetalle}
-                        />
-                    )}
+                        {seccionActiva === "recorridos" && (
+                            <VistaRecorridos
+                                detalleSalida={detalleSalida}
+                                avancesPendientes={sincronizacion.pendientes}
+                            />
+                        )}
 
-                    {seccionActiva === "salidas" && (
-                        <VistaSalidas
-                            salidaActual={salidaActual}
-                            detalleSalida={detalleSalida}
-                            salidas={salidas}
-                            onSeleccionarSalida={seleccionarSalida}
-                            cargando={cargandoSalidas || cargandoDetalle}
-                        />
-                    )}
+                        {seccionActiva === "novedades" && (
+                            <VistaAvances
+                                key={salidaActual?.idsalida ?? "sin_salida"}
+                                salidaActual={salidaActual}
+                                detalleSalida={detalleSalida}
+                                sincronizacion={sincronizacion}
+                                cargando={cargandoSalidas || cargandoDetalle}
+                            />
+                        )}
 
-                    {seccionActiva === "recorridos" && (
-                        <VistaRecorridos detalleSalida={detalleSalida} avancesPendientes={sincronizacion.pendientes} />
-                    )}
-
-                    {seccionActiva === "novedades" && (
-                        <VistaAvances
-                            key={salidaActual?.idsalida ?? "sin_salida"}
-                            salidaActual={salidaActual}
-                            detalleSalida={detalleSalida}
-                            sincronizacion={sincronizacion}
-                            cargando={cargandoSalidas || cargandoDetalle}
-                        />
-                    )}
-
-                    {seccionActiva === "incidentes" && (
-                        <VistaIncidentes
-                            key={salidaActual?.idsalida ?? "sin_salida"}
-                            salidaActual={salidaActual}
-                            detalleSalida={detalleSalida}
-                            sincronizacion={sincronizacionIncidentes}
-                            onCambioEdicion={avisarEdicionIncidente}
-                            cargando={cargandoSalidas || cargandoDetalle}
-                        />
-                    )}
-                </LimiteDeError></div>
+                        {seccionActiva === "incidentes" && (
+                            <VistaIncidentes
+                                key={salidaActual?.idsalida ?? "sin_salida"}
+                                salidaActual={salidaActual}
+                                detalleSalida={detalleSalida}
+                                sincronizacion={sincronizacionIncidentes}
+                                onCambioEdicion={avisarEdicionIncidente}
+                                cargando={cargandoSalidas || cargandoDetalle}
+                            />
+                        )}
+                    </LimiteDeError>
+                </div>
             </main>
 
             <DialogoConfirmacion
