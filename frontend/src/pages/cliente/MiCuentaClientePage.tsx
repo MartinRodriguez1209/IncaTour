@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
+import { AlertTriangle, ShieldCheck, UserCheck } from "lucide-react";
 import Alerta from "../../components/Alerta";
-import Boton from "../../components/Boton";
 import DialogoConfirmacion from "../../components/DialogoConfirmacion";
 import EstadoListado from "../../components/EstadoListado";
 import {
@@ -118,16 +118,23 @@ function MiCuentaClientePage() {
     }
 
     return (
-        <section aria-labelledby="account-title" className="space-y-6">
-            <header className="flex flex-wrap items-start justify-between gap-4 border-b border-borde/60 pb-4">
-                <div>
-                    <h1
-                        id="account-title"
-                        className="text-2xl font-bold text-navegacion md:text-3xl"
-                    >
-                        Mi cuenta
-                    </h1>
-                </div>
+        <section
+            aria-labelledby="account-title"
+            className="mx-auto max-w-[780px] space-y-6"
+        >
+            <header className="space-y-1.5">
+                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-cochinilla">
+                    Perfil del viajero
+                </p>
+                <h1
+                    id="account-title"
+                    className="font-headline text-3xl font-bold tracking-tight text-indigo md:text-4xl"
+                >
+                    Mi cuenta
+                </h1>
+                <p className="text-sm text-indigo-2">
+                    Mantené al día tus datos de contacto para recibir comprobantes y avisos de tus salidas.
+                </p>
             </header>
 
             {cargandoPerfil ? (
@@ -144,15 +151,32 @@ function MiCuentaClientePage() {
             ) : (
                 <>
                     {/* BANNER RESUMEN DE PERFIL */}
-                    <article className="grid grid-cols-1 items-center gap-4 rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta md:grid-cols-[auto_1fr]">
-                        <div className="grid size-12 place-items-center rounded-xl bg-[#1b9fc7] text-base font-bold text-white">
-                            {`${perfil.usuario.nombre.charAt(0)}${perfil.usuario.apellido.charAt(0)}`.toUpperCase()}
+                    <article className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-linea bg-white p-5 shadow-[0_10px_28px_rgba(35,40,80,0.05)] sm:p-6">
+                        <div className="flex min-w-0 items-center gap-4">
+                            <div className="grid size-14 shrink-0 place-items-center rounded-full bg-indigo font-headline text-xl font-bold text-white ring-4 ring-qolle/25">
+                                {`${perfil.usuario.nombre.charAt(0)}${perfil.usuario.apellido.charAt(0)}`.toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                                <h2 className="truncate font-headline text-xl font-bold text-indigo">
+                                    {perfil.usuario.nombre} {perfil.usuario.apellido}
+                                </h2>
+                                <p className="truncate text-sm text-indigo-2">
+                                    {perfil.usuario.email}
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 className="text-base font-bold text-navegacion">
-                                {perfil.usuario.nombre} {perfil.usuario.apellido}
-                            </h2>
-                            <p className="text-xs text-texto-suave">{perfil.usuario.email}</p>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                            {perfil.nroCliente ? (
+                                <span className="cifra inline-flex items-center gap-1.5 rounded-full border border-linea bg-algodon px-3.5 py-1 text-xs font-bold text-indigo">
+                                    <UserCheck className="size-3.5 text-cochinilla" aria-hidden />
+                                    <span>{perfil.nroCliente}</span>
+                                </span>
+                            ) : null}
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-chilca/25 bg-chilca-tint px-3 py-1 text-xs font-bold text-chilca">
+                                <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
+                                <span>Cuenta activa</span>
+                            </span>
                         </div>
                     </article>
 
@@ -164,7 +188,7 @@ function MiCuentaClientePage() {
                                 <button
                                     type="button"
                                     onClick={() => setAvisoExito(null)}
-                                    className="text-xs font-semibold underline"
+                                    className="cursor-pointer text-xs font-bold underline"
                                 >
                                     Cerrar aviso
                                 </button>
@@ -179,7 +203,7 @@ function MiCuentaClientePage() {
                                 <button
                                     type="button"
                                     onClick={() => setAvisoDescartado(null)}
-                                    className="text-xs font-semibold underline"
+                                    className="cursor-pointer text-xs font-bold underline"
                                 >
                                     Cerrar
                                 </button>
@@ -197,11 +221,14 @@ function MiCuentaClientePage() {
                     ) : null}
 
                     {/* PANEL 1: DATOS PERSONALES (CU-28: MODIFICAR CUENTA DE CLIENTE) */}
-                    <article className="rounded-tarjeta border border-borde bg-white p-6 shadow-tarjeta">
-                        <div className="mb-5 border-b border-borde/70 pb-3">
-                            <h2 className="text-base font-bold text-navegacion">
-                                Datos personales
+                    <article className="rounded-3xl border border-linea bg-white p-6 shadow-[0_10px_28px_rgba(35,40,80,0.05)] sm:p-8">
+                        <div className="mb-6 border-b border-linea pb-4">
+                            <h2 className="font-headline text-2xl font-bold text-indigo">
+                                Tus datos personales
                             </h2>
+                            <p className="mt-0.5 text-sm text-indigo-2">
+                                Estos datos identifican al titular de las reservas y comprobantes.
+                            </p>
                         </div>
 
                         <form
@@ -214,7 +241,7 @@ function MiCuentaClientePage() {
                                 <div>
                                     <label
                                         htmlFor="cuenta-nombre"
-                                        className="mb-1.5 block text-xs font-semibold text-texto"
+                                        className="mb-1.5 block text-sm font-bold text-indigo"
                                     >
                                         Nombre *
                                     </label>
@@ -224,12 +251,12 @@ function MiCuentaClientePage() {
                                         autoComplete="given-name"
                                         placeholder="Tu nombre"
                                         {...register("nombre")}
-                                        className="w-full rounded-control border border-borde bg-white px-3 py-2 text-sm text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                        className="h-12 w-full rounded-xl border border-piedra-borde/55 bg-algodon px-3.5 text-sm text-indigo outline-none transition focus:border-indigo focus:bg-white focus:ring-2 focus:ring-indigo/15"
                                     />
                                     {errors.nombre ? (
                                         <p
                                             role="alert"
-                                            className="mt-1.5 text-xs text-peligro"
+                                            className="mt-1.5 text-xs font-semibold text-critico"
                                         >
                                             {errors.nombre.message}
                                         </p>
@@ -239,7 +266,7 @@ function MiCuentaClientePage() {
                                 <div>
                                     <label
                                         htmlFor="cuenta-apellido"
-                                        className="mb-1.5 block text-xs font-semibold text-texto"
+                                        className="mb-1.5 block text-sm font-bold text-indigo"
                                     >
                                         Apellido *
                                     </label>
@@ -249,12 +276,12 @@ function MiCuentaClientePage() {
                                         autoComplete="family-name"
                                         placeholder="Tu apellido"
                                         {...register("apellido")}
-                                        className="w-full rounded-control border border-borde bg-white px-3 py-2 text-sm text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
+                                        className="h-12 w-full rounded-xl border border-piedra-borde/55 bg-algodon px-3.5 text-sm text-indigo outline-none transition focus:border-indigo focus:bg-white focus:ring-2 focus:ring-indigo/15"
                                     />
                                     {errors.apellido ? (
                                         <p
                                             role="alert"
-                                            className="mt-1.5 text-xs text-peligro"
+                                            className="mt-1.5 text-xs font-semibold text-critico"
                                         >
                                             {errors.apellido.message}
                                         </p>
@@ -262,68 +289,77 @@ function MiCuentaClientePage() {
                                 </div>
                             </div>
 
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <div>
-                                    <label
-                                        htmlFor="cuenta-email"
-                                        className="mb-1.5 block text-xs font-semibold text-texto"
+                            <div>
+                                <label
+                                    htmlFor="cuenta-email"
+                                    className="mb-1.5 block text-sm font-bold text-indigo"
+                                >
+                                    Correo electrónico *
+                                </label>
+                                <input
+                                    id="cuenta-email"
+                                    type="email"
+                                    autoComplete="email"
+                                    placeholder="tu.correo@ejemplo.com"
+                                    {...register("email")}
+                                    className="h-12 w-full rounded-xl border border-piedra-borde/55 bg-algodon px-3.5 text-sm text-indigo outline-none transition focus:border-indigo focus:bg-white focus:ring-2 focus:ring-indigo/15"
+                                />
+                                {errors.email ? (
+                                    <p
+                                        role="alert"
+                                        className="mt-1.5 text-xs font-semibold text-critico"
                                     >
-                                        Correo electrónico *
-                                    </label>
-                                    <input
-                                        id="cuenta-email"
-                                        type="email"
-                                        autoComplete="email"
-                                        placeholder="tu.correo@ejemplo.com"
-                                        {...register("email")}
-                                        className="w-full rounded-control border border-borde bg-white px-3 py-2 text-sm text-texto outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
-                                    />
-                                    {errors.email ? (
-                                        <p
-                                            role="alert"
-                                            className="mt-1.5 text-xs text-peligro"
-                                        >
-                                            {errors.email.message}
-                                        </p>
-                                    ) : null}
-                                </div>
+                                        {errors.email.message}
+                                    </p>
+                                ) : null}
                             </div>
 
-                            <div className="flex flex-wrap justify-end gap-3 border-t border-borde pt-4">
-                                <Boton
-                                    variante="secundario"
+                            <div className="flex flex-wrap justify-end gap-3 border-t border-linea pt-5">
+                                <button
+                                    type="button"
                                     onClick={cancelarCambios}
-                                    disabled={
-                                        modificarMutacion.isPending || !isDirty
-                                    }
+                                    disabled={modificarMutacion.isPending || !isDirty}
+                                    className="inline-flex min-h-[46px] cursor-pointer items-center justify-center rounded-full border-2 border-indigo bg-white px-5 py-2 text-sm font-bold text-indigo transition hover:bg-indigo-claro disabled:cursor-not-allowed disabled:opacity-45"
                                 >
                                     Cancelar cambios
-                                </Boton>
-                                <Boton
+                                </button>
+                                <button
                                     type="submit"
-                                    cargando={modificarMutacion.isPending}
+                                    disabled={modificarMutacion.isPending}
+                                    className="inline-flex min-h-[46px] cursor-pointer items-center justify-center rounded-full bg-cochinilla px-6 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-cochinilla-hover disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    Guardar cambios
-                                </Boton>
+                                    {modificarMutacion.isPending
+                                        ? "Guardando…"
+                                        : "Guardar cambios"}
+                                </button>
                             </div>
                         </form>
                     </article>
 
                     {/* PANEL 2: ZONA DE PELIGRO · BAJA DE CUENTA (CU-29) */}
-                    <article className="space-y-4 rounded-tarjeta border border-peligro/40 bg-[#fff7f5] p-6 shadow-tarjeta">
-                        <div>
-                            <h2 className="text-base font-bold text-[#8f352e]">
-                                Dar de baja la cuenta
-                            </h2>
-                            <p className="mt-1 text-xs leading-relaxed text-[#764c48]">
-                                Se cierra tu sesión y ya no vas a poder ingresar. No podés tener reservas confirmadas.
-                            </p>
+                    <article className="space-y-4 rounded-3xl border border-critico/30 bg-critico-tint/45 p-6 sm:p-7">
+                        <div className="flex items-start gap-3">
+                            <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-critico-tint text-critico">
+                                <AlertTriangle className="size-4" aria-hidden />
+                            </span>
+                            <div>
+                                <h2 className="font-headline text-xl font-bold text-critico-ink">
+                                    Dar de baja la cuenta
+                                </h2>
+                                <p className="mt-1 text-sm leading-relaxed text-indigo-2">
+                                    Se cierra tu sesión y ya no vas a poder ingresar con este correo. Para dar de baja la cuenta no podés tener reservas confirmadas vigentes.
+                                </p>
+                            </div>
                         </div>
 
                         {reservasConfirmadas.length > 0 ? (
                             <Alerta
                                 tipo="advertencia"
-                                titulo={`Tenés ${reservasConfirmadas.length} ${reservasConfirmadas.length === 1 ? "reserva confirmada" : "reservas confirmadas"}`}
+                                titulo={`Tenés ${reservasConfirmadas.length} ${
+                                    reservasConfirmadas.length === 1
+                                        ? "reserva confirmada"
+                                        : "reservas confirmadas"
+                                }`}
                             >
                                 Cancelalas desde{" "}
                                 <Link
@@ -331,8 +367,8 @@ function MiCuentaClientePage() {
                                     className="font-bold underline"
                                 >
                                     Mis reservas
-                                </Link>
-                                .
+                                </Link>{" "}
+                                antes de solicitar la baja.
                             </Alerta>
                         ) : null}
 
@@ -345,20 +381,23 @@ function MiCuentaClientePage() {
                             </Alerta>
                         ) : null}
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                            <span className="text-xs text-[#764c48]">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-critico/15 pt-4">
+                            <span className="text-xs font-semibold text-critico-ink">
                                 {perfil.usuario.email}
                             </span>
-                            <Boton
-                                variante="peligro"
+                            <button
+                                type="button"
+                                disabled={darDeBajaMutacion.isPending}
                                 onClick={() => {
                                     darDeBajaMutacion.reset();
                                     setDialogoBajaAbierto(true);
                                 }}
-                                cargando={darDeBajaMutacion.isPending}
+                                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border-2 border-critico/45 bg-white px-5 py-2 text-sm font-bold text-critico-ink transition hover:border-critico hover:bg-critico hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                Dar de baja la cuenta
-                            </Boton>
+                                {darDeBajaMutacion.isPending
+                                    ? "Procesando…"
+                                    : "Dar de baja la cuenta"}
+                            </button>
                         </div>
                     </article>
                 </>

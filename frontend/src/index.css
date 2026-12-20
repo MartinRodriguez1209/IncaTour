@@ -20,6 +20,47 @@
     --radius-control: 0.4375rem;
     --radius-tarjeta: 0.875rem;
     --shadow-tarjeta: 0 6px 18px rgb(26 64 94 / 0.045);
+
+    /* Sistema visual Moderna (Índigo Andino, Cochinilla, Qolle y Algodón) */
+    --color-algodon: #faf9f7;
+    --color-piedra: #e9e6df;
+    --color-piedra-borde: #8e8676;
+    --color-linea: #e1e2ec;
+    --color-indigo: #232850;
+    --color-indigo-andino: #232850;
+    --color-indigo-hover: #1b1f40;
+    --color-indigo-2: #4b5170;
+    --color-indigo-claro: #ecedf5;
+    --color-cochinilla: #a3123a;
+    --color-cochinilla-hover: #870e30;
+    --color-qolle: #e8a817;
+    --color-chilca: #2f6b2c;
+    --color-chilca-tint: #ebf4eb;
+    --color-espera: #8a5f00;
+    --color-espera-tint: #fef6e0;
+    --color-riesgo: #9c4a00;
+    --color-riesgo-tint: #fff0e5;
+    --color-critico: #a3123a;
+    --color-critico-tint: #fbeaee;
+    --color-critico-ink: #7a0e2b;
+    --color-mapa-bg: #e6ebe3;
+
+    --font-headline: "Alegreya", Georgia, serif;
+    --font-body: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.cifra {
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.portal-moderna {
+    font-family: var(--font-body);
+    color: var(--color-indigo);
+}
+
+.portal-moderna :focus-visible {
+    outline: 2px solid var(--color-indigo);
+    outline-offset: 2px;
 }
 
 @layer base {
