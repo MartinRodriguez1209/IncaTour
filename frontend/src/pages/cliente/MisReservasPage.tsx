@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Calendar, CheckCircle2, Copy, Download, Eye, Compass, Sparkles, XCircle } from "lucide-react";
 import Alerta from "../../components/Alerta";
-import Boton, { BotonFila } from "../../components/Boton";
 import MenuAcciones from "../../components/MenuAcciones";
 import ModalCancelarReserva from "../../components/ModalCancelarReserva";
 import ModalDetalleReserva from "../../components/ModalDetalleReserva";
 import EstadoListado from "../../components/EstadoListado";
 import Paginacion from "../../components/Paginacion";
-import Tabla from "../../components/Tabla";
 import {
-    estilosEstadoReserva,
     etiquetaEstadoReserva,
     etiquetaEstadoSalidaCliente,
     formatearFechaLocalCorta,
@@ -25,24 +23,41 @@ import {
 } from "../../services/clientePortalService";
 import { descargarComprobantePdf } from "../../services/pdf";
 
-type FilaReservaTabla = ReservaClienteResumen & {
-    id: number;
-    viajeTexto: string;
+type FilaReservaLista = ReservaClienteResumen & {
     pasajerosTexto: string;
-    importeTexto: string;
-    acciones: string;
 };
 
 type FiltroViaje = "" | "PROXIMOS" | "PASADOS";
 
 const FILAS_POR_PAGINA = 8;
 
+function calcularTextoCuentaRegresiva(fechaInicioIso: string, fechaFinIso: string, hoyIso: string): string {
+    const inicio = fechaInicioIso.slice(0, 10);
+    const fin = fechaFinIso.slice(0, 10);
+    if (hoyIso > inicio && hoyIso <= fin) return "En curso";
+    if (hoyIso === inicio) return "Sale hoy";
+    const msInicio = Date.parse(`${inicio}T00:00:00Z`);
+    const msHoy = Date.parse(`${hoyIso}T00:00:00Z`);
+    const dias = Math.round((msInicio - msHoy) / 86_400_000);
+    if (dias === 1) return "Sale mañana";
+    if (dias > 1) return `Faltan ${dias} días`;
+    return "Próxima salida";
+}
+
+function estilosPastillaEstadoModerna(estado: string): string {
+    if (estado === "CONFIRMADA") {
+        return "border border-chilca/25 bg-chilca-tint text-chilca";
+    }
+    return "border border-critico/25 bg-critico-tint text-critico-ink";
+}
+
 function MisReservasPage() {
     const navegar = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const [filtroViaje, setFiltroViaje] = useState<FiltroViaje>("");
     const [filtroEstado, setFiltroEstado] = useState<"" | EstadoReservaCliente>("");
-    const [busqueda, setBusqueda] = useState("");
+    const [busqueda, setBusqueda] = useState(() => searchParams.get("q")?.trim() ?? "");
     const [fechaDesde, setFechaDesde] = useState("");
     const [fechaHasta, setFechaHasta] = useState("");
     const [paginaActual, setPaginaActual] = useState(1);
@@ -71,6 +86,13 @@ function MisReservasPage() {
         document.title = "Mis reservas · IncaTour";
     }, []);
 
+    // Limpia el parámetro ?q= de la URL tras inicializar la búsqueda desde la portada
+    useEffect(() => {
+        if (searchParams.has("q")) {
+            setSearchParams({}, { replace: true });
+        }
+    }, [searchParams, setSearchParams]);
+
     const hoy = useMemo(() => new Date().toLocaleDateString("en-CA"), []);
 
     // Un viaje próximo es uno que sigue en pie: una reserva cancelada de un viaje futuro solo aparece en "Todos"
@@ -81,9 +103,19 @@ function MisReservasPage() {
     const esPasado = useCallback((r: ReservaClienteResumen) => r.salida.fechaFin.slice(0, 10) < hoy, [hoy]);
 
     const contadoresViaje = useMemo(
-        () => ({ todos: reservas.length, proximos: reservas.filter(esProximo).length, pasados: reservas.filter(esPasado).length }),
+        () => ({
+            todos: reservas.length,
+            proximos: reservas.filter(esProximo).length,
+            pasados: reservas.filter(esPasado).length,
+        }),
         [reservas, esProximo, esPasado],
     );
+
+    const proximaDestacada = useMemo(() => {
+        const proximas = reservas.filter(esProximo);
+        if (proximas.length === 0) return null;
+        return [...proximas].sort((a, b) => a.salida.fechaInicio.localeCompare(b.salida.fechaInicio))[0] ?? null;
+    }, [reservas, esProximo]);
 
     const reservasFiltradas = useMemo(() => {
         const termino = busqueda.trim().toLowerCase();
@@ -132,15 +164,11 @@ function MisReservasPage() {
     const totalPaginas = Math.max(1, Math.ceil(reservasFiltradas.length / FILAS_POR_PAGINA));
     const paginaSegura = Math.min(paginaActual, totalPaginas);
 
-    const filasPaginadas: FilaReservaTabla[] = useMemo(() => {
+    const filasPaginadas: FilaReservaLista[] = useMemo(() => {
         const inicio = (paginaSegura - 1) * FILAS_POR_PAGINA;
         return reservasFiltradas.slice(inicio, inicio + FILAS_POR_PAGINA).map((r) => ({
             ...r,
-            id: r.idreserva,
-            viajeTexto: r.paquete.nombrePaquete,
             pasajerosTexto: `${r.cantidadPasajeros} ${r.cantidadPasajeros === 1 ? "pasajero" : "pasajeros"}`,
-            importeTexto: formatearMontoUsd(r.precioCongelado),
-            acciones: "",
         }));
     }, [reservasFiltradas, paginaSegura]);
 
@@ -186,17 +214,37 @@ function MisReservasPage() {
     ];
 
     return (
-        <section aria-labelledby="bookings-title" className="space-y-5">
-            <header className="flex flex-wrap items-center justify-between gap-3">
-                <h1 id="bookings-title" className="text-2xl font-bold text-navegacion md:text-3xl">
-                    Mis reservas
-                </h1>
-                {!cargandoReservas && !hayErrorReservas && reservas.length > 0 ? (
-                    <span className="text-sm font-medium text-texto-suave">
-                        {reservasFiltradas.length}{" "}
-                        {reservasFiltradas.length === 1 ? "reserva" : "reservas"}
-                    </span>
-                ) : null}
+        <section aria-labelledby="bookings-title" className="mx-auto max-w-5xl space-y-6">
+            {/* ENCABEZADO EDITORIAL */}
+            <header className="flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0">
+                    <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-cochinilla">
+                        Mi viaje · Portal del viajero
+                    </p>
+                    <h1
+                        id="bookings-title"
+                        className="mt-1 font-headline text-3xl font-bold tracking-tight text-indigo md:text-4xl"
+                    >
+                        Mis reservas
+                    </h1>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                    {!cargandoReservas && !hayErrorReservas && reservas.length > 0 ? (
+                        <span className="cifra rounded-full border border-linea bg-white px-3.5 py-1.5 text-xs font-bold text-indigo-2">
+                            {reservasFiltradas.length}{" "}
+                            {reservasFiltradas.length === 1 ? "reserva" : "reservas"}
+                        </span>
+                    ) : null}
+                    <button
+                        type="button"
+                        onClick={() => navegar("/catalogo")}
+                        className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border-2 border-indigo bg-white px-4 py-2 text-sm font-bold text-indigo transition hover:bg-indigo-claro"
+                    >
+                        <Compass className="size-4 shrink-0" aria-hidden />
+                        <span>Explorar rutas</span>
+                    </button>
+                </div>
             </header>
 
             {/* ALERTAS DE ÉXITO O ERROR */}
@@ -210,32 +258,32 @@ function MisReservasPage() {
                                 setAvisoExito(null);
                                 setResultadoCancelacion(null);
                             }}
-                            className="text-xs font-semibold underline"
+                            className="cursor-pointer text-xs font-bold underline"
                         >
                             Cerrar aviso
                         </button>
                     </div>
                     {resultadoCancelacion ? (
-                        <div className="mt-3 grid gap-3 rounded-control border border-exito/30 bg-white/80 p-3 text-xs sm:grid-cols-4">
+                        <div className="mt-3 grid gap-3 rounded-2xl border border-chilca/25 bg-white/90 p-3.5 text-xs sm:grid-cols-4">
                             <div>
-                                <p className="font-semibold text-texto-suave">Reserva cancelada</p>
-                                <p className="font-mono font-bold text-navegacion">
+                                <p className="font-semibold text-indigo-2">Reserva cancelada</p>
+                                <p className="cifra mt-0.5 font-bold text-indigo">
                                     {resultadoCancelacion.nroReserva}
                                 </p>
                             </div>
                             <div>
-                                <p className="font-semibold text-texto-suave">Monto reembolsado</p>
-                                <p className="font-bold text-navegacion">
+                                <p className="font-semibold text-indigo-2">Monto reembolsado</p>
+                                <p className="cifra mt-0.5 font-bold text-indigo">
                                     {formatearMontoUsd(resultadoCancelacion.reembolso.montoReembolsado)}
                                 </p>
                             </div>
                             <div>
-                                <p className="font-semibold text-texto-suave">Motivo registrado</p>
-                                <p className="text-texto">{resultadoCancelacion.reembolso.motivo}</p>
+                                <p className="font-semibold text-indigo-2">Motivo registrado</p>
+                                <p className="mt-0.5 text-indigo">{resultadoCancelacion.reembolso.motivo}</p>
                             </div>
                             <div>
-                                <p className="font-semibold text-texto-suave">Nota</p>
-                                <p className="text-texto-suave">{resultadoCancelacion.reembolso.nota}</p>
+                                <p className="font-semibold text-indigo-2">Nota</p>
+                                <p className="mt-0.5 text-indigo-2">{resultadoCancelacion.reembolso.nota}</p>
                             </div>
                         </div>
                     ) : null}
@@ -248,8 +296,110 @@ function MisReservasPage() {
                 </Alerta>
             ) : null}
 
+            {/* TARJETA DESTACADA "MI VIAJE · PRÓXIMA SALIDA" (usa <div> para no interferir con locators tr/article/li del listado) */}
+            {!cargandoReservas && !hayErrorReservas && !hayFiltrosActivos && proximaDestacada ? (
+                <div className="relative overflow-hidden rounded-3xl border border-linea bg-white shadow-[0_14px_34px_rgba(35,40,80,0.07)]">
+                    <div className="h-1.5 w-full bg-gradient-to-r from-indigo via-cochinilla to-qolle" aria-hidden />
+                    <div className="p-5 sm:p-7">
+                        <div className="flex flex-wrap items-center justify-between gap-2.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                                    <Sparkles className="size-3.5 text-qolle" aria-hidden />
+                                    <span>Tu próxima salida</span>
+                                </span>
+                                <span className="cifra inline-flex items-center rounded-full border border-espera/25 bg-espera-tint px-3 py-1 text-xs font-bold text-espera">
+                                    {calcularTextoCuentaRegresiva(
+                                        proximaDestacada.salida.fechaInicio,
+                                        proximaDestacada.salida.fechaFin,
+                                        hoy,
+                                    )}
+                                </span>
+                            </div>
+
+                            <span className="cifra rounded-full border border-linea bg-algodon px-3 py-1 text-xs font-bold text-indigo">
+                                Localizador {proximaDestacada.nroReserva}
+                            </span>
+                        </div>
+
+                        <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
+                            <div className="min-w-0 space-y-3">
+                                <div>
+                                    <h2 className="font-headline text-2xl font-bold leading-snug text-indigo sm:text-3xl">
+                                        {proximaDestacada.paquete.nombrePaquete}
+                                    </h2>
+                                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-indigo-2">
+                                        <Calendar className="size-4 shrink-0 text-cochinilla" aria-hidden />
+                                        <span className="cifra font-semibold text-indigo">
+                                            {formatearRangoFechasUtc(
+                                                proximaDestacada.salida.fechaInicio,
+                                                proximaDestacada.salida.fechaFin,
+                                            )}
+                                        </span>
+                                        <span aria-hidden>·</span>
+                                        <span>
+                                            {proximaDestacada.cantidadPasajeros}{" "}
+                                            {proximaDestacada.cantidadPasajeros === 1 ? "pasajero" : "pasajeros"}
+                                        </span>
+                                        <span aria-hidden>·</span>
+                                        <span>{etiquetaEstadoSalidaCliente(proximaDestacada.salida.estado)}</span>
+                                    </p>
+                                </div>
+
+                                {/* Resumen rápido de estado operativo */}
+                                <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
+                                    <div className="inline-flex items-center gap-1.5 rounded-full border border-chilca/25 bg-chilca-tint px-3 py-1 text-chilca">
+                                        <span className="size-2 rounded-full bg-chilca" aria-hidden />
+                                        <span>Reserva confirmada</span>
+                                    </div>
+                                    <div className="inline-flex items-center gap-1.5 rounded-full border border-linea bg-algodon px-3 py-1 text-indigo">
+                                        <span className="size-2 rounded-full bg-qolle" aria-hidden />
+                                        <span>
+                                            {textoAlojamiento(
+                                                proximaDestacada.estadoAlojamiento,
+                                                proximaDestacada.estado,
+                                            )}
+                                        </span>
+                                    </div>
+                                    <div className="cifra inline-flex items-center gap-1.5 rounded-full border border-linea bg-algodon px-3 py-1 text-indigo">
+                                        <span>Total: {formatearMontoUsd(proximaDestacada.precioCongelado)}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setIdReservaDetalle(proximaDestacada.idreserva)}
+                                    className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-indigo px-5 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-hover"
+                                >
+                                    <Eye className="size-4 shrink-0" aria-hidden />
+                                    <span>Ver detalle e itinerario</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={idDescargandoComprobante === proximaDestacada.idreserva}
+                                    onClick={() => manejarDescargarComprobante(proximaDestacada)}
+                                    className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-indigo bg-white px-4 py-2.5 text-sm font-bold text-indigo transition hover:bg-indigo-claro disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <Download className="size-4 shrink-0" aria-hidden />
+                                    <span>
+                                        {idDescargandoComprobante === proximaDestacada.idreserva
+                                            ? "Descargando…"
+                                            : "Comprobante PDF"}
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ) : null}
+
             {/* PESTAÑAS RÁPIDAS POR MOMENTO DEL VIAJE */}
-            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrar por momento del viaje">
+            <div
+                className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl border border-linea bg-indigo-claro/80 p-1.5 sm:rounded-full"
+                role="tablist"
+                aria-label="Filtrar por momento del viaje"
+            >
                 {pestaniasViaje.map((tab) => {
                     const activo = filtroViaje === tab.valor;
                     return (
@@ -262,17 +412,17 @@ function MisReservasPage() {
                                 setFiltroViaje(tab.valor);
                                 setPaginaActual(1);
                             }}
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                            className={`inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold transition ${
                                 activo
-                                    ? "border-primario bg-primario text-white"
-                                    : "border-borde bg-white text-texto-suave hover:bg-slate-100"
+                                    ? "bg-indigo text-white shadow-xs"
+                                    : "text-indigo hover:bg-white/75"
                             }`}
                         >
                             <span>{tab.etiqueta}</span>
                             {!cargandoReservas && !hayErrorReservas ? (
                                 <span
-                                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
-                                        activo ? "bg-white/20 text-white" : "bg-slate-100 text-texto-suave"
+                                    className={`cifra inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-extrabold ${
+                                        activo ? "bg-white/20 text-white" : "bg-white text-indigo-2"
                                     }`}
                                 >
                                     {tab.cantidad}
@@ -284,12 +434,12 @@ function MisReservasPage() {
             </div>
 
             {/* BARRA DE FILTROS */}
-            <div className="flex flex-wrap items-end gap-3 rounded-tarjeta border border-borde bg-white p-4">
+            <div className="grid grid-cols-1 items-end gap-3 rounded-3xl border border-linea bg-white p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1.5fr_1fr_1fr_0.9fr_auto]">
                 <label
                     htmlFor="filtro-busqueda-reserva"
-                    className="grid min-w-0 flex-1 basis-52 gap-1 text-xs font-semibold text-texto-suave"
+                    className="grid min-w-0 gap-1.5 text-xs font-bold text-indigo"
                 >
-                    Paquete o localizador
+                    <span>Paquete o localizador</span>
                     <input
                         id="filtro-busqueda-reserva"
                         type="search"
@@ -299,15 +449,15 @@ function MisReservasPage() {
                             setPaginaActual(1);
                         }}
                         placeholder="Ej.: Salkantay o RES-4829…"
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca"
+                        className="h-11 w-full min-w-0 rounded-xl border border-piedra-borde/55 bg-algodon px-3.5 text-sm font-normal text-indigo outline-none transition focus:border-indigo focus:bg-white focus:ring-2 focus:ring-indigo/15"
                     />
                 </label>
 
                 <label
                     htmlFor="filtro-fecha-desde-reserva"
-                    className="grid min-w-0 flex-1 basis-36 sm:flex-initial gap-1 text-xs font-semibold text-texto-suave"
+                    className="grid min-w-0 gap-1.5 text-xs font-bold text-indigo"
                 >
-                    Viaje desde
+                    <span>Viaje desde</span>
                     <input
                         id="filtro-fecha-desde-reserva"
                         type="date"
@@ -317,15 +467,15 @@ function MisReservasPage() {
                             setFechaDesde(e.target.value);
                             setPaginaActual(1);
                         }}
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca"
+                        className="cifra h-11 w-full min-w-0 rounded-xl border border-piedra-borde/55 bg-algodon px-3 text-sm font-normal text-indigo outline-none transition focus:border-indigo focus:bg-white focus:ring-2 focus:ring-indigo/15"
                     />
                 </label>
 
                 <label
                     htmlFor="filtro-fecha-hasta-reserva"
-                    className="grid min-w-0 flex-1 basis-36 sm:flex-initial gap-1 text-xs font-semibold text-texto-suave"
+                    className="grid min-w-0 gap-1.5 text-xs font-bold text-indigo"
                 >
-                    Viaje hasta
+                    <span>Viaje hasta</span>
                     <input
                         id="filtro-fecha-hasta-reserva"
                         type="date"
@@ -335,15 +485,15 @@ function MisReservasPage() {
                             setFechaHasta(e.target.value);
                             setPaginaActual(1);
                         }}
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca"
+                        className="cifra h-11 w-full min-w-0 rounded-xl border border-piedra-borde/55 bg-algodon px-3 text-sm font-normal text-indigo outline-none transition focus:border-indigo focus:bg-white focus:ring-2 focus:ring-indigo/15"
                     />
                 </label>
 
                 <label
                     htmlFor="filtro-estado-reserva"
-                    className="grid min-w-0 flex-1 basis-36 sm:flex-initial gap-1 text-xs font-semibold text-texto-suave"
+                    className="grid min-w-0 gap-1.5 text-xs font-bold text-indigo"
                 >
-                    Estado
+                    <span>Estado</span>
                     <select
                         id="filtro-estado-reserva"
                         value={filtroEstado}
@@ -351,7 +501,7 @@ function MisReservasPage() {
                             setFiltroEstado(e.target.value as "" | EstadoReservaCliente);
                             setPaginaActual(1);
                         }}
-                        className="w-full min-w-0 rounded-control border border-borde bg-white px-3 py-2 text-sm font-normal text-texto outline-none focus:border-marca"
+                        className="h-11 w-full min-w-0 rounded-xl border border-piedra-borde/55 bg-algodon px-3 text-sm font-normal text-indigo outline-none transition focus:border-indigo focus:bg-white focus:ring-2 focus:ring-indigo/15"
                     >
                         <option value="">Todas</option>
                         <option value="CONFIRMADA">Confirmadas</option>
@@ -360,9 +510,13 @@ function MisReservasPage() {
                 </label>
 
                 {hayFiltrosActivos ? (
-                    <Boton type="button" variante="fantasma" onClick={limpiarFiltros}>
+                    <button
+                        type="button"
+                        onClick={limpiarFiltros}
+                        className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full border border-linea bg-algodon px-4 text-sm font-bold text-indigo transition hover:border-indigo/40 hover:bg-indigo-claro"
+                    >
                         Limpiar
-                    </Boton>
+                    </button>
                 ) : null}
             </div>
 
@@ -379,13 +533,21 @@ function MisReservasPage() {
                     }
                 />
             ) : reservas.length === 0 ? (
-                <div className="rounded-tarjeta border border-borde bg-white p-8 text-center">
-                    <p className="text-base font-semibold text-navegacion">Todavía no tenés reservas registradas</p>
-                    <p className="mt-1 text-sm text-texto-suave">
-                        Explorá las próximas salidas disponibles en nuestro catálogo para reservar tu aventura.
+                <div className="rounded-3xl border border-linea bg-white p-8 text-center shadow-xs sm:p-10">
+                    <p className="font-headline text-xl font-bold text-indigo">
+                        Todavía no tenés reservas registradas
                     </p>
-                    <div className="mt-4">
-                        <Boton onClick={() => navegar("/catalogo")}>Explorar catálogo</Boton>
+                    <p className="mx-auto mt-2 max-w-md text-sm text-indigo-2">
+                        Explorá las próximas salidas disponibles en nuestro catálogo para elegir tu fecha en la montaña.
+                    </p>
+                    <div className="mt-5">
+                        <button
+                            type="button"
+                            onClick={() => navegar("/catalogo")}
+                            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full bg-cochinilla px-6 py-2.5 text-sm font-bold text-white transition hover:bg-cochinilla-hover"
+                        >
+                            Explorar catálogo
+                        </button>
                     </div>
                 </div>
             ) : filasPaginadas.length === 0 ? (
@@ -394,178 +556,196 @@ function MisReservasPage() {
                     mensaje="No se encontraron reservas para los filtros seleccionados."
                 />
             ) : (
-                <div>
-                    <Tabla<FilaReservaTabla>
-                        filas={filasPaginadas}
-                        columnas={[
-                            {
-                                clave: "viajeTexto",
-                                titulo: "Viaje",
-                                renderizar: (fila) => (
-                                    <div>
-                                        <p className="text-sm font-bold text-navegacion">
-                                            {fila.paquete.nombrePaquete}
-                                        </p>
-                                        <p className="mt-0.5 text-xs text-texto-suave">
-                                            <span className="font-medium text-texto">
-                                                {formatearRangoFechasUtc(
-                                                    fila.salida.fechaInicio,
-                                                    fila.salida.fechaFin,
-                                                )}
-                                            </span>
-                                            {" · "}
-                                            {etiquetaEstadoSalidaCliente(fila.salida.estado)}
-                                        </p>
-                                    </div>
-                                ),
-                            },
-                            {
-                                clave: "nroReserva",
-                                titulo: "Localizador",
-                                renderizar: (fila) => {
-                                    const copiado = codigoCopiado === fila.nroReserva;
-                                    return (
-                                        <div>
-                                            <button
-                                                type="button"
-                                                onClick={() => copiarLocalizador(fila.nroReserva)}
-                                                title="Clic para copiar el localizador"
-                                                className="inline-block cursor-pointer whitespace-nowrap rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-bold tracking-wide text-navegacion transition-colors hover:border-primario/40 hover:bg-slate-100"
-                                            >
-                                                {copiado ? "Copiado" : fila.nroReserva}
-                                            </button>
-                                            <p className="mt-0.5 text-xs text-texto-suave">
-                                                Comprada el {formatearFechaLocalCorta(fila.fechaRealizacion)}
-                                            </p>
-                                        </div>
-                                    );
-                                },
-                            },
-                            {
-                                clave: "pasajerosTexto",
-                                titulo: "Pasajeros",
-                                renderizar: (fila) => (
-                                    <span className="text-sm font-medium text-texto">
-                                        {fila.pasajerosTexto}
-                                    </span>
-                                ),
-                            },
-                            {
-                                clave: "importeTexto",
-                                titulo: "Importe",
-                                renderizar: (fila) => {
-                                    const reintegro = fila.reintegro ?? 0;
-                                    const pagado = fila.pagado > 0 ? fila.pagado : fila.precioCongelado;
-                                    const neto = Math.max(0, pagado - reintegro);
-                                    if (reintegro <= 0) {
-                                        return (
-                                            <p className="whitespace-nowrap text-sm font-bold text-marca-oscura">
-                                                {formatearMontoUsd(fila.precioCongelado)}
-                                            </p>
-                                        );
-                                    }
-                                    if (neto === 0) {
-                                        return (
-                                            <div>
-                                                <p className="whitespace-nowrap text-sm font-semibold text-texto-suave">
-                                                    {formatearMontoUsd(0)}
-                                                </p>
-                                                <p className="whitespace-nowrap text-xs font-semibold text-peligro">
-                                                    Reintegrado {formatearMontoUsd(reintegro)}
-                                                </p>
-                                            </div>
-                                        );
-                                    }
-                                    return (
-                                        <div>
-                                            <p className="whitespace-nowrap text-sm font-bold text-marca-oscura">
-                                                {formatearMontoUsd(neto)}
-                                            </p>
-                                            <p className="whitespace-nowrap text-xs text-texto-suave">
-                                                De {formatearMontoUsd(pagado)}{" "}
-                                                <span className="font-medium text-peligro">
-                                                    (−{formatearMontoUsd(reintegro)})
-                                                </span>
-                                            </p>
-                                        </div>
-                                    );
-                                },
-                            },
-                            {
-                                clave: "estado",
-                                titulo: "Estado",
-                                renderizar: (fila) => (
-                                    <div className="space-y-1">
-                                        <span
-                                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${estilosEstadoReserva(
-                                                fila.estado,
-                                            )}`}
-                                        >
-                                            {etiquetaEstadoReserva(fila.estado)}
-                                        </span>
-                                        <p className="text-xs text-texto-suave">
-                                            {textoAlojamiento(fila.estadoAlojamiento, fila.estado)}
-                                        </p>
-                                    </div>
-                                ),
-                            },
-                            {
-                                clave: "acciones",
-                                titulo: "Acciones",
-                                sinTituloEnCelular: true,
-                                renderizar: (fila) => {
-                                    const puedeCancelar = reservaAdmiteCancelacion(fila);
-                                    const puedeIrAResenar =
-                                        fila.estado === "CONFIRMADA" &&
-                                        fila.salida.estado === "FINALIZADA";
+                <div className="space-y-4">
+                    <ul id="lista-reservas" className="space-y-3.5">
+                        {filasPaginadas.map((fila) => {
+                            const copiado = codigoCopiado === fila.nroReserva;
+                            const puedeCancelar = reservaAdmiteCancelacion(fila);
+                            const puedeIrAResenar =
+                                fila.estado === "CONFIRMADA" && fila.salida.estado === "FINALIZADA";
 
-                                    return (
-                                        <div className="flex items-center justify-end gap-1.5">
-                                            {puedeIrAResenar ? (
-                                                <BotonFila
-                                                    destacado
-                                                    onClick={() => navegar(`/mis-resenias?idsalida=${fila.salida.idsalida}`)}
+                            const reintegro = fila.reintegro ?? 0;
+                            const pagado = fila.pagado > 0 ? fila.pagado : fila.precioCongelado;
+                            const neto = Math.max(0, pagado - reintegro);
+
+                            return (
+                                <li
+                                    key={fila.idreserva}
+                                    className="rounded-3xl border border-linea bg-white p-5 transition hover:border-indigo/30 hover:shadow-[0_10px_28px_rgba(35,40,80,0.06)] sm:p-6"
+                                >
+                                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                                        {/* COLUMNA PRINCIPAL: ESTADO, LOCALIZADOR, PAQUETE Y FECHAS */}
+                                        <div className="min-w-0 flex-1 space-y-2">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span
+                                                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold ${estilosPastillaEstadoModerna(
+                                                        fila.estado,
+                                                    )}`}
                                                 >
-                                                    Reseñar
-                                                </BotonFila>
-                                            ) : (
-                                                <BotonFila
-                                                    aria-label={`Ver detalles de ${fila.nroReserva}`}
-                                                    onClick={() => setIdReservaDetalle(fila.idreserva)}
+                                                    {fila.estado === "CONFIRMADA" ? (
+                                                        <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
+                                                    ) : (
+                                                        <XCircle className="size-3.5 shrink-0" aria-hidden />
+                                                    )}
+                                                    <span>{etiquetaEstadoReserva(fila.estado)}</span>
+                                                </span>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => copiarLocalizador(fila.nroReserva)}
+                                                    title="Clic para copiar el localizador"
+                                                    className="cifra inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-linea bg-algodon px-3 py-0.5 text-xs font-bold text-indigo transition hover:border-indigo/40 hover:bg-indigo-claro"
                                                 >
-                                                    Ver detalle
-                                                </BotonFila>
-                                            )}
-                                            <MenuAcciones
-                                                titulo={fila.nroReserva}
-                                                acciones={[
-                                                    ...(puedeIrAResenar
-                                                        ? [{ tipo: "boton" as const, id: "detalle", etiqueta: "Ver detalle", onClick: () => setIdReservaDetalle(fila.idreserva) }]
-                                                        : []),
-                                                    {
-                                                        tipo: "boton",
-                                                        id: "comprobante",
-                                                        etiqueta: idDescargandoComprobante === fila.idreserva ? "Descargando…" : "Descargar comprobante",
-                                                        deshabilitado: idDescargandoComprobante === fila.idreserva,
-                                                        onClick: () => manejarDescargarComprobante(fila),
-                                                    },
-                                                    {
-                                                        tipo: "boton",
-                                                        id: "copiar",
-                                                        etiqueta: "Copiar localizador",
-                                                        onClick: () => copiarLocalizador(fila.nroReserva),
-                                                    },
-                                                    ...(puedeCancelar
-                                                        ? [{ tipo: "boton" as const, id: "cancelar", etiqueta: "Cancelar reserva", tono: "peligro" as const, onClick: () => abrirModalCancelacion(fila.idreserva) }]
-                                                        : []),
-                                                ]}
-                                            />
+                                                    <Copy className="size-3 shrink-0 text-indigo-2" aria-hidden />
+                                                    <span>{fila.nroReserva}</span>
+                                                    {copiado ? (
+                                                        <span className="text-[11px] font-extrabold text-chilca">
+                                                            · Copiado
+                                                        </span>
+                                                    ) : null}
+                                                </button>
+
+                                                <span className="cifra text-xs text-indigo-2">
+                                                    Comprada el {formatearFechaLocalCorta(fila.fechaRealizacion)}
+                                                </span>
+                                            </div>
+
+                                            <h3 className="font-headline text-xl font-bold leading-snug text-indigo">
+                                                {fila.paquete.nombrePaquete}
+                                            </h3>
+
+                                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-indigo-2">
+                                                <span className="cifra font-semibold text-indigo">
+                                                    {formatearRangoFechasUtc(
+                                                        fila.salida.fechaInicio,
+                                                        fila.salida.fechaFin,
+                                                    )}
+                                                </span>
+                                                <span aria-hidden>·</span>
+                                                <span className="font-medium text-indigo">{fila.pasajerosTexto}</span>
+                                                <span aria-hidden>·</span>
+                                                <span>{etiquetaEstadoSalidaCliente(fila.salida.estado)}</span>
+                                            </p>
+
+                                            <p className="text-xs font-medium text-indigo-2">
+                                                {textoAlojamiento(fila.estadoAlojamiento, fila.estado)}
+                                            </p>
                                         </div>
-                                    );
-                                },
-                            },
-                        ]}
-                    />
+
+                                        {/* COLUMNA DERECHA: IMPORTE Y ACCIONES */}
+                                        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-linea/80 pt-3.5 lg:flex-col lg:items-end lg:justify-center lg:border-t-0 lg:pt-0">
+                                            <div className="min-w-0 lg:text-right">
+                                                {reintegro <= 0 ? (
+                                                    <p className="cifra font-headline text-xl font-bold text-indigo">
+                                                        {formatearMontoUsd(fila.precioCongelado)}
+                                                    </p>
+                                                ) : neto === 0 ? (
+                                                    <div>
+                                                        <p className="cifra font-headline text-lg font-bold text-indigo-2">
+                                                            {formatearMontoUsd(0)}
+                                                        </p>
+                                                        <p className="cifra text-xs font-bold text-critico">
+                                                            Reintegrado {formatearMontoUsd(reintegro)}
+                                                        </p>
+                                                    </div>
+                                                ) : (
+                                                    <div>
+                                                        <p className="cifra font-headline text-xl font-bold text-indigo">
+                                                            {formatearMontoUsd(neto)}
+                                                        </p>
+                                                        <p className="cifra text-xs text-indigo-2">
+                                                            De {formatearMontoUsd(pagado)}{" "}
+                                                            <span className="font-bold text-critico">
+                                                                (−{formatearMontoUsd(reintegro)})
+                                                            </span>
+                                                        </p>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                {puedeIrAResenar ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            navegar(`/mis-resenias?idsalida=${fila.salida.idsalida}`)
+                                                        }
+                                                        className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-full bg-cochinilla px-4 py-2 text-xs font-bold text-white transition hover:bg-cochinilla-hover sm:text-sm"
+                                                    >
+                                                        Reseñar
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Ver detalles de ${fila.nroReserva}`}
+                                                        onClick={() => setIdReservaDetalle(fila.idreserva)}
+                                                        className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-full border-2 border-indigo bg-white px-4 py-1.5 text-xs font-bold text-indigo transition hover:bg-indigo-claro sm:text-sm"
+                                                    >
+                                                        Ver detalle
+                                                    </button>
+                                                )}
+
+                                                {puedeCancelar ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => abrirModalCancelacion(fila.idreserva)}
+                                                        className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-full border border-critico/35 bg-critico-tint/70 px-3.5 py-1.5 text-xs font-bold text-critico-ink transition hover:border-critico hover:bg-critico hover:text-white sm:text-sm"
+                                                    >
+                                                        Cancelar reserva
+                                                    </button>
+                                                ) : null}
+
+                                                <MenuAcciones
+                                                    titulo={fila.nroReserva}
+                                                    acciones={[
+                                                        ...(puedeIrAResenar
+                                                            ? [
+                                                                  {
+                                                                      tipo: "boton" as const,
+                                                                      id: "detalle",
+                                                                      etiqueta: "Ver detalle",
+                                                                      onClick: () => setIdReservaDetalle(fila.idreserva),
+                                                                  },
+                                                              ]
+                                                            : []),
+                                                        {
+                                                            tipo: "boton",
+                                                            id: "comprobante",
+                                                            etiqueta:
+                                                                idDescargandoComprobante === fila.idreserva
+                                                                    ? "Descargando…"
+                                                                    : "Descargar comprobante",
+                                                            deshabilitado:
+                                                                idDescargandoComprobante === fila.idreserva,
+                                                            onClick: () => manejarDescargarComprobante(fila),
+                                                        },
+                                                        {
+                                                            tipo: "boton",
+                                                            id: "copiar",
+                                                            etiqueta: "Copiar localizador",
+                                                            onClick: () => copiarLocalizador(fila.nroReserva),
+                                                        },
+                                                        ...(puedeCancelar
+                                                            ? [
+                                                                  {
+                                                                      tipo: "boton" as const,
+                                                                      id: "cancelar",
+                                                                      etiqueta: "Cancelar reserva",
+                                                                      tono: "peligro" as const,
+                                                                      onClick: () =>
+                                                                          abrirModalCancelacion(fila.idreserva),
+                                                                  },
+                                                              ]
+                                                            : []),
+                                                    ]}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
 
                     {totalPaginas > 1 ? (
                         <Paginacion

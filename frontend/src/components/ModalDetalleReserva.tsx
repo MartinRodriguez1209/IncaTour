@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Calendar, CheckCircle2, CreditCard, MapPin, ShieldCheck, Users, X, XCircle } from "lucide-react";
 import Alerta from "./Alerta";
-import Boton from "./Boton";
 import EstadoListado from "./EstadoListado";
 import Modal from "./Modal";
 import ModalBajaPasajero from "./ModalBajaPasajero";
 import {
-    estilosEstadoReserva,
     etiquetaEstadoReserva,
     etiquetaEstadoSalidaCliente,
     formatearFechaUtcCorta,
@@ -24,6 +22,13 @@ type Props = {
     // Solo el cliente cancela desde acá; sin esto no se muestra el botón
     onCancelar?: (idreserva: number) => void;
 };
+
+function inicialesPasajero(nombreCompleto: string): string {
+    const partes = nombreCompleto.trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) return "P";
+    if (partes.length === 1) return partes[0]!.slice(0, 2).toUpperCase();
+    return `${partes[0]!.charAt(0)}${partes[partes.length - 1]!.charAt(0)}`.toUpperCase();
+}
 
 /** Detalle completo de una reserva (CU-31: GET /api/reservas/:idreserva). Lo usan el cliente y el administrador. */
 function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
@@ -66,27 +71,49 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
     }
 
     return (
-        <Modal onCerrar={onCerrar} etiquetaId="modal-detalle-reserva-titulo" tamano="lg" className="p-6">
-            <div className="flex items-start justify-between gap-4 border-b border-borde pb-4">
-                <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-marca">
+        <Modal
+            onCerrar={onCerrar}
+            etiquetaId="modal-detalle-reserva-titulo"
+            tamano="lg"
+            className="portal-moderna p-5 sm:p-7 md:rounded-3xl"
+        >
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-linea pb-4">
+                <div className="min-w-0">
+                    <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-cochinilla">
                         Detalle de reserva
                     </p>
-                    <h2
-                        id="modal-detalle-reserva-titulo"
-                        className="text-xl font-bold text-navegacion"
-                    >
-                        {detalleReserva
-                            ? `Reserva ${detalleReserva.nroReserva}`
-                            : "Reserva"}
-                    </h2>
+                    <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                        <h2
+                            id="modal-detalle-reserva-titulo"
+                            className="cifra font-headline text-2xl font-bold text-indigo"
+                        >
+                            {detalleReserva ? `Reserva ${detalleReserva.nroReserva}` : "Reserva"}
+                        </h2>
+                        {detalleReserva ? (
+                            <span
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold ${
+                                    detalleReserva.estado === "CONFIRMADA"
+                                        ? "border border-chilca/25 bg-chilca-tint text-chilca"
+                                        : "border border-critico/25 bg-critico-tint text-critico-ink"
+                                }`}
+                            >
+                                {detalleReserva.estado === "CONFIRMADA" ? (
+                                    <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
+                                ) : (
+                                    <XCircle className="size-3.5 shrink-0" aria-hidden />
+                                )}
+                                <span>{etiquetaEstadoReserva(detalleReserva.estado)}</span>
+                            </span>
+                        ) : null}
+                    </div>
                 </div>
                 <button
                     type="button"
                     onClick={() => onCerrar()}
-                    className="inline-flex items-center gap-1 rounded-control border border-borde px-2.5 py-1 text-xs font-semibold text-texto-suave hover:bg-fondo"
+                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-linea bg-algodon px-3.5 py-1.5 text-xs font-bold text-indigo transition hover:border-indigo/35 hover:bg-indigo-claro"
                 >
-                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden /> Cerrar
+                    <X className="size-3.5 shrink-0" aria-hidden />
+                    <span>Cerrar</span>
                 </button>
             </div>
 
@@ -104,72 +131,56 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                     />
                 ) : (
                     <>
-                        {avisoBaja ? (
-                            <Alerta tipo="exito">{avisoBaja}</Alerta>
-                        ) : null}
+                        {avisoBaja ? <Alerta tipo="exito">{avisoBaja}</Alerta> : null}
 
                         {/* RESUMEN GENERAL */}
                         <div
-                            className={`grid gap-3 rounded-control border border-borde bg-fondo/50 p-4 ${
-                                hayReembolsos ? "sm:grid-cols-6" : "sm:grid-cols-5"
+                            className={`grid gap-3 rounded-2xl border border-linea bg-algodon p-4 ${
+                                hayReembolsos
+                                    ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+                                    : "grid-cols-2 sm:grid-cols-4"
                             }`}
                         >
                             <div>
-                                <p className="text-[11px] font-semibold uppercase text-texto-suave">
-                                    Estado reserva
-                                </p>
-                                <span
-                                    className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${estilosEstadoReserva(
-                                        detalleReserva.estado,
-                                    )}`}
-                                >
-                                    {etiquetaEstadoReserva(
-                                        detalleReserva.estado,
-                                    )}
-                                </span>
-                            </div>
-                            <div>
-                                <p className="text-[11px] font-semibold uppercase text-texto-suave">
+                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-2">
                                     Alojamiento
                                 </p>
-                                <p className="mt-1 text-xs font-bold text-navegacion">
+                                <p className="mt-1 text-xs font-bold text-indigo">
                                     {textoAlojamiento(detalleReserva.estadoAlojamiento, detalleReserva.estado)}
                                 </p>
                             </div>
                             <div>
-                                <p className="text-[11px] font-semibold uppercase text-texto-suave">
+                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-2">
                                     Pasajeros
                                 </p>
-                                <p className="mt-1 text-sm font-bold text-navegacion">
+                                <p className="cifra mt-1 text-base font-bold text-indigo">
                                     {detalleReserva.cantidadPasajeros}
                                 </p>
                             </div>
                             <div>
-                                <p className="text-[11px] font-semibold uppercase text-texto-suave">
+                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-2">
                                     {hayReembolsos ? "Saldo neto" : "Precio congelado"}
                                 </p>
-                                <p className="mt-1 text-sm font-bold text-marca-oscura">
+                                <p className="cifra mt-1 text-base font-bold text-indigo">
                                     {formatearMontoUsd(
                                         hayReembolsos ? saldoNeto : detalleReserva.precioCongelado,
                                     )}
                                 </p>
                             </div>
                             <div>
-                                <p className="text-[11px] font-semibold uppercase text-texto-suave">
+                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-2">
                                     Total abonado
                                 </p>
-                                <p className="mt-1 text-sm font-bold text-exito">
-                                    {formatearMontoUsd(
-                                        detalleReserva.pagado,
-                                    )}
+                                <p className="cifra mt-1 text-base font-bold text-chilca">
+                                    {formatearMontoUsd(detalleReserva.pagado)}
                                 </p>
                             </div>
                             {hayReembolsos ? (
                                 <div>
-                                    <p className="text-[11px] font-semibold uppercase text-peligro">
+                                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-critico">
                                         Reintegrado
                                     </p>
-                                    <p className="mt-1 text-sm font-bold text-peligro">
+                                    <p className="cifra mt-1 text-base font-bold text-critico">
                                         {totalReembolsado > 0
                                             ? `−${formatearMontoUsd(totalReembolsado)}`
                                             : formatearMontoUsd(0)}
@@ -178,195 +189,179 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                             ) : null}
                         </div>
 
+                        {/* QUIÉNES VIAJAN · NÓMINA Y PERMISOS */}
+                        <div className="space-y-3 rounded-2xl border border-linea bg-white p-4 sm:p-5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="inline-flex items-center gap-2 font-headline text-lg font-bold text-indigo">
+                                    <Users className="size-4 text-cochinilla" aria-hidden />
+                                    <span>
+                                        Quiénes viajan y permisos ({detalleReserva.pasajeros.length})
+                                    </span>
+                                </p>
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-2">
+                                    <ShieldCheck className="size-3.5 text-chilca" aria-hidden />
+                                    <span>Trámite ante la autoridad</span>
+                                </span>
+                            </div>
+
+                            <div className="grid gap-2.5 sm:grid-cols-2">
+                                {detalleReserva.pasajeros.map((pasajero) => {
+                                    const permiso = detalleReserva.permisos.find(
+                                        (perm) => perm.idpasajero === pasajero.idpasajero,
+                                    );
+                                    const emitido = Boolean(
+                                        permiso && permiso.estadoTramite.toUpperCase().includes("EMIT"),
+                                    );
+                                    return (
+                                        <div
+                                            key={pasajero.idpasajero}
+                                            className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-linea bg-algodon/75 p-3"
+                                        >
+                                            <div className="flex min-w-0 items-center gap-2.5">
+                                                <span
+                                                    aria-hidden
+                                                    className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo text-xs font-extrabold text-white"
+                                                >
+                                                    {inicialesPasajero(pasajero.nombreCompleto)}
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-bold text-indigo">
+                                                        {pasajero.nombreCompleto}
+                                                    </p>
+                                                    <p className="cifra text-xs text-indigo-2">
+                                                        Pasaporte{" "}
+                                                        <span className="font-bold text-indigo">
+                                                            {pasajero.nroPasaporte}
+                                                        </span>{" "}
+                                                        · {pasajero.nacionalidad}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span
+                                                    className={`cifra rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                                        emitido
+                                                            ? "border border-chilca/25 bg-chilca-tint text-chilca"
+                                                            : permiso
+                                                              ? "border border-espera/25 bg-espera-tint text-espera"
+                                                              : "border border-linea bg-indigo-claro text-indigo-2"
+                                                    }`}
+                                                >
+                                                    {permiso
+                                                        ? `${permiso.estadoTramite}${permiso.nroPermiso ? ` (${permiso.nroPermiso})` : ""}`
+                                                        : "No emitido"}
+                                                </span>
+                                                {admiteBajaIndividual ? (
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Dar de baja a ${pasajero.nombreCompleto}`}
+                                                        onClick={() => {
+                                                            setAvisoBaja(null);
+                                                            setPasajeroEnBaja({
+                                                                idpasajero: pasajero.idpasajero,
+                                                                nombreCompleto: pasajero.nombreCompleto,
+                                                            });
+                                                        }}
+                                                        className="cursor-pointer rounded-full border border-critico/35 bg-white px-3 py-1 text-xs font-bold text-critico transition hover:bg-critico-tint"
+                                                    >
+                                                        Dar de baja
+                                                    </button>
+                                                ) : null}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
                         {/* PAQUETE, SALIDA E ITINERARIO */}
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="rounded-control border border-borde p-4 text-xs space-y-1.5">
-                                <p className="font-bold uppercase tracking-wide text-navegacion">
-                                    Paquete y salida
+                            <div className="space-y-2.5 rounded-2xl border border-linea bg-white p-4 text-xs sm:p-5">
+                                <p className="inline-flex items-center gap-1.5 font-headline text-base font-bold text-indigo">
+                                    <Calendar className="size-4 text-cochinilla" aria-hidden />
+                                    <span>Paquete y salida</span>
                                 </p>
-                                <p>
-                                    <strong>Paquete:</strong>{" "}
-                                    {
-                                        detalleReserva.paquete
-                                            .nombrePaquete
-                                    }
-                                </p>
-                                <p>
-                                    <strong>Salida:</strong>{" "}
-                                    {etiquetaEstadoSalidaCliente(
-                                        detalleReserva.salida
-                                            .estado,
-                                    )}
-                                </p>
-                                <p>
-                                    <strong>Fechas:</strong>{" "}
-                                    {formatearRangoFechasUtc(
-                                        detalleReserva.salida
-                                            .fechaInicio,
-                                        detalleReserva.salida
-                                            .fechaFin,
-                                    )}
-                                </p>
-                                <p>
-                                    <strong>Titular:</strong>{" "}
-                                    {detalleReserva.titular.nombre}{" "}
-                                    {
-                                        detalleReserva.titular
-                                            .apellido
-                                    }{" "}
-                                    ({detalleReserva.titular.email})
-                                </p>
+                                <div className="space-y-1.5 text-sm text-indigo-2">
+                                    <p>
+                                        <strong className="font-bold text-indigo">Paquete:</strong>{" "}
+                                        {detalleReserva.paquete.nombrePaquete}
+                                    </p>
+                                    <p>
+                                        <strong className="font-bold text-indigo">Salida:</strong>{" "}
+                                        {etiquetaEstadoSalidaCliente(detalleReserva.salida.estado)}
+                                    </p>
+                                    <p className="cifra">
+                                        <strong className="font-bold text-indigo">Fechas:</strong>{" "}
+                                        {formatearRangoFechasUtc(
+                                            detalleReserva.salida.fechaInicio,
+                                            detalleReserva.salida.fechaFin,
+                                        )}
+                                    </p>
+                                    <p>
+                                        <strong className="font-bold text-indigo">Titular:</strong>{" "}
+                                        {detalleReserva.titular.nombre} {detalleReserva.titular.apellido} (
+                                        {detalleReserva.titular.email})
+                                    </p>
+                                </div>
                                 {detalleReserva.condicionesComerciales ? (
-                                    <p className="pt-1 text-texto-suave">
-                                        {
-                                            detalleReserva.condicionesComerciales
-                                        }
+                                    <p className="rounded-xl border border-linea bg-algodon p-2.5 text-xs leading-relaxed text-indigo-2">
+                                        {detalleReserva.condicionesComerciales}
                                     </p>
                                 ) : null}
                             </div>
 
-                            <div className="rounded-control border border-borde p-4 text-xs space-y-2">
-                                <p className="font-bold uppercase tracking-wide text-navegacion">
-                                    Itinerario:{" "}
-                                    {
-                                        detalleReserva.itinerario
-                                            .nombreCircuito
-                                    }{" "}
-                                    (
-                                    {
-                                        detalleReserva.itinerario
-                                            .duracionDias
-                                    }{" "}
-                                    días)
+                            <div className="space-y-2.5 rounded-2xl border border-linea bg-white p-4 text-xs sm:p-5">
+                                <p className="inline-flex items-center gap-1.5 font-headline text-base font-bold text-indigo">
+                                    <MapPin className="size-4 text-cochinilla" aria-hidden />
+                                    <span>
+                                        Itinerario: {detalleReserva.itinerario.nombreCircuito} (
+                                        {detalleReserva.itinerario.duracionDias} días)
+                                    </span>
                                 </p>
-                                {detalleReserva.itinerario.etapas
-                                    .length === 0 ? (
-                                    <p className="text-texto-suave">
-                                        Sin etapas registradas.
-                                    </p>
+                                {detalleReserva.itinerario.etapas.length === 0 ? (
+                                    <p className="text-sm text-indigo-2">Sin etapas registradas.</p>
                                 ) : (
-                                    <ul className="space-y-1.5">
-                                        {detalleReserva.itinerario.etapas.map(
-                                            (etapa) => (
-                                                <li
-                                                    key={
-                                                        etapa.numeroOrden
-                                                    }
-                                                    className="rounded border border-borde bg-fondo/40 p-2"
-                                                >
-                                                    <p className="font-semibold text-navegacion">
-                                                        Día{" "}
-                                                        {
-                                                            etapa.numeroOrden
-                                                        }
-                                                        :{" "}
-                                                        {
-                                                            etapa.puntoInicio
-                                                        }{" "}
-                                                        →{" "}
-                                                        {
-                                                            etapa.puntoFin
-                                                        }
+                                    <ul className="space-y-2">
+                                        {detalleReserva.itinerario.etapas.map((etapa) => (
+                                            <li
+                                                key={etapa.numeroOrden}
+                                                className="flex items-start gap-2.5 rounded-xl border border-linea bg-algodon/75 p-2.5"
+                                            >
+                                                <span className="cifra mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-indigo text-[11px] font-extrabold text-white">
+                                                    {etapa.numeroOrden}
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-bold text-indigo">
+                                                        Día {etapa.numeroOrden}: {etapa.puntoInicio} →{" "}
+                                                        {etapa.puntoFin}
                                                     </p>
                                                     {etapa.campamentoPrevisto ? (
-                                                        <p className="text-xs text-texto-suave">
-                                                            Campamento:{" "}
-                                                            {
-                                                                etapa.campamentoPrevisto
-                                                            }
+                                                        <p className="text-[11px] text-indigo-2">
+                                                            Campamento: {etapa.campamentoPrevisto}
                                                         </p>
                                                     ) : null}
-                                                </li>
-                                            ),
-                                        )}
+                                                </div>
+                                            </li>
+                                        ))}
                                     </ul>
                                 )}
                             </div>
                         </div>
 
-                        {/* NÓMINA DE PASAJEROS Y PERMISOS */}
-                        <div className="rounded-control border border-borde p-4 text-xs space-y-2">
-                            <p className="font-bold uppercase tracking-wide text-navegacion">
-                                Pasajeros y permisos ante la
-                                autoridad ({detalleReserva.pasajeros.length})
-                            </p>
-                            <div className="grid gap-2 sm:grid-cols-2">
-                                {detalleReserva.pasajeros.map(
-                                    (pasajero) => {
-                                        const permiso =
-                                            detalleReserva.permisos.find(
-                                                (perm) =>
-                                                    perm.idpasajero ===
-                                                    pasajero.idpasajero,
-                                            );
-                                        return (
-                                            <div
-                                                key={
-                                                    pasajero.idpasajero
-                                                }
-                                                className="flex flex-wrap items-center justify-between gap-2 rounded border border-borde bg-fondo/30 p-2.5"
-                                            >
-                                                <div>
-                                                    <p className="font-bold text-navegacion">
-                                                        {
-                                                            pasajero.nombreCompleto
-                                                        }
-                                                    </p>
-                                                    <p className="text-xs text-texto-suave">
-                                                        Pasaporte:{" "}
-                                                        <span className="font-mono">
-                                                            {
-                                                                pasajero.nroPasaporte
-                                                            }
-                                                        </span>{" "}
-                                                        ·{" "}
-                                                        {
-                                                            pasajero.nacionalidad
-                                                        }
-                                                    </p>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="rounded-full bg-marca-suave px-2 py-0.5 text-xs font-bold text-marca-oscura">
-                                                        {permiso
-                                                            ? `${permiso.estadoTramite}${permiso.nroPermiso ? ` (${permiso.nroPermiso})` : ""}`
-                                                            : "No emitido"}
-                                                    </span>
-                                                    {admiteBajaIndividual ? (
-                                                        <button
-                                                            type="button"
-                                                            aria-label={`Dar de baja a ${pasajero.nombreCompleto}`}
-                                                            onClick={() => {
-                                                                setAvisoBaja(null);
-                                                                setPasajeroEnBaja({
-                                                                    idpasajero: pasajero.idpasajero,
-                                                                    nombreCompleto: pasajero.nombreCompleto,
-                                                                });
-                                                            }}
-                                                            className="cursor-pointer rounded-control border border-peligro/30 bg-white px-2.5 py-1 text-xs font-semibold text-peligro transition hover:bg-peligro/10"
-                                                        >
-                                                            Dar de baja
-                                                        </button>
-                                                    ) : null}
-                                                </div>
-                                            </div>
-                                        );
-                                    },
-                                )}
-                            </div>
-                        </div>
-
-                        {/* PAGOS Y REEMBOLSOS (ANCHO COMPLETO) */}
+                        {/* PAGOS Y REEMBOLSOS */}
                         <div
-                            className={`rounded-control border p-4 text-xs space-y-3 ${
-                                hayReembolsos ? "border-peligro/35 bg-white" : "border-borde"
+                            className={`space-y-3 rounded-2xl border p-4 text-xs sm:p-5 ${
+                                hayReembolsos ? "border-critico/30 bg-white" : "border-linea bg-white"
                             }`}
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="font-bold uppercase tracking-wide text-navegacion">
-                                    Pagos y reembolsos
+                                <p className="inline-flex items-center gap-1.5 font-headline text-base font-bold text-indigo">
+                                    <CreditCard className="size-4 text-cochinilla" aria-hidden />
+                                    <span>Pagos y reembolsos</span>
                                 </p>
                                 {hayReembolsos ? (
-                                    <span className="inline-flex items-center rounded-full border border-peligro/30 bg-peligro/10 px-2.5 py-0.5 text-xs font-bold text-peligro">
+                                    <span className="cifra inline-flex items-center rounded-full border border-critico/25 bg-critico-tint px-3 py-0.5 text-xs font-bold text-critico-ink">
                                         {detalleReserva.reembolsos.length}{" "}
                                         {detalleReserva.reembolsos.length === 1
                                             ? "baja / reembolso registrado"
@@ -380,7 +375,7 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                             </div>
 
                             {detalleReserva.pagos.length === 0 ? (
-                                <p className="text-texto-suave">
+                                <p className="text-sm text-indigo-2">
                                     No hay transacciones de pago registradas.
                                 </p>
                             ) : (
@@ -392,13 +387,15 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                                     {detalleReserva.pagos.map((pago, idx) => (
                                         <li
                                             key={pago.idpago ?? idx}
-                                            className="flex flex-wrap items-center justify-between gap-2 rounded border border-borde bg-fondo/30 px-3 py-2.5"
+                                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-linea bg-algodon/75 px-3.5 py-2.5"
                                         >
-                                            <p className="font-semibold text-navegacion">
-                                                {formatearMontoUsd(pago.monto)} · {etiquetaMedioPago(pago.medioPago)}
+                                            <p className="cifra text-sm font-bold text-indigo">
+                                                {formatearMontoUsd(pago.monto)} ·{" "}
+                                                {etiquetaMedioPago(pago.medioPago)}
                                             </p>
-                                            <p className="text-xs text-texto-suave">
-                                                Pago N° {pago.nrotransaccion} · {formatearFechaUtcCorta(pago.fechahora)}
+                                            <p className="cifra text-xs text-indigo-2">
+                                                Pago N° {pago.nrotransaccion} ·{" "}
+                                                {formatearFechaUtcCorta(pago.fechahora)}
                                             </p>
                                         </li>
                                     ))}
@@ -406,14 +403,14 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                             )}
 
                             {hayReembolsos ? (
-                                <div className="border-t border-peligro/20 pt-3 space-y-2.5">
+                                <div className="space-y-2.5 border-t border-critico/20 pt-3">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <p className="text-xs font-bold uppercase tracking-wide text-peligro">
+                                        <p className="text-xs font-extrabold uppercase tracking-wider text-critico">
                                             Detalle de reembolsos y bajas
                                         </p>
-                                        <p className="text-xs font-semibold text-texto-suave">
+                                        <p className="cifra text-xs font-semibold text-indigo-2">
                                             Saldo neto vigente:{" "}
-                                            <span className="font-bold text-navegacion">
+                                            <span className="font-bold text-indigo">
                                                 {formatearMontoUsd(saldoNeto)}
                                             </span>
                                         </p>
@@ -425,32 +422,37 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                                         }`}
                                     >
                                         {detalleReserva.reembolsos.map((reemb) => {
-                                            const { encabezado, detalle } = separarMotivoReembolso(reemb.motivo);
+                                            const { encabezado, detalle } = separarMotivoReembolso(
+                                                reemb.motivo,
+                                            );
                                             return (
                                                 <div
                                                     key={reemb.idreembolso}
-                                                    className="rounded border border-peligro/30 border-l-4 border-l-peligro bg-peligro/5 p-3 space-y-1.5"
+                                                    className="space-y-1.5 rounded-xl border border-critico/25 border-l-4 border-l-critico bg-critico-tint/55 p-3"
                                                 >
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                                        <span className="text-sm font-bold text-peligro">
-                                                            Reintegro: {formatearMontoUsd(reemb.montoReembolsado)}
+                                                        <span className="cifra text-sm font-bold text-critico-ink">
+                                                            Reintegro:{" "}
+                                                            {formatearMontoUsd(reemb.montoReembolsado)}
                                                         </span>
                                                         {reemb.fechaReembolso ? (
-                                                            <span className="text-[11px] font-medium text-texto-suave">
-                                                                {formatearFechaUtcCorta(reemb.fechaReembolso)}
+                                                            <span className="cifra text-[11px] font-medium text-indigo-2">
+                                                                {formatearFechaUtcCorta(
+                                                                    reemb.fechaReembolso,
+                                                                )}
                                                             </span>
                                                         ) : null}
                                                     </div>
 
                                                     {encabezado ? (
-                                                        <p className="text-xs font-bold text-navegacion">
+                                                        <p className="text-xs font-bold text-indigo">
                                                             {encabezado}
                                                         </p>
                                                     ) : null}
 
                                                     {detalle ? (
-                                                        <p className="text-xs text-texto">
-                                                            <span className="font-semibold text-texto-suave">
+                                                        <p className="text-xs text-indigo">
+                                                            <span className="font-semibold text-indigo-2">
                                                                 Motivo:{" "}
                                                             </span>
                                                             {detalle}
@@ -458,7 +460,7 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                                                     ) : null}
 
                                                     {reemb.condicionAplicada ? (
-                                                        <p className="text-[11px] text-texto-suave">
+                                                        <p className="text-[11px] text-indigo-2">
                                                             {reemb.condicionAplicada}
                                                         </p>
                                                     ) : null}
@@ -473,22 +475,26 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                 )}
             </div>
 
-            <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-borde pt-4">
-                {onCancelar && detalleReserva &&
-                reservaAdmiteCancelacion(detalleReserva) ? (
-                    <Boton
-                        variante="peligro"
+            <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-linea pt-4">
+                {onCancelar && detalleReserva && reservaAdmiteCancelacion(detalleReserva) ? (
+                    <button
+                        type="button"
                         onClick={() => {
                             onCerrar();
                             onCancelar(detalleReserva.idreserva);
                         }}
+                        className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border-2 border-critico/35 bg-critico-tint px-5 py-2 text-sm font-bold text-critico-ink transition hover:border-critico hover:bg-critico hover:text-white"
                     >
                         Solicitar cancelación
-                    </Boton>
+                    </button>
                 ) : null}
-                <Boton onClick={() => onCerrar()}>
+                <button
+                    type="button"
+                    onClick={() => onCerrar()}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-indigo px-6 py-2 text-sm font-bold text-white transition hover:bg-indigo-hover"
+                >
                     Entendido
-                </Boton>
+                </button>
             </div>
 
             {pasajeroEnBaja ? (
