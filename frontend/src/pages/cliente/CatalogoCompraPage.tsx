@@ -2992,7 +2992,7 @@ function CatalogoCompraPage() {
 
                     {/* 5. EXPERIENCIAS REALES Y GARANTÍA (BLOQUE ÍNDIGO PROTAGONISTA) */}
                     {!hayFiltrosActivos ? (
-                        <div className="rounded-3xl bg-indigo p-7 text-white md:p-11">
+                        <div className="trama-piedra rounded-3xl bg-indigo p-7 text-white md:p-11">
                             <div className="mb-7 space-y-1">
                                 <p className="text-xs font-bold tracking-[0.07em] text-qolle uppercase">
                                     Experiencias reales

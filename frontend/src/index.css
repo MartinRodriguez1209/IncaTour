@@ -69,6 +69,29 @@
     --shadow-tarjeta: 0 6px 18px rgb(26 64 94 / 0.045);
 }
 
+/*
+ * Trama de piedra encajada (diseño del cliente): juntas de mampostería poligonal en línea blanca fina,
+ * sobre los bloques índigo. Se apaga de abajo hacia arriba hasta la mitad del bloque.
+ */
+.trama-piedra {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.trama-piedra::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("./assets/trama-piedra.svg");
+    background-size: 560px 560px;
+    background-position: left bottom;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 55%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 55%);
+}
+
 .portal-moderna {
     font-family: var(--font-body);
     color: var(--color-indigo);
