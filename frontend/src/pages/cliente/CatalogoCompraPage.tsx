@@ -1639,7 +1639,7 @@ function CatalogoCompraPage() {
                                     {errorNomina ? (
                                         <p
                                             role="alert"
-                                            className="rounded-2xl border-l-4 border-critico bg-critico-tint p-3.5 text-xs font-bold text-critico-ink"
+                                            className="rounded-2xl border border-critico/25 bg-critico-tint p-3.5 text-xs font-bold text-critico-ink"
                                         >
                                             {errorNomina}
                                         </p>
@@ -2048,7 +2048,7 @@ function CatalogoCompraPage() {
                             <div
                                 ref={errorBannerRef}
                                 role="alert"
-                                className="rounded-2xl border-l-4 border-critico bg-critico-tint p-4 text-xs text-critico-ink"
+                                className="rounded-2xl border border-critico/25 bg-critico-tint p-4 text-xs text-critico-ink"
                             >
                                 <p className="font-bold">
                                     No se pudo completar la compra
