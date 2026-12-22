@@ -428,7 +428,7 @@ function ModalDetalleReserva({ idreserva, onCerrar, onCancelar }: Props) {
                                             return (
                                                 <div
                                                     key={reemb.idreembolso}
-                                                    className="space-y-1.5 rounded-xl border border-critico/25 border-l-4 border-l-critico bg-critico-tint/55 p-3"
+                                                    className="space-y-1.5 rounded-xl border border-critico/25 bg-critico-tint/55 p-3"
                                                 >
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                                         <span className="cifra text-sm font-bold text-critico-ink">

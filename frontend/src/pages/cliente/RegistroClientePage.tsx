@@ -196,7 +196,7 @@ function RegistroClientePage() {
                     {registrarMutacion.isError ? (
                         <div
                             role="alert"
-                            className="mb-6 rounded-2xl border-l-4 border-critico bg-critico-tint p-4 text-sm text-critico-ink"
+                            className="mb-6 rounded-2xl border border-critico/25 bg-critico-tint p-4 text-sm text-critico-ink"
                         >
                             <p className="font-bold">
                                 No se pudo completar el registro

@@ -189,7 +189,7 @@ function Login() {
                         {iniciarSesion.isError ? (
                             <div
                                 role="alert"
-                                className="mb-5 rounded-2xl border-l-4 border-critico bg-critico-tint p-4 text-sm font-medium text-critico-ink"
+                                className="mb-5 rounded-2xl border border-critico/25 bg-critico-tint p-4 text-sm font-medium text-critico-ink"
                             >
                                 {iniciarSesion.error.message}
                             </div>
